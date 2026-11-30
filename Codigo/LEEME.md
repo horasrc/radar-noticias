@@ -367,6 +367,27 @@ La base se crea desde cero: trae la página "Portal Sucursal" publicada y los us
 prueba (Administrador, Ana · staff, Gabriel · gestor, Sofía, Rigoberto, Juan, Pedro, Gerente Plaza), pero no lo que se
 haya creado a mano en otra compu (para eso, el ejemplo de Navidad del manual se repite en unos minutos).
 
+**Sin Git: descargar el ZIP** (para solo probarlo):
+
+1. Entrar a https://github.com/horasrc/radar-noticias con la cuenta de GitHub (el repo es privado: sin sesión
+   aparece "404") → botón verde **Code** → **Download ZIP**.
+2. Descomprimir en una ruta corta, p. ej. `C:\Proyectos\radar-noticias-main`; adentro deben quedar directamente
+   `Codigo`, `Requisitos` y `Requisitos_Final`.
+3. Windows marca los archivos del ZIP como descargados de internet. Desbloquearlos y seguir como en "Primera vez":
+
+```powershell
+cd C:\Proyectos\radar-noticias-main
+Get-ChildItem -Recurse | Unblock-File
+cd Codigo\Pruebas\sitio
+Set-ExecutionPolicy -Scope Process Bypass
+.\preparar-base.ps1
+.\iniciar-sitio.ps1
+```
+
+El ZIP es una copia fija: no se puede hacer `git pull` ni `git push`. Para tener cambios nuevos, bajar el ZIP otra vez
+(y volver a correr `.\preparar-base.ps1` si cambió algo en `Codigo\SQL`). Para trabajar en las dos compus, mejor
+instalar Git y clonar.
+
 **Mantener las dos compus iguales:**
 
 ```powershell
