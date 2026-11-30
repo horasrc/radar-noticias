@@ -332,6 +332,66 @@ Cada vez que cambie algo en `MVC/`, basta con volver a correr `iniciar-sitio.ps1
 4. Solo son del sitio de prueba: `Global.asax`, `Web.config`, `Views\Web.config`, `Views\_ViewStart`,
    `Views\Shared\_Layout`, `Views\Portal` y `Controllers\PortalController.cs`.
 
+## Instalarlo en otra compu (desde GitHub)
+
+El proyecto está en un repositorio **privado**: https://github.com/horasrc/radar-noticias (rama `main`).
+Trae `Codigo`, `Requisitos` y `Requisitos_Final`; `preparar-base.ps1` necesita los `EJEMPLO_*_v16` de
+`Requisitos_Final`, así que la carpeta debe clonarse completa.
+
+**Requisitos de la compu** (una sola vez):
+
+| Qué | Para qué | Cómo se obtiene |
+|---|---|---|
+| Git para Windows | Clonar y sincronizar | https://git-scm.com/download/win (trae el inicio de sesión de GitHub por navegador) |
+| SDK de .NET (6 u 8) | Compilar el sitio (`dotnet build`, apunta a .NET Framework 4.8) | https://dotnet.microsoft.com/download |
+| .NET Framework 4.8 | Ejecutar el sitio | Ya viene en Windows 10 y 11 |
+| IIS Express | Levantar http://localhost:5080 | Visual Studio 2022 (carga "Desarrollo de ASP.NET y web") o el instalador de IIS Express |
+| SQL Server LocalDB | La base `RADAR_PRUEBA` | Visual Studio, o SQL Server Express eligiendo "LocalDB" |
+| `sqlcmd` | Ejecutar los scripts SQL | "Microsoft Command Line Utilities for SQL Server" (ODBC); `preparar-base.ps1` lo busca solo |
+| Internet a cdn.jsdelivr.net | Bootstrap, jQuery e iconos | Si la red de la empresa lo bloquea, las pantallas salen sin estilo |
+
+Comprobar en PowerShell: `git --version`, `dotnet --version`, `sqllocaldb info` y `sqlcmd -?`.
+
+**Primera vez:**
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/horasrc/radar-noticias.git     # pide iniciar sesión en GitHub (repo privado)
+cd radar-noticias\Codigo\Pruebas\sitio
+Set-ExecutionPolicy -Scope Process Bypass                     # solo para esta ventana
+.\preparar-base.ps1      # crea RADAR_PRUEBA: EJEMPLO v16, SQL 01-08, plantilla, página publicada y roles
+.\iniciar-sitio.ps1      # compila y abre http://localhost:5080 (Q para detener)
+```
+
+La base se crea desde cero: trae la página "Portal Sucursal" publicada y los usuarios de la barra del sitio de
+prueba (Administrador, Ana · staff, Gabriel · gestor, Sofía, Rigoberto, Juan, Pedro, Gerente Plaza), pero no lo que se
+haya creado a mano en otra compu (para eso, el ejemplo de Navidad del manual se repite en unos minutos).
+
+**Mantener las dos compus iguales:**
+
+```powershell
+git pull                          # antes de trabajar: trae lo que se subió desde la otra compu
+git add -A
+git commit -m "qué cambié"
+git push                          # al terminar
+```
+
+Si cambió algo en `Codigo\SQL`, volver a correr `.\preparar-base.ps1` (borra y recrea la base de prueba) o solo
+el script cambiado con `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -I -d RADAR_PRUEBA -f 65001 -i <archivo>`.
+Después, `.\iniciar-sitio.ps1`.
+
+**Problemas comunes:**
+
+| Mensaje | Qué hacer |
+|---|---|
+| `No se encontró sqlcmd.exe` | Instalar las Command Line Utilities de SQL Server y abrir otra ventana de PowerShell |
+| `No se encontró IIS Express` | Instalar IIS Express o Visual Studio con la carga de ASP.NET |
+| `No se encontró el SDK de .NET` | Instalar el SDK y abrir otra ventana |
+| No se puede cargar el script… ejecución de scripts deshabilitada | `Set-ExecutionPolicy -Scope Process Bypass` en esa ventana |
+| El puerto 5080 está ocupado | `.\iniciar-sitio.ps1 -Puerto 5090` |
+| Acentos como "PÃ¡ginas" | Las vistas `.cshtml` deben quedar en UTF-8 con BOM (`iniciar-sitio.ps1` lo corrige en las copias) |
+| `git push` rechazado (fetch first) | `git pull` y luego `git push` otra vez |
+
 ## Pruebas
 
 - **SQL:** `09_RADAR_pruebas_editor.sql` (36) y `10_RADAR_pruebas_plantilla.sql` (54: cargas con errores,
