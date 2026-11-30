@@ -1,0 +1,15 @@
+﻿registro,nombre,clave_puesto,estructura,clave_divisional,divisional,clave_subdireccion,subdireccion,clave_sucursal,sucursal,cencos,clave_promotor,es_staff
+11111555,Rubén Torres,200111,SUCURSALES,,,,,,,10,,0
+22222555,Antonio Pérez,200158,SUCURSALES,1,Metro Sur,,,,,11,,0
+33333555,Rigoberto Díaz,200134,SUCURSALES,1,Metro Sur,2,Centro Histórico,,,12,,0
+44444444,Sofía Staff,999999,STAFF,,,,,,,50,,1
+55555555,Juan López,200103,SUCURSALES,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,W1151,0
+55555556,Pedro Ramírez,500559,SUCURSALES,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,V0448,0
+55555556,Pedro Ramírez,200132,SEGUROS_BDM,1,Metro Sur,2,Centro Histórico,,,99,,0
+55555556,Pedro Ramírez,500559,SEGUROS_MIS,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,V0448,0
+55555556,Pedro Ramírez,500559,PREMIER,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,V0448,0
+55555557,Pablo Gómez,200068,SUCURSALES,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,W1932,0
+55555558,Leticia Hernández,200068,SUCURSALES,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,X9368,0
+66666666,Mario Ruiz,200103,SUCURSALES,1,Metro Sur,9,Coyoacán,7,Tlalpan,70,Z0001,0
+77777777,Laura Méndez,200134,SUCURSALES,1,Metro Sur,9,Coyoacán,,,71,,0
+99999999,Gerente Plaza,200100,SUCURSALES,1,Metro Sur,2,Centro Histórico,3,Nuevo León,99,,0

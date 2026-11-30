@@ -1,0 +1,125 @@
+﻿@*
+    P8 · Publicación de contenido (2. Versionamiento y publicación)
+    Cambios pendientes de vistas, secciones, grupos, noticias y acciones: resumen,
+    población, conflictos, publicar (todo o nada), descartar e historial.
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Publicación";
+    var perfil = (Radar.Servicios.PerfilRadar)ViewBag.Perfil;
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raPublicacion" class="re-pagina ra-shell container-fluid py-3"
+     data-url-base="@Url.Content("~/Publicacion/")"
+     data-puede-publicar="@(perfil.PuedePublicar ? "true" : "false")"
+     data-usuario="@perfil.Usuario">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="me-auto">
+            <h1 class="h4 mb-0">Publicación de contenido</h1>
+            <div class="small text-secondary">Lo que se cambia en Noticias queda aquí y no toca producción hasta publicarlo.</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="raRecargar"><i class="bi bi-arrow-clockwise me-1"></i>Recargar</button>
+    </div>
+
+    <div class="ra-kpis mb-3" id="raKpis"></div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation"><a class="nav-link active" data-bs-toggle="tab" href="#raTabPendientes" role="tab"><i class="bi bi-hourglass-split me-1"></i>Cambios pendientes</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#raTabHistorial" role="tab"><i class="bi bi-clock-history me-1"></i>Historial de publicaciones</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#raTabComo" role="tab"><i class="bi bi-question-circle me-1"></i>Cómo funciona</a></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="raTabPendientes" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-xl-7">
+                    <section class="ra-tarjeta">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <h2 class="ra-tarjeta-titulo mb-0 me-auto">Cambios por publicar</h2>
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="raTodos" checked>
+                                <label class="form-check-label" for="raTodos">Todos</label>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="raDescartar" disabled><i class="bi bi-x-circle me-1"></i>Descartar</button>
+                        </div>
+                        <ul class="ra-lista-cambios" id="raLista"><li class="ra-vacio">Cargando…</li></ul>
+                    </section>
+                </div>
+                <div class="col-xl-5">
+                    <section class="ra-tarjeta mb-3">
+                        <h2 class="ra-tarjeta-titulo">Conflictos <span class="ra-sub">en las páginas publicadas, si se aplican los pendientes</span></h2>
+                        <ul class="ra-lista-conflictos" id="raConflictos"><li class="ra-vacio">Cargando…</li></ul>
+                    </section>
+                    <section class="ra-tarjeta">
+                        <h2 class="ra-tarjeta-titulo">Publicar</h2>
+                        @if (!perfil.PuedePublicar)
+                        {
+                            <div class="alert alert-warning small mb-0"><i class="bi bi-shield-lock me-1"></i>Tu rol (@perfil.NombreRol) prepara cambios; solo un <strong>Administrador RADAR</strong> los publica.</div>
+                        }
+                        else
+                        {
+                            <div class="small mb-2" id="raPoblacion"></div>
+                            <label for="raComentario" class="form-label">Comentario <span class="text-radar">*</span></label>
+                            <textarea id="raComentario" class="form-control mb-2" rows="2" maxlength="500" placeholder="Qué se publica y por qué"></textarea>
+                            <div class="form-check ra-confirmar mb-3">
+                                <input class="form-check-input" type="checkbox" id="raConfirmo">
+                                <label class="form-check-label small" for="raConfirmo" id="raConfirmoTexto">Confirmo la población objetivo.</label>
+                            </div>
+                            <div id="raErrores" class="alert alert-danger small d-none" role="alert"></div>
+                            <button type="button" class="btn btn-radar w-100" id="raPublicar" disabled><i class="bi bi-send-check me-1"></i>Publicar los cambios elegidos</button>
+                            <div class="small text-secondary mt-2">Se aplican todos juntos en una transacción: si uno ya no se puede aplicar, no se publica ninguno.</div>
+                        }
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="raTabHistorial" role="tabpanel">
+            <section class="ra-tarjeta p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 ra-historial" id="raHistorial">
+                        <thead><tr><th>Fecha</th><th>Qué</th><th>Comentario</th><th>Usuario</th><th class="text-end">Cambios / bloques</th><th class="text-end">Personas</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="ra-tarjeta mt-3 d-none" id="raDetalle">
+                <h2 class="ra-tarjeta-titulo">Cambios de la publicación <span class="ra-sub" id="raDetalleTitulo"></span></h2>
+                <ul class="ra-lista-cambios" id="raDetalleLista"></ul>
+            </section>
+        </div>
+
+        <div class="tab-pane fade" id="raTabComo" role="tabpanel">
+            <section class="ra-tarjeta small">
+                <h2 class="ra-tarjeta-titulo">Cómo se versiona y se publica</h2>
+                <ul class="mb-3">
+                    <li><strong>Página (layout):</strong> cada vez que se publica una página se crea una <em>versión</em> con la foto de sus bloques y conexiones, la foto del estado de las vistas, secciones y grupos a los que apunta, y cuántas personas la ven. Esa versión se puede restaurar como borrador.</li>
+                    <li><strong>Contenido</strong> (vistas, secciones, grupos, noticias, plantillas y acciones): se publica aquí con su propio historial. Al guardar en <em>Noticias</em>, el cambio se revisa con las mismas reglas y queda <span class="ra-pendiente"><i class="bi bi-hourglass-split"></i>sin publicar</span>; el portal sigue mostrando lo de antes.</li>
+                    <li>Lo <strong>nuevo que todavía no usa nadie</strong> (una vista, sección, grupo, plantilla o acción recién creada) se crea directo para poder colocarlo en el editor; se ve hasta que se publica una página o noticia que lo use. Una <strong>noticia nueva</strong> nace inactiva y se activa al publicar.</li>
+                    <li><strong>Inactivar, reactivar y reemplazar</strong> también quedan pendientes y se aplican al publicar.</li>
+                    <li>Antes de publicar se ve el <strong>resumen</strong>: qué cambia, en qué páginas publicadas se nota, a cuántas personas les llega y los <strong>conflictos</strong> (bloques que se quedarían vacíos, noticias con acción o plantilla inactiva, ligas rotas). Los marcados en rojo impiden publicar.</li>
+                    <li>Al publicar se <strong>confirma la población objetivo</strong>. Una página se puede publicar junto con los cambios de contenido que la tocan, todo o nada.</li>
+                </ul>
+                <h2 class="ra-tarjeta-titulo">Quién puede hacer qué</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Rol</th><th>Páginas</th><th>Vistas, secciones, grupos, plantillas, acciones</th><th>Noticias</th><th>Publicar</th><th>Permisos, cargas y roles</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Administrador RADAR</strong></td><td>Sí</td><td>Sí</td><td>Todas</td><td>Sí</td><td>Sí</td></tr>
+                        <tr><td><strong>Staff de contenidos</strong></td><td>Editar (borrador)</td><td>Sí (pendiente)</td><td>Todas (pendiente)</td><td>No</td><td>No</td></tr>
+                        <tr><td><strong>Gestor de grupos</strong></td><td>No</td><td>Solo ver</td><td>Solo de sus grupos (pendiente)</td><td>No</td><td>No</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-publicacion")
+}

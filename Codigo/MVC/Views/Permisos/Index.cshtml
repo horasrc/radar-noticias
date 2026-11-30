@@ -1,0 +1,275 @@
+﻿@*
+    P5 · Permisos de emulación (solo rol Administrador RADAR, sección 10.8).
+    Reglas "quién puede emular a quién", nueva regla en 3 pasos, probar permiso y bitácora.
+*@
+@{
+    ViewBag.Title = "Permisos de emulación";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="rePermisos" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Permisos/")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0 me-auto">Permisos de emulación</h1>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reBtnProbar"><i class="bi bi-question-circle me-1"></i>Probar permiso</button>
+        <button type="button" class="btn btn-sm btn-radar" id="reBtnNuevaRegla"><i class="bi bi-plus-lg me-1"></i>Nueva regla</button>
+    </div>
+    <p class="small text-secondary">
+        Nadie puede ver como otra persona salvo el rol Administrador RADAR. Una persona puede emular a otra si
+        existe al menos una regla vigente que la incluya como "quién" y a la otra en el "a quién".
+    </p>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#reTabReglas" type="button" role="tab">Reglas</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#reTabBitacora" type="button" role="tab" id="reBtnTabBitacora">Bitácora</button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Reglas -->
+        <div class="tab-pane fade show active" id="reTabReglas" role="tabpanel">
+            <div class="row g-2 mb-3">
+                <div class="col-sm-4 col-lg-2">
+                    <label class="form-label small text-secondary" for="reFiltroEstado">Estado</label>
+                    <select id="reFiltroEstado" class="form-select form-select-sm">
+                        <option value="vigentes">Vigentes</option>
+                        <option value="vencidas">Vencidas o inactivas</option>
+                        <option value="todas">Todas</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 col-lg-2">
+                    <label class="form-label small text-secondary" for="reFiltroQuien">Quién</label>
+                    <select id="reFiltroQuien" class="form-select form-select-sm">
+                        <option value="">Todos</option>
+                        <option value="registro">Una persona</option>
+                        <option value="puesto">Un puesto</option>
+                        <option value="estructura">Una estructura</option>
+                        <option value="staff">Todo el staff</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 col-lg-3">
+                    <label class="form-label small text-secondary" for="reFiltroEstructura">Estructura de "a quién"</label>
+                    <select id="reFiltroEstructura" class="form-select form-select-sm re-sel-estructura"><option value="">Todas</option></select>
+                </div>
+            </div>
+            <div class="table-responsive re-panel">
+                <table class="table table-sm table-hover align-middle mb-0" id="reTablaReglas">
+                    <thead class="table-light">
+                        <tr><th>Estado</th><th>Quién</th><th>A quién</th><th>Vigencia</th><th>Motivo</th><th>Autorizó</th><th></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bitácora -->
+        <div class="tab-pane fade" id="reTabBitacora" role="tabpanel">
+            <form class="row g-2 mb-3 align-items-end" id="reFormBitacora">
+                <div class="col-sm-3 col-lg-2">
+                    <label class="form-label small text-secondary" for="reBitDesde">Desde</label>
+                    <input type="date" class="form-control form-control-sm" id="reBitDesde" name="desde">
+                </div>
+                <div class="col-sm-3 col-lg-2">
+                    <label class="form-label small text-secondary" for="reBitHasta">Hasta</label>
+                    <input type="date" class="form-control form-control-sm" id="reBitHasta" name="hasta">
+                </div>
+                <div class="col-sm-3 col-lg-2">
+                    <label class="form-label small text-secondary" for="reBitReal">Quién emuló</label>
+                    <input class="form-control form-control-sm" id="reBitReal" name="real" placeholder="Registro o usuario">
+                </div>
+                <div class="col-sm-3 col-lg-2">
+                    <label class="form-label small text-secondary" for="reBitEmulado">A quién</label>
+                    <input class="form-control form-control-sm" id="reBitEmulado" name="registroEmulado" placeholder="Registro" inputmode="numeric">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-search me-1"></i>Consultar</button>
+                    <a class="btn btn-sm btn-outline-secondary" id="reBitCsv" href="#"><i class="bi bi-filetype-csv me-1"></i>Exportar CSV</a>
+                </div>
+            </form>
+            <div class="table-responsive re-panel">
+                <table class="table table-sm table-hover align-middle mb-0" id="reTablaBitacora">
+                    <thead class="table-light">
+                        <tr><th>Inicio</th><th>Duración</th><th>Quién</th><th>Como</th><th>Estructura</th><th>Regla</th><th>Origen</th><th>Fin</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal · Nueva regla (3 pasos) -->
+    <div class="modal fade" id="reModalRegla" tabindex="-1" aria-labelledby="reModalReglaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <form class="modal-content" id="reFormRegla" novalidate autocomplete="off">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalReglaTitulo">Nueva regla</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <ol class="re-pasos list-unstyled d-flex gap-2 mb-3 small">
+                        <li data-paso="1"><span class="badge rounded-pill">1</span> Quién</li>
+                        <li data-paso="2"><span class="badge rounded-pill">2</span> A quién</li>
+                        <li data-paso="3"><span class="badge rounded-pill">3</span> Vigencia y motivo</li>
+                    </ol>
+
+                    <!-- Paso 1 -->
+                    <div class="re-paso" data-paso="1">
+                        <p class="small text-secondary">¿A quién se le da el permiso?</p>
+                        <div class="btn-group flex-wrap mb-3" role="group" aria-label="Tipo de quién">
+                            <input type="radio" class="btn-check" name="QuienTipo" id="reQuienRegistro" value="registro" checked>
+                            <label class="btn btn-sm btn-outline-secondary" for="reQuienRegistro">Una persona</label>
+                            <input type="radio" class="btn-check" name="QuienTipo" id="reQuienPuesto" value="puesto">
+                            <label class="btn btn-sm btn-outline-secondary" for="reQuienPuesto">Un puesto</label>
+                            <input type="radio" class="btn-check" name="QuienTipo" id="reQuienEstructura" value="estructura">
+                            <label class="btn btn-sm btn-outline-secondary" for="reQuienEstructura">Una estructura</label>
+                            <input type="radio" class="btn-check" name="QuienTipo" id="reQuienStaff" value="staff">
+                            <label class="btn btn-sm btn-outline-secondary" for="reQuienStaff">Todo el staff</label>
+                        </div>
+                        <div class="re-quien" data-quien="registro">
+                            <label class="form-label" for="reQuienRegistroValor">Registro</label>
+                            <div class="position-relative re-buscador" data-destino="#reQuienRegistroValor">
+                                <input class="form-control re-buscador-texto" placeholder="Busca por nombre, registro o promotor (o escribe el registro)">
+                                <div class="dropdown-menu w-100"></div>
+                            </div>
+                            <input type="hidden" id="reQuienRegistroValor">
+                            <div class="form-text re-buscador-elegido"></div>
+                        </div>
+                        <div class="re-quien d-none" data-quien="puesto">
+                            <label class="form-label" for="reQuienPuestoValor">Puesto</label>
+                            <select class="form-select re-sel-puesto-todos" id="reQuienPuestoValor"></select>
+                        </div>
+                        <div class="re-quien d-none" data-quien="estructura">
+                            <label class="form-label" for="reQuienEstructuraValor">Estructura</label>
+                            <select class="form-select re-sel-estructura-clave" id="reQuienEstructuraValor"></select>
+                        </div>
+                        <div class="re-quien d-none" data-quien="staff">
+                            <div class="alert alert-light border small mb-0">Aplica a todas las personas marcadas como staff en la plantilla.</div>
+                        </div>
+                    </div>
+
+                    <!-- Paso 2 -->
+                    <div class="re-paso d-none" data-paso="2">
+                        <p class="small text-secondary">¿A quién puede emular? Lo que dejes vacío significa "cualquiera".</p>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjEstructura">Estructura</label>
+                                <select class="form-select re-sel-estructura" id="reObjEstructura"><option value="">Cualquiera</option></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjNivel">Nivel</label>
+                                <select class="form-select re-sel-nivel" id="reObjNivel"><option value="">Cualquiera</option></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjPuesto">Puesto</label>
+                                <select class="form-select" id="reObjPuesto"><option value="">Cualquiera</option></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjDivisional">Clave divisional</label>
+                                <input class="form-control" id="reObjDivisional" maxlength="20">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjSubdireccion">Clave subdirección</label>
+                                <input class="form-control" id="reObjSubdireccion" maxlength="20">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reObjSucursal">Clave sucursal</label>
+                                <input class="form-control" id="reObjSucursal" maxlength="20">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Persona puntual</label>
+                                <div class="position-relative re-buscador" data-destino="#reObjRegistro">
+                                    <input class="form-control re-buscador-texto" placeholder="Opcional: busca por nombre, registro o promotor">
+                                    <div class="dropdown-menu w-100"></div>
+                                </div>
+                                <input type="hidden" id="reObjRegistro">
+                                <div class="form-text re-buscador-elegido"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="reObjLinea">
+                                    <label class="form-check-label" for="reObjLinea">Solo su línea (misma divisional, subdirección o sucursal según el nivel de quien emula)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paso 3 -->
+                    <div class="re-paso d-none" data-paso="3">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label" for="reFecIni">Desde</label>
+                                <input type="date" class="form-control" id="reFecIni">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reFecFin">Hasta</label>
+                                <input type="date" class="form-control" id="reFecFin">
+                                <div class="form-text">Vacío = sin fecha de fin. Al vencer deja de aplicar sola.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="reMotivo">Motivo <span class="text-radar">*</span></label>
+                                <textarea class="form-control" id="reMotivo" rows="2" maxlength="500"></textarea>
+                                <div class="invalid-feedback">El motivo es obligatorio.</div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border small mt-3 mb-0" id="reResumenRegla"></div>
+                    </div>
+
+                    <div class="alert alert-danger small mt-3 mb-0 d-none re-error-form" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary me-auto" id="reReglaAtras">Atrás</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-radar" id="reReglaSiguiente">Siguiente</button>
+                    <button type="submit" class="btn btn-radar d-none" id="reReglaCrear">Crear regla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal · Probar permiso -->
+    <div class="modal fade" id="reModalProbar" tabindex="-1" aria-labelledby="reModalProbarTitulo" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="reFormProbar" novalidate autocomplete="off">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalProbarTitulo">Probar permiso</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Quién emula</label>
+                    <div class="position-relative re-buscador mb-1" data-destino="#reProbarReal">
+                        <input class="form-control re-buscador-texto" placeholder="Nombre, registro o promotor (o escribe el registro)">
+                        <div class="dropdown-menu w-100"></div>
+                    </div>
+                    <input type="hidden" id="reProbarReal">
+                    <div class="form-text re-buscador-elegido mb-3"></div>
+
+                    <label class="form-label">A quién</label>
+                    <div class="position-relative re-buscador mb-1" data-destino="#reProbarEmulado">
+                        <input class="form-control re-buscador-texto" placeholder="Nombre, registro o promotor">
+                        <div class="dropdown-menu w-100"></div>
+                    </div>
+                    <input type="hidden" id="reProbarEmulado">
+                    <div class="form-text re-buscador-elegido"></div>
+
+                    <div class="mt-3" id="reResultadoProbar" aria-live="polite"></div>
+                    <p class="small text-secondary mt-2 mb-0">No considera el rol Administrador RADAR, que puede emular a cualquiera.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-radar">Probar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-permisos")
+}

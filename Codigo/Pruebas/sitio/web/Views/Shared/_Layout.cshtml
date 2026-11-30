@@ -1,0 +1,68 @@
+﻿@{
+    var usuarioActual = User.Identity.Name;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title · Sitio de prueba RADAR</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        /* Barra SOLO del sitio de prueba (no es parte del entregable) */
+        .sp-barra { background: #2b2b2e; color: #d6d6db; font-size: .78rem; padding: .35rem 1rem; display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; }
+        .sp-barra strong { color: #fff; }
+        .sp-etiqueta { background: #8f1d22; color: #fff; border-radius: 4px; padding: 0 .4rem; font-weight: 600; letter-spacing: .02em; }
+        .sp-usuario { color: #a7e3b8; }
+        .sp-barra a { color: #fff; text-decoration: none; border: 1px solid #4a4a4f; border-radius: 999px; padding: .05rem .55rem; background: #3a3a3e; }
+        .sp-barra a:hover { background: #4a4a4f; }
+        .sp-barra a.sp-actual { background: #8f1d22; border-color: #8f1d22; }
+        .sp-grupo { color: #9a9aa0; margin-left: .35rem; }
+        .sp-ayuda { margin-left: auto; cursor: pointer; color: #d6d6db; }
+        .sp-ayuda-panel { background: #fff8e6; border-bottom: 1px solid #f0dfb0; font-size: .8rem; padding: .6rem 1rem; }
+        .sp-ayuda-panel table td { padding: .15rem .6rem .15rem 0; vertical-align: top; }
+    </style>
+</head>
+<body>
+    @*
+        Barra SOLO del sitio de prueba. En el portal real no existe: ahí el usuario es el de la
+        sesión (User.Identity.Name) y el rol sale de RADAR_TC_USUARIO_ROL o del rol del portal.
+        Cada enlace cambia el usuario simulado (?u=…, se recuerda en una cookie) y abre la pantalla
+        que ese usuario usaría. Sirve para probar permisos, roles y lo que ve cada persona.
+    *@
+    @{
+        Func<string, string> actual = u => string.Equals(usuarioActual, u, StringComparison.OrdinalIgnoreCase) ? "sp-actual" : "";
+    }
+    <div class="sp-barra">
+        <span class="sp-etiqueta" title="Esta barra solo existe en el sitio de prueba">SITIO DE PRUEBA</span>
+        <span>Entraste como <strong class="sp-usuario">@usuarioActual</strong></span>
+        <span class="sp-grupo">Administración:</span>
+        <a class="@actual("admin_prueba")" href="@Url.Action("Index", "Diseno", new { u = "admin_prueba" })" title="Administrador RADAR: todo, y es el único que publica">Administrador</a>
+        <a class="@actual("ana_staff")" href="@Url.Action("Index", "Noticias", new { u = "ana_staff" })" title="Staff de contenidos: prepara páginas y contenido; sus cambios quedan pendientes">Ana · staff de contenidos</a>
+        <a class="@actual("gestor_kpis")" href="@Url.Action("Index", "Noticias", new { u = "gestor_kpis" })" title="Gestor de grupos: solo noticias de KPIs Sucursal y Ofertas navideñas">Gabriel · gestor de grupos</a>
+        <span class="sp-grupo">Portal (lo que ve cada persona):</span>
+        <a class="@actual("DOM\\44444444")" href="@Url.Action("Index", "Portal", new { u = "DOM\\44444444" })" title="Staff con permiso de emulación: entra con el selector Ver como abierto">Sofía · staff</a>
+        <a class="@actual("DOM\\33333555")" href="@Url.Action("Index", "Portal", new { u = "DOM\\33333555" })" title="Subdirector con regla para emular solo a su línea">Rigoberto · subdirector</a>
+        <a class="@actual("DOM\\55555555")" href="@Url.Action("Index", "Portal", new { u = "DOM\\55555555" })" title="Gerente sin regla de emulación: no ve Ver como">Juan · gerente sin regla</a>
+        <a class="@actual("DOM\\55555556")" href="@Url.Action("Index", "Portal", new { u = "DOM\\55555556" })" title="BDM en 4 estructuras: muestra el selector de Estructura">Pedro · 4 estructuras</a>
+        <a class="@actual("DOM\\99999999")" href="@Url.Action("Index", "Portal", new { u = "DOM\\99999999" })" title="Gerente de plaza con noticias de ejemplo (campaña de Navidad)">Gerente Plaza · con noticias</a>
+        <span class="sp-ayuda" data-bs-toggle="collapse" data-bs-target="#spAyuda" role="button" aria-expanded="false" aria-controls="spAyuda"><i class="bi bi-question-circle me-1"></i>¿Para qué sirve esta barra?</span>
+    </div>
+    <div class="collapse sp-ayuda-panel" id="spAyuda">
+        <strong>Barra del sitio de prueba.</strong> No existe en el portal real: simula con qué usuario entras (el sitio no tiene login).
+        Cada enlace cambia el usuario (<code>?u=</code>, se recuerda en una cookie) y abre la pantalla que esa persona usaría.
+        <table class="mt-1">
+            <tr><td><strong>Administrador</strong></td><td>Editor de páginas, noticias, publicación, permisos, carga de plantilla y roles. Es el único que publica.</td></tr>
+            <tr><td><strong>Ana · staff de contenidos</strong></td><td>Prepara páginas y contenido; todo queda como cambio pendiente hasta que el administrador lo publica.</td></tr>
+            <tr><td><strong>Gabriel · gestor de grupos</strong></td><td>Solo ve y cambia las noticias de sus grupos (KPIs Sucursal y Ofertas navideñas).</td></tr>
+            <tr><td><strong>Sofía, Rigoberto, Juan, Pedro</strong></td><td>Portal del empleado con distintos permisos de emulación ("Ver como") y estructuras (sección 10).</td></tr>
+            <tr><td><strong>Gerente Plaza</strong></td><td>Portal de una persona con noticias de ejemplo: muestra lo que está <em>publicado</em>, no los pendientes.</td></tr>
+        </table>
+    </div>
+    @RenderBody()
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

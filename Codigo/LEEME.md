@@ -1,0 +1,402 @@
+# RADAR · Editor visual de secciones — código
+
+Implementa todo el diseño funcional v1:
+
+- Pasos 2–9 del plan (sección 9): tablas, SP, capa MVC, pantallas P1 (lista de páginas), P2 (editor),
+  P3 (versiones), P4 (vista previa "Ver como") y el render de la página final para `RadarController`.
+- Sección 10: estructuras y niveles, plantilla de empleados, cartera de promotores, emulación con
+  permisos y bitácora, pantallas P5 (permisos) y P6 (carga de plantilla por CSV/Excel), y el
+  encabezado del portal (Estructura, "Ver como", franja de emulación).
+
+## Estructura
+
+```
+Codigo/
+  SQL/                                (ejecutar en este orden)
+    01_RADAR_editor_tablas.sql        5 tablas del editor + índices
+    02_RADAR_editor_datos.sql         catálogo de la paleta (RADAR_TC_TIPO_BLOQUE)
+    03_RADAR_plantilla_tablas.sql     11 tablas de la sección 10 + catálogos de estructura, nivel y puesto
+    04_RADAR_editor_sp.sql            SP RADAR_SP_DISENO_* + función RADAR_FN_DISENO_JSON
+    05_RADAR_plantilla_sp.sql         SP de perfil, emulación, permisos, bitácora y cargas
+    06_RADAR_noticias_estructura.sql  id_estructura en noticias + RADAR_SP_GET_NOTICIAS_SECCION (v16 + @estructuraID)
+    07_RADAR_admin_noticias.sql       P7 · SP RADAR_SP_ADM_* del administrador de noticias
+    08_RADAR_publicacion_roles.sql    P8 · cambios pendientes, publicación de contenido, población, conflictos y roles
+    09_RADAR_pruebas_editor.sql       36 pruebas del editor (solo ambiente de prueba)
+    10_RADAR_pruebas_plantilla.sql    54 pruebas de la sección 10 (solo ambiente de prueba; ver aviso)
+  MVC/
+    App_Start/RadarEditorBundles.cs
+    Content/radar-editor.css          pantallas de administración (P1–P6)
+    Content/radar-pagina.css          página final y vista previa
+    Content/radar-portal.css          encabezado del portal y franja de emulación
+    Controllers/
+      RadarJsonController.cs          base { Ok, Mensaje, Codigo, Datos }
+      DisenoController.cs             P1–P4
+      PermisosController.cs           P5
+      CargasController.cs             P6
+      EmulacionController.cs          "Ver como" y cambio de estructura en el portal
+    Data/RepositorioBase.cs, DisenoRepositorio.cs, PlantillaRepositorio.cs
+    Filters/DisenoFiltros.cs          [AutorizaEditor], [ValidaAntiforgeryJson]
+    Filters/EmulacionFiltros.cs       RN-17: [RadarSoloLecturaEnEmulacion], [PermitirEnEmulacion]
+    Models/Diseno/*, Models/Plantilla/PlantillaModelos.cs
+    Render/DisenoRender.cs, RadarPaginaServicio.cs
+    Servicios/
+      ServicioEmulacion.cs            usuario real, estructura, emulación (RN-14…RN-23) e IUsuarioPortal
+      LectorArchivoCarga.cs           CSV (UTF-8/ANSI, , ; tab) y Excel .xlsx sin librerías externas
+    Scripts/radar-editor/
+      01-nucleo.js … 08-editor.js     editor
+      09-vista-previa.js              modal P4
+      10-permisos.js                  P5
+      11-cargas.js                    P6
+      paginas.js                      P1
+    Scripts/radar-portal/radar-portal.js   encabezado del portal (independiente del editor)
+    Views/Diseno/                     Index, Editor, VistaPrevia y parciales (_RadarAdminNav, _RadarPagina…)
+    Views/Permisos/Index.cshtml       P5
+    Views/Cargas/Index.cshtml         P6
+    Views/Shared/_RadarEncabezadoUsuario.cshtml   encabezado del portal
+  Pruebas/editor/
+    probar-editor.ps1                 banco de pruebas del editor en Edge sin ventana (59 pruebas + capturas)
+```
+
+## Instalación
+
+1. Ejecutar en orden `01` → `08` sobre `INT_COMER` (descomentar el `USE`).
+   Si se usa `sqlcmd`, agregar `-I` (QUOTED_IDENTIFIER ON); los índices filtrados lo exigen.
+   SSMS ya lo trae encendido. `03` trae los puestos por estructura leídos de la foto de la plantilla:
+   **validarlos contra la fuente oficial** (faltan las claves de Director General y Ej Jr de Seguros BDM).
+2. Opcional, en el ambiente de prueba: `09` y `10`. Cada línea dice `OK` o `FALLO`.
+   **`10` borra la plantilla, la cartera, los permisos y la bitácora** antes de empezar y deja cargada una
+   plantilla de ejemplo; nunca correrlo en producción.
+3. Copiar el contenido de `MVC/` a las mismas carpetas del proyecto (namespaces `Radar.*`; ajustarlos al
+   del portal) e incluir los archivos en el `.csproj`. Referencias: `System.Runtime.Caching`
+   (caché del render) y `System.IO.Compression` (lectura de .xlsx).
+4. En `App_Start/BundleConfig.cs`: `RadarEditorBundles.Registrar(bundles);`
+5. En `App_Start/FilterConfig.cs` (RN-17, una vez para todo el portal):
+   `filters.Add(new Radar.Filters.RadarSoloLecturaEnEmulacionAttribute());`
+6. El `_Layout` del portal debe cargar Bootstrap 5.2.3 (CSS y `bootstrap.bundle`), Bootstrap Icons y
+   jQuery 3.7.1, y tener `@RenderSection("scripts", required: false)` después de ellos.
+7. En `Web.config`:
+
+```xml
+<appSettings>
+  <add key="RadarEditor:ConnectionStringName" value="INT_COMER" />
+  <add key="RadarEditor:Roles" value="Administrador RADAR" />
+
+  <!-- Render de la página final (todas opcionales) -->
+  <add key="RadarRender:CacheMinutos" value="5" />
+  <add key="RadarRender:MostrarTitulos" value="false" />
+  <add key="RadarRender:AnchoLateral" value="3" />
+
+  <!-- Vista previa: los mismos CSS/JS que carga el _Layout del portal (separados por ;) -->
+  <add key="RadarRender:EstilosVistaPrevia" value="~/Content/bootstrap.min.css;~/Content/bootstrap-icons.css" />
+  <add key="RadarRender:ScriptsVistaPrevia" value="~/Scripts/jquery-3.7.1.min.js;~/Scripts/bootstrap.bundle.min.js" />
+</appSettings>
+<system.web>
+  <!-- P6: archivos de hasta 10 MB (en KB) -->
+  <httpRuntime targetFramework="4.8" maxRequestLength="11264" />
+</system.web>
+<system.webServer>
+  <security><requestFiltering><requestLimits maxAllowedContentLength="11534336" /></requestFiltering></security>
+</system.webServer>
+```
+
+Pantallas de administración (rol Administrador RADAR): `~/Diseno` (P1), `~/Diseno/Editor?idPagina=N` (P2),
+`~/Permisos` (P5) y `~/Cargas` (P6); las tres primeras comparten una barra de navegación.
+
+Las vistas `.cshtml` van en UTF-8 **con BOM**. Sin BOM, ASP.NET las leyó con la página de códigos
+de Windows y los acentos salieron dobles ("PÃ¡ginas"); si se editan, conservar la codificación.
+
+## Integración en el portal (pasos 9 y 10)
+
+**1. Quién es el usuario real.** Por defecto (`UsuarioPortalPredeterminado`) se toma
+`Session["RadarRegistro"]` si el portal lo pone al iniciar sesión; si no, el número al final de
+`User.Identity.Name` (`DOMINIO\55555558` → 55555558). El rol de administrador sale de
+`RadarEditor:Roles`. Si el portal lo sabe de otra forma, implementar `IUsuarioPortal` y en
+`Application_Start`: `ServicioEmulacion.ProveedorUsuario = new MiProveedor();`
+
+**2. En la acción de RadarController que pinta la página:**
+
+```csharp
+var ctx = new ServicioEmulacion().Contexto(HttpContext);          // usuario efectivo (RN-15), revalida RN-23
+ViewBag.Ctx = ctx;
+ViewBag.PaginaRadar = ctx.UsuarioEfectivo == null
+    ? null                                                          // la persona no está en la plantilla
+    : new RadarPaginaServicio().PintarPaginaUsuario(ctx.UsuarioEfectivo);   // null si no hay página publicada
+```
+
+`ctx.UsuarioEfectivo` trae registro real y emulado, puesto, cencos, estructura y nivel: son los datos
+que hoy recibe `RADAR_SP_GET_NOTICIAS_SECCION`, así que también sirven para el render actual.
+
+**3. En el `_Layout`:**
+
+```cshtml
+@Styles.Render("~/Content/radar-portal")                              @* en <head> *@
+@Html.Partial("~/Views/Shared/_RadarEncabezadoUsuario.cshtml", (Radar.Servicios.ContextoRadar)ViewBag.Ctx)   @* en el encabezado *@
+@Scripts.Render("~/bundles/radar-portal")                              @* después de jQuery y Bootstrap *@
+```
+
+**4. En la vista:**
+
+```cshtml
+@{ var paginaRadar = ViewBag.PaginaRadar as Radar.Models.Diseno.ResultadoRender; }
+@if (paginaRadar != null) { @Html.Partial("~/Views/Diseno/_RadarPagina.cshtml", paginaRadar) }
+else { @* render actual *@ }
+```
+
+**5. Botones que registran algo** (gestionar oportunidad, encuestas, campañas): agregarles
+`data-radar-escritura` para que se deshabiliten al emular. El servidor ya rechaza cualquier POST
+mientras se emula (filtro del paso 5 de la instalación), salvo las acciones con `[PermitirEnEmulacion]`.
+
+### Qué hace el encabezado
+
+- **Estructura** (10.3): dropdown si la persona está en varias estructuras; entra a la de menor posición.
+- **Ver como** (10.4): búsqueda por registro, nombre, clave de promotor o sucursal desde 3 caracteres,
+  máximo 20, con filtros por estructura y nivel; muestra nombre, puesto, estructura y sucursal; recuerda
+  las 5 últimas personas. Solo lista a quien la persona puede emular (RN-21). El staff con permiso entra
+  con el selector abierto (D8). Sin permiso no aparece (RN-14).
+- **Franja** (RN-16): "Estás viendo como {nombre} · {puesto} · {sucursal}" fija arriba, con
+  "Volver a mi vista". Cada inicio y fin queda en `RADAR_TC_BITACORA_EMULACION` con la regla que lo
+  permitió (RN-18, RN-22). Si la regla vence o se desactiva, en la siguiente petición regresa a su vista
+  con un aviso (RN-23).
+
+### Cómo pinta la página
+
+- Zona **arriba**, luego **izquierda | centro | derecha** (laterales de `col-lg-3` si tienen bloques; el
+  centro toma el resto), luego **abajo**. En cada zona, una `row` por fila y una `col-lg-N` por bloque
+  (con `offset-lg-N` si hay hueco). En celular todo se apila; "oculto en celular" usa `d-none d-md-block`.
+- **Sección** → llama a `RADAR_SP_GET_NOTICIAS_SECCION` (una vez por sección, con la estructura de la
+  persona) y pega `detalle_plantilla` tal cual. Si dentro de la sección se acomodaron **Grupos**, se pinta
+  cada grupo en su lugar.
+- **Vista / Contenedor** con bloques internos → se pinta su lienzo dentro, igual que la raíz.
+- **Encabezado** → `<div class="radar-encabezado" data-radar-encabezado>` vacío: lo llena el portal.
+- Si una sección falla, se registra con `Trace` y el resto de la página se pinta.
+
+**Pintor de noticias enchufable.** Las plantillas actuales son *slides* de carrusel; el contenedor del
+carrusel lo pone hoy el portal. El pintor por defecto (`PintorSeccionRadar`) solo concatena las noticias:
+las de primer nivel en orden de `id_noticia` y las hijas (`noticia_padre`) dentro de
+`<div class="radar-noticias-hijas" data-radar-noticia-padre="N" hidden>`. Para conservar el HTML exacto
+de hoy, implementar `IPintorSeccion` con la lógica actual de `RadarController` y pasarlo:
+`new RadarPaginaServicio(new DisenoRepositorio(), miPintor, null)`.
+
+**Caché.** El JSON publicado se guarda por variante (origen + estructura + nivel + puesto) y se invalida al
+publicar y al aplicar una carga (RN-26) en ese servidor; en una granja, los demás lo toman al vencer
+`RadarRender:CacheMinutos`.
+
+## Pantallas de la sección 10
+
+**P1 · Variantes.** "Nueva página" y "Duplicar" piden estructura, nivel y puesto. Cada persona ve la
+variante publicada más específica: estructura + puesto → estructura + nivel → estructura sola → puesto →
+general. Nivel y puesto se excluyen en el formulario.
+
+**P5 · Permisos de emulación.** Tabla de reglas con filtros (estado, quién, estructura) y badge de estado;
+"Nueva regla" en 3 pasos (Quién → A quién → Vigencia y motivo, con resumen en palabras); "Probar permiso"
+(responde lo mismo que el comportamiento real y con qué regla); desactivar (borrado lógico); bitácora
+por fechas, persona real o emulada, exportable a CSV.
+
+**P6 · Carga de plantilla y cartera.** Elegir tipo, descargar el layout de ejemplo, subir CSV o .xlsx
+(10 MB). Se copia a la misma tabla de paso que el ETL y se valida con los mismos SP: tabla de errores
+por fila (descargable), contadores y tabla de altas, bajas y cambios contra la plantilla vigente.
+"Aplicar" no se permite con errores; si las bajas pasan del 10 % pide escribir CONFIRMAR (RN-25).
+Al aplicar se cierran las emulaciones de personas dadas de baja y se refresca la caché (RN-26).
+Solo una carga en proceso a la vez (RN-24). Historial con origen (ETL, CSV, XLSX), usuario, fecha y conteos.
+
+**ETL semanal.** Mismo camino que la carga manual:
+`EXEC RADAR_SP_CARGA_CREAR 'PLANTILLA', 'ETL', NULL, 'etl'` → insertar en
+`RADAR_STG_EMPLEADO_PLANTILLA` con ese `id_carga` (todo como texto) → `RADAR_SP_CARGA_VALIDAR` →
+`RADAR_SP_CARGA_APLICAR`. Si las bajas pasan del 10 % el ETL recibe el error 50045 y la carga queda
+"Validada" para que un administrador la revise y confirme en P6.
+
+## P7 · Administrador de noticias (Requisitos_Final\Req_Administrador_Noticias.txt)
+
+Pantalla `/Noticias` (rol Administrador RADAR). Archivos: `SQL\07_RADAR_admin_noticias.sql` (SP `RADAR_SP_ADM_*`,
+sin tablas nuevas), `Controllers\NoticiasController.cs`, `Data\NoticiasRepositorio.cs`, `Servicios\ValidadorNoticias.cs`,
+`Models\Noticias\`, `Views\Noticias\`, scripts `12-noticias-comun.js` (vista previa, selectores de icono/color/acción),
+`13-noticias-editor.js` (integración con P2), `14-noticias-admin.js`, `15-noticias-asistente.js`, `16-noticias-catalogos.js`.
+
+- **Estructura y noticias:** árbol Vista › Sección › Grupo; cada formulario dice a qué pertenece y qué contiene.
+  Noticias del grupo con filtro, editar, duplicar (p. ej. para otra persona), activar/desactivar y asignar acción en lote.
+- **Asistente de noticia (6 pasos):** ubicación y persona (búsqueda en la plantilla vigente) → plantilla → contenido
+  (solo los campos que usa la plantilla, con selector de icono y de color) → acción → relación padre/hija → vigencia.
+  Vista previa en vivo en un iframe sin scripts: con datos, esqueleto o código generado (mismo reemplazo que
+  `RADAR_SP_GET_NOTICIAS_SECCION`, con valores de ejemplo para lo vacío).
+- **Plantillas:** editor HTML con menú de comodines, esqueletos iniciales y las mismas tres vistas previas.
+- **Acciones:** tipos de objeto (clase Modal, Modal_Popup, Vista, Link, Vacio) y objetos, con campos según la clase.
+- **Iconos y colores:** catálogos `RADAR_TC_ICONO` / `RADAR_TC_COLOR` que alimentan los selectores.
+- **Reglas:** pestaña con las reglas de validación (campos, longitudes y errores 50100–50119).
+- **Integración con P2:** la paleta trae lo nuevo (botón "Recargar"); el panel de propiedades de un bloque de grupo
+  o de sección lista sus noticias y permite cambiarles la acción.
+
+## P8 · Versionamiento, publicación y roles (requisitos 2 y 3)
+
+Archivos: `SQL\08_RADAR_publicacion_roles.sql` (4 tablas + 3 columnas en `RADAR_TC_DISENO_VERSION`; `07` ganó
+`@soloValidar` en los SP de guardar y `@activo` en `RADAR_SP_ADM_GUARDAR_NOTICIA`), `Data\SesionBd.cs`,
+`Data\PublicacionRepositorio.cs`, `Servicios\ServicioContenido.cs`, `ServicioPublicacion.cs`, `ServicioRoles.cs`,
+`Controllers\PublicacionController.cs`, `RolesController.cs`, `Views\Publicacion\`, `Views\Roles\`, scripts
+`17-publicacion-comun.js`, `18-publicacion.js`, `19-shell.js`, `20-roles.js`.
+
+**2a · ¿Qué se versiona?** Antes, una versión de página guardaba solo el layout (bloques y conexiones); el
+contenido se escribía directo en producción. Ahora:
+
+- La **versión de página** guarda el layout, una foto del estado de las vistas, secciones y grupos a los que apunta
+  (`contenido_json`), cuántas personas la ven (`poblacion`) y el resumen de lo que cambió (`resumen_json`).
+- El **contenido** (vistas, secciones, grupos, noticias, plantillas y acciones) tiene su propio historial:
+  `RADAR_TC_CAMBIO_CONTENIDO` (cada cambio, con quién y qué) y `RADAR_TC_PUBLICACION_CONTENIDO` (cada publicación).
+
+**2c / 2d · Cambios pendientes.** Guardar en Noticias ya no toca lo que lee el portal: el cambio se revisa con las
+mismas reglas (`@soloValidar = 1`, sin escribir) y queda pendiente. El administrador muestra producción + pendientes
+y marca lo que está "sin publicar". Activar, inactivar y reemplazar también quedan pendientes. Al publicar se aplican
+con los SP de siempre en **una transacción** (todo o nada), en este orden: activaciones de padres a hijos → cambios
+→ inactivaciones de hijos a padres. Excepciones que no afectan a nadie: el alta de una vista, sección, grupo,
+plantilla o acción se crea directo (aviso "nuevo") para poder colocarla en el editor; una **noticia nueva** nace
+inactiva y se activa al publicar; iconos y colores se guardan directo.
+
+**2e · Resumen y conflictos.** Antes de publicar (pantalla Publicación o botón Publicar del editor) se ve qué cambia,
+en qué páginas publicadas se nota, a cuántas personas y los conflictos (`RADAR_SP_PUB_CONFLICTOS`): bloques que
+apuntan a algo inactivo o vencido y noticias con acción, tipo o plantilla inactiva (impiden publicar); acciones rotas
+(Link sin liga, Vista sin destino, modal sin #id), grupos vacíos e hijas con padre inactivo (avisos). Al **restaurar**
+una versión se revisa lo mismo y lo que cambió desde que se publicó (`RADAR_SP_PUB_REVISAR_VERSION`).
+
+**2b · Población objetivo.** `RADAR_FN_PAGINA_PERSONAS` aplica a toda la plantilla vigente la misma regla de
+variantes que el portal; el resumen dice cuántas personas verán la página, de qué estructura y puesto, y qué página
+ven hoy. Publicar exige marcar "Confirmo…" (el servidor lo vuelve a pedir: error 50131). Una página se puede publicar
+junto con los cambios de contenido que la tocan.
+
+**3 · Roles** (`RADAR_TC_ROL`, `RADAR_TC_USUARIO_ROL`, `RADAR_TC_USUARIO_ROL_GRUPO`; pantalla Roles y accesos):
+
+| Rol | Páginas | Estructura, plantillas y acciones | Noticias | Publicar | Permisos, cargas, roles |
+|---|---|---|---|---|---|
+| ADMIN · Administrador RADAR | Sí | Sí | Todas | Sí | Sí |
+| STAFF · Staff de contenidos | Editar | Sí (pendiente) | Todas (pendiente) | No | No |
+| GESTOR · Gestor de grupos | No | Solo ver | Solo de sus grupos (pendiente) | No | No |
+
+Sigue siendo ADMIN quien tenga el rol de `RadarEditor:Roles`. Filtro nuevo: `[AutorizaRadar("ADMIN", "STAFF")]`;
+`[AutorizaEditor]` = solo ADMIN. El usuario se compara con `User.Identity.Name` completo o solo con lo que va
+después de `\` (el registro).
+
+**Estilo.** Las pantallas de administración usan la paleta del Administrador de catálogos (vino `#8f1d22`, fondo
+gris claro, tarjetas blancas, mosaicos oscuros): encabezado con la marca y la sesión, barra lateral con navegación por
+rol e indicadores. El contenedor de cada pantalla lleva la clase `ra-shell` y el parcial `_RadarAdminNav`.
+
+**Sitio de prueba.** La barra oscura de arriba solo existe ahí: simula con qué usuario entras (`?u=`) y abre la
+pantalla que esa persona usaría ("¿Para qué sirve esta barra?" lo explica). Usuarios nuevos: `ana_staff` (staff) y
+`gestor_kpis` (gestor de KPIs Sucursal y Ofertas navideñas), sembrados por `semilla-roles.sql`.
+
+Decisiones a revisar: solo ADMIN publica (el staff y el gestor preparan); el staff y el gestor solo descartan sus
+propios pendientes; las personas por cambio son los destinatarios de las noticias que toca (con varios cambios
+elegidos se suman); los conflictos con pendientes se calculan con todos los pendientes, no solo los elegidos;
+mientras se aplica una publicación, una lectura con `NOLOCK` del portal podría ver la transacción a medias por
+milisegundos (es el momento de publicar).
+## Contrato JSON de los controladores
+
+Todas las acciones de datos responden `{ Ok, Mensaje, Codigo, Datos }`. `Codigo = 50011`: la página la
+tiene otro usuario (RN-11). Fechas en el formato de MVC 5: `"\/Date(1795631753593)\/"`. Los POST mandan el
+token antifalsificación en el encabezado `RequestVerificationToken` (o en el campo
+`__RequestVerificationToken`, que usa `Liberar` al cerrar la pestaña).
+
+| Controlador | Acciones |
+|---|---|
+| `Diseno` | `Index`, `Paginas`, `Catalogos`, `GuardarPagina`, `DuplicarPagina`, `Editor`, `Paleta`, `CargarLienzo`, `GuardarLienzo`, `Renovar`, `Liberar`, `Publicar`, `Versiones`, `Restaurar`, `BuscarEmpleado`, `VistaPrevia` |
+| `Permisos` | `Index`, `Catalogos`, `Lista`, `Guardar`, `Desactivar`, `Probar`, `BuscarPersona`, `Bitacora`, `BitacoraCsv` |
+| `Cargas` | `Index`, `Subir` (multipart), `Detalle`, `Aplicar`, `Cancelar`, `Historial`, `Errores` (CSV), `Layout` (CSV) |
+| `Emulacion` | `Buscar`, `Catalogos`, `Iniciar`, `Terminar`, `CambiarEstructura`, `Contexto` |
+| `Diseno` (P8) | `ResumenPublicacion`, `Publicar(confirmaPoblacion, idsCambios)`, `RevisarVersion` |
+| `Publicacion` | `Index`, `Indicadores`, `Cambios`, `Resumen`, `Publicar`, `Descartar`, `Historial` |
+| `Roles` | `Index`, `Catalogos`, `Lista`, `Guardar`, `Activar` |
+
+## Probarlo en esta compu (sitio de prueba)
+
+`Pruebas/sitio` es un sitio MVC 5 mínimo que compila el código de `MVC/` tal cual, más un controlador
+`Portal` que simula `RadarController`. Usa SQL Server LocalDB (base `RADAR_PRUEBA`, no toca `INT_COMER`),
+IIS Express y el SDK de .NET, y carga Bootstrap y jQuery del CDN. El usuario se simula con `?u=` (la
+barra gris de arriba cambia entre administrador, staff, subdirector, gerente sin regla y el BDM en
+4 estructuras). En PowerShell:
+
+```powershell
+cd Codigo\Pruebas\sitio
+.\preparar-base.ps1      # borra y vuelve a crear RADAR_PRUEBA con los EJEMPLO v16, 01-06 y datos de prueba
+.\iniciar-sitio.ps1      # compila y levanta http://localhost:5080 (Q para detener)
+```
+
+Si PowerShell no deja ejecutar scripts: `Set-ExecutionPolicy -Scope Process Bypass` en esa misma ventana.
+Cada vez que cambie algo en `MVC/`, basta con volver a correr `iniciar-sitio.ps1`.
+
+**Con Visual Studio 2022** (carga de trabajo "Desarrollo de ASP.NET y web"):
+
+1. Una sola vez: `.\preparar-base.ps1` (crea la base `RADAR_PRUEBA`).
+2. Abrir `Codigo\Pruebas\sitio\RadarPrueba.sln` y presionar **F5**: compila, levanta IIS Express en
+   http://localhost:5080 y abre el editor como administrador. Se pueden poner puntos de interrupción
+   en controladores, repositorios, render y servicio de emulación.
+3. En el Explorador de soluciones, la carpeta **Radar** y las vistas, scripts y estilos son *enlaces* a
+   `Codigo\MVC`: lo que se edite ahí cambia los archivos reales. Al compilar se copian a la raíz del sitio
+   (no editar esas copias). Si se cambia una vista o un script con el sitio corriendo, recompilar
+   (Ctrl+Shift+B) y recargar la página.
+4. Solo son del sitio de prueba: `Global.asax`, `Web.config`, `Views\Web.config`, `Views\_ViewStart`,
+   `Views\Shared\_Layout`, `Views\Portal` y `Controllers\PortalController.cs`.
+
+## Pruebas
+
+- **SQL:** `09_RADAR_pruebas_editor.sql` (36) y `10_RADAR_pruebas_plantilla.sql` (54: cargas con errores,
+  RN-24, perfil en 4 estructuras, cartera del BDM, 10 casos de permisos incluido "solo su línea" y
+  persona fuera de plantilla, RN-21, Probar = real, bitácora, RN-23, RN-25, RN-26, ETL = CSV, variantes
+  por estructura + puesto y noticias por estructura).
+- **Editor sin servidor:** `Pruebas/editor/probar-editor.ps1` (59 comprobaciones con mouse y teclado
+  simulados en Edge, más capturas en `%TEMP%\radar-editor-pruebas`). Si cambias el marcado de
+  `Editor.cshtml`, conserva las marcas `<!-- RE:INICIO -->` y `<!-- RE:FIN -->`.
+- **Sitio MVC real** (carpeta temporal, no incluida): IIS Express + MVC 5.2.9 + LocalDB con los datos
+  EJEMPLO v16 y la plantilla de la foto. Escenario del editor (20 comprobaciones); P1, P5 y P6 en
+  navegador; por HTTP con usuarios distintos: staff, subdirector, gerente sin regla y BDM en
+  4 estructuras ("Ver como", RN-14, RN-15, RN-16, RN-17 con 403, RN-21, RN-23, cambio de estructura);
+  carga de CSV con `;` y acentos y de un .xlsx con textos compartidos, texto enriquecido, número en
+  notación científica y celdas en línea.
+
+## Decisiones tomadas al codificar (revisar)
+
+Editor y render (pasos 2–9):
+
+1. **RN-05 según el mock.** La raíz acepta Vistas y Secciones; una Vista puede ir dentro de otra; una
+   Sección dentro de una Vista debe pertenecer a esa Vista, y un Grupo dentro de una Sección también.
+2. **`id_nivel` en `RADAR_TC_PAGINA`** (lo necesita el paso 2 de la 10.3).
+3. **Prioridad de variantes:** entre "estructura sola" y "general" se agregó "puesto sin estructura".
+4. Un bloque con bloques internos no puede cambiar de tipo ni de referencia.
+5. Las conexiones hacia otro lienzo se ignoran en silencio, igual que las repetidas (RN-07).
+6. `THROW` en lugar de `RAISERROR`; cada SP deshace su propia transacción. Los mensajes con `%` se
+   escriben `%%` porque `THROW` lo interpreta.
+7. Se agregaron SP y acciones que no estaban en la tabla de la sección 7 (SET_PAGINA, DUPLICAR_PAGINA,
+   CATALOGOS, GET_DISENO, BUSCA_EMPLEADO, Renovar).
+8. Quitar un bloque sin bloques internos no pide confirmación; con bloques internos sí (RN-08).
+9. Duplicar (menú ⋮) solo en contenedores, para no violar RN-06.
+10. "Apunta a" es de solo lectura en propiedades.
+11. Íconos de Bootstrap Icons 1.x antiguos.
+12. El título del bloque no se muestra en la página final (`RadarRender:MostrarTitulos`); el alto es mínimo.
+13. Una Vista sin secciones acomodadas no pinta nada; una Sección con Grupos acomodados pinta solo esos.
+14. Los colores de borde/fondo solo aceptan `#rgb` o `#rrggbb` (también en el SP).
+
+Sección 10:
+
+15. **La plantilla cargada es la foto completa**: quien no venga en el archivo se da de baja (por eso la
+    confirmación reforzada de RN-25).
+16. **Las pantallas de administración (editor, permisos, cargas) sí guardan aunque el administrador esté
+    emulando en el portal**: lo que guardan queda a su nombre, no al de la persona emulada.
+17. **"Solo su línea"** compara divisional, subdirección o sucursal según el nivel del puesto con el que la
+    regla incluye a quien emula (Nacional = cualquiera).
+18. Una regla para una **persona** (registro) aplica aunque esa persona no esté en la plantilla
+    (p. ej., un analista); las de puesto, estructura y staff requieren estar en la plantilla vigente.
+19. El **staff** se marca con `es_staff = 1` o por pertenecer a la estructura Staff; su puesto no tiene que
+    existir en `RADAR_TC_ESTRUCTURA_PUESTO`.
+20. La **vista previa** del editor queda en bitácora como emulación del administrador, ya cerrada
+    (origen `vista_previa`, RN-20).
+21. El **perfil** de la persona (estructuras y si puede emular) se relee cada 10 min. Si en ese lapso se
+    quita una regla, el selector puede verse todavía, pero el servidor rechaza búsqueda y emulación.
+22. Una nueva carga cancela la anterior del mismo tipo que quedó "Validada" sin aplicar.
+23. Estructuras y puestos se reconocen en el archivo por clave (`SEGUROS_BDM`) o por nombre
+    ("Seguros BDM"), sin importar mayúsculas ni acentos; los encabezados igual ("Clave Puesto" = `clave_puesto`).
+
+## Pendiente
+
+- **Equipo de procesos:** en `RADAR_SP_STG_ACTUALIZA_NOTICIAS`, agregar `id_estructura` al INSERT y
+  `b.id_estructura` al SELECT para que cada noticia herede la estructura de su patrón (fuera del alcance
+  del editor, sección 1; detalle en `06_RADAR_noticias_estructura.sql`). Mientras tanto, las noticias sin
+  estructura se ven en cualquier estructura.
+- Validar contra la fuente oficial las claves de puesto por estructura (`03`).
+- Confirmar con el equipo cómo arma hoy `RadarController` el contenedor de cada sección (carruseles)
+  para implementar `IPintorSeccion` con esa misma lógica.
+- Decidir cómo sabe el portal el registro del usuario real (ver "Integración", punto 1).

@@ -1,0 +1,188 @@
+﻿@*
+    P1 · Lista de páginas del editor visual.
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@model List<Radar.Models.Diseno.PaginaResumen>
+@{
+    ViewBag.Title = "Páginas RADAR";
+    var urlBase = Url.Content("~/Diseno/");
+    var urlEditor = Url.Action("Editor", "Diseno");
+    var error = TempData["RadarEditorError"] as string ?? "";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="rePaginas" class="re-pagina ra-shell container-fluid py-3"
+     data-url-base="@urlBase" data-url-editor="@urlEditor" data-error="@error">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0 me-auto">Páginas RADAR</h1>
+        <input type="search" id="reBuscarPagina" class="form-control form-control-sm" style="max-width: 260px"
+               placeholder="Buscar página, estructura o puesto…" aria-label="Buscar página">
+        <button type="button" id="reBtnNueva" class="btn btn-sm btn-radar"><i class="bi bi-plus-lg me-1"></i>Nueva página</button>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            var publicada = p.Estado == "Publicada";
+            <div class="col-md-6 col-xl-4 re-col-pagina">
+                <div class="card h-100 re-card-pagina">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start gap-2 mb-2">
+                            <h2 class="h6 mb-0 me-auto">@p.NombrePagina</h2>
+                            @if (publicada)
+                            {
+                                <span class="badge text-bg-success">Publicada · v@(p.NumVersionPublicada)</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Borrador</span>
+                            }
+                        </div>
+                        <div class="small text-secondary mb-2">
+                            <i class="bi bi-diagram-3 me-1"></i>@(p.NombreEstructura ?? "Todas las estructuras")
+                            @if (!string.IsNullOrEmpty(p.NombreNivel)) { <span>· nivel @p.NombreNivel</span> }
+                            <span class="mx-1">·</span><i class="bi bi-person-badge me-1"></i>@p.NombrePuesto
+                            <span class="mx-1">·</span>@p.NombreOrigen
+                            <span class="mx-1">·</span>@p.TotalBloques bloques
+                        </div>
+                        @if (!string.IsNullOrEmpty(p.DescPagina))
+                        {
+                            <p class="small mb-2">@p.DescPagina</p>
+                        }
+                        <div class="small">
+                            Último cambio: @p.FecAct.ToString("dd/MM/yyyy HH:mm") @(string.IsNullOrEmpty(p.UsrAct) ? "" : "por " + p.UsrAct)
+                        </div>
+                        @if (publicada && p.TieneCambios)
+                        {
+                            <div class="small text-radar mt-1"><i class="bi bi-pencil-square me-1"></i>Hay cambios en el borrador sin publicar.</div>
+                        }
+                        @if (!string.IsNullOrEmpty(p.BloqueoUsr))
+                        {
+                            <div class="small mt-1"><i class="bi bi-lock-fill me-1"></i>La está editando @p.BloqueoUsr desde @(p.BloqueoFec.HasValue ? p.BloqueoFec.Value.ToString("HH:mm") : "")</div>
+                        }
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        <a class="btn btn-sm btn-radar" href="@Url.Action("Editor", "Diseno", new { idPagina = p.IdPagina })">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-secondary re-vista-previa"
+                                data-id="@p.IdPagina" data-nombre="@p.NombrePagina" data-publicada="@(publicada ? "true" : "false")">
+                            <i class="bi bi-eye me-1"></i>Vista previa
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary re-duplicar" data-id="@p.IdPagina" data-nombre="@p.NombrePagina">
+                            <i class="bi bi-files me-1"></i>Duplicar para otro puesto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <p id="reSinPaginas" class="text-secondary text-center py-5 @(Model.Count > 0 ? "d-none" : "")">
+        No hay páginas. Crea la primera con <strong>Nueva página</strong>.
+    </p>
+
+    <!-- Modal · Nueva página (flujo A, paso 1) -->
+    <div class="modal fade" id="reModalNueva" tabindex="-1" aria-labelledby="reModalNuevaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="reFormNueva" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalNuevaTitulo">Nueva página</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="reNuevaNombre">Nombre <span class="text-radar">*</span></label>
+                        <input class="form-control" id="reNuevaNombre" name="NombrePagina" maxlength="150" required>
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="reNuevaDesc">Descripción</label>
+                        <input class="form-control" id="reNuevaDesc" name="DescPagina" maxlength="500">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="reNuevaOrigen">Origen</label>
+                        <select class="form-select re-sel-origen" id="reNuevaOrigen" name="IdOrigen"></select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <label class="form-label">Estructura</label>
+                            <select class="form-select re-var-estructura" name="IdEstructura" aria-label="Estructura"></select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Nivel</label>
+                            <select class="form-select re-var-nivel" name="IdNivel" aria-label="Nivel"></select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Puesto</label>
+                            <select class="form-select re-var-puesto" name="CvePuesto" aria-label="Puesto"></select>
+                        </div>
+                    </div>
+                    <p class="form-text mb-0">
+                        Cada persona ve la variante publicada más específica: estructura + puesto, estructura + nivel,
+                        estructura sola, puesto y, al final, la general. Nivel y puesto se excluyen: elige uno u otro.
+                    </p>
+                    <div class="alert alert-danger small mt-3 mb-0 d-none re-error-form" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-radar">Crear y editar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal · Duplicar para otro puesto -->
+    <div class="modal fade" id="reModalDuplicar" tabindex="-1" aria-labelledby="reModalDuplicarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="reFormDuplicar" novalidate>
+                <input type="hidden" name="IdPagina">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalDuplicarTitulo">Duplicar página</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-secondary">Se copia el borrador de <strong class="re-dup-origen"></strong>. La copia nace sin publicar.</p>
+                    <div class="mb-3">
+                        <label class="form-label" for="reDupNombre">Nombre <span class="text-radar">*</span></label>
+                        <input class="form-control" id="reDupNombre" name="NombrePagina" maxlength="150" required>
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <label class="form-label">Estructura</label>
+                            <select class="form-select re-var-estructura" name="IdEstructura" aria-label="Estructura"></select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Nivel</label>
+                            <select class="form-select re-var-nivel" name="IdNivel" aria-label="Nivel"></select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Puesto</label>
+                            <select class="form-select re-var-puesto" name="CvePuesto" aria-label="Puesto"></select>
+                        </div>
+                    </div>
+                    <p class="form-text mb-0">
+                        Cada persona ve la variante publicada más específica: estructura + puesto, estructura + nivel,
+                        estructura sola, puesto y, al final, la general. Nivel y puesto se excluyen: elige uno u otro.
+                    </p>
+                    <div class="alert alert-danger small mt-3 mb-0 d-none re-error-form" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-radar">Duplicar y editar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @Html.Partial("_RadarVistaPrevia")
+    @Html.Partial("_RadarEditorComunes")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-paginas")
+}

@@ -1,0 +1,91 @@
+﻿@*
+    Encabezado del usuario en el portal (sección 10.3 y 10.4):
+      - Dropdown "Estructura" si la persona está en varias estructuras.
+      - Selector "Ver como" si tiene permiso (o es Administrador RADAR, D12).
+        El staff entra con el selector abierto (D8).
+      - Franja fija "Estás viendo como {nombre} · {puesto} · {sucursal}" con
+        "Volver a mi vista" mientras emula (RN-16).
+
+    Uso en el _Layout del portal, dentro del encabezado:
+        @{ var ctxRadar = new Radar.Servicios.ServicioEmulacion().Contexto(new HttpContextWrapper(HttpContext.Current)); }
+        @Html.Partial("~/Views/Shared/_RadarEncabezadoUsuario.cshtml", ctxRadar)
+    y en la sección de scripts: @Scripts.Render("~/bundles/radar-portal")
+    En el <head>: @Styles.Render("~/Content/radar-portal")
+*@
+@model Radar.Servicios.ContextoRadar
+@{
+    var em = Model.Emulacion;
+    var actual = Model.EstructuraActual;
+}
+
+@if (Model.Emulando)
+{
+    <div class="radar-franja-emulacion" role="status" data-radar-franja>
+        <i class="bi bi-eye me-1"></i>
+        Estás viendo como <strong>@(em.Nombre ?? em.Registro.ToString())</strong>
+        · @(em.NombrePuesto ?? em.ClavePuesto.ToString())
+        @if (!string.IsNullOrEmpty(em.Sucursal))
+        {
+            <text>· @em.Sucursal</text>
+        }
+        · @em.NombreEstructura
+        <span class="radar-franja-nota">Solo lectura: no se guardan cambios.</span>
+        <button type="button" class="btn btn-sm btn-light ms-2" data-radar-terminar>
+            <i class="bi bi-arrow-return-left me-1"></i>Volver a mi vista
+        </button>
+    </div>
+}
+
+<div class="radar-usuario d-flex flex-wrap align-items-center gap-2"
+     data-radar-url="@Url.Content("~/Emulacion/")"
+     data-radar-emulando="@(Model.Emulando ? "true" : "false")"
+     data-radar-abrir-ver-como="@(Model.AbrirVerComo ? "true" : "false")"
+     data-radar-aviso="@Model.Aviso">
+    @Html.AntiForgeryToken()
+
+    @{ var estructuras = Model.Emulando ? null : Model.Estructuras; }
+    @if (estructuras != null && estructuras.Count > 1)
+    {
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-diagram-3 me-1"></i>@(actual != null ? actual.NombreEstructura : "Estructura")
+            </button>
+            <ul class="dropdown-menu">
+                <li><h6 class="dropdown-header">Estructura</h6></li>
+                @foreach (var e in estructuras)
+                {
+                    <li>
+                        <a class="dropdown-item @(actual != null && actual.IdEstructura == e.IdEstructura ? "active" : "")" href="#"
+                           data-radar-estructura="@e.IdEstructura">
+                            @e.NombreEstructura <small class="text-secondary">· @(e.NombrePuesto ?? e.ClavePuesto.ToString())</small>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    @if (Model.PuedeEmular)
+    {
+        <div class="dropdown radar-ver-como">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside" aria-expanded="false" data-radar-ver-como-boton>
+                <i class="bi bi-person me-1"></i>Ver como
+            </button>
+            <div class="dropdown-menu dropdown-menu-end p-2 radar-ver-como-menu">
+                <label class="visually-hidden" for="radarVerComoTexto">Buscar persona</label>
+                <input type="search" class="form-control form-control-sm mb-2" id="radarVerComoTexto" autocomplete="off"
+                       placeholder="Registro, nombre, promotor o sucursal" data-radar-buscar>
+                <div class="d-flex gap-2 mb-2">
+                    <select class="form-select form-select-sm" data-radar-filtro-estructura aria-label="Filtrar por estructura">
+                        <option value="">Todas las estructuras</option>
+                    </select>
+                    <select class="form-select form-select-sm" data-radar-filtro-nivel aria-label="Filtrar por nivel">
+                        <option value="">Todos los niveles</option>
+                    </select>
+                </div>
+                <div class="radar-ver-como-lista" data-radar-resultados role="listbox"></div>
+            </div>
+        </div>
+    }
+</div>

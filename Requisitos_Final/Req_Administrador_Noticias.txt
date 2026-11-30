@@ -1,0 +1,15 @@
+Adiciona un administrador de noticias
+
+Poder dar de alta objetos nuevos como vistas secciones grupos de noticias y noticias
+La creación de la noticia debe ser intuitiva y de uso sencillo para un usuario final que no tenga conocimiento técnico
+Debe indicar cuando se relaciona con el siguiente nivel, noticia pertenece a un grupo de noticias y grupo de noticias pertenece a una sección y una sección pertenece a una vista
+Permitir previsualizar el diseño visual de como queda la noticia integrada al partir de la plantilla (simulando valores dummi cuando fuera requerido) que se asigna a la noticia como referencia HTML, el editor de plantilla  debe indicarme un esqueleto del código HTML para previsualizar el esqueleto que el código va generar
+Al generar una noticia debo poder elegir si esa noticia es hija o padre de otra noticia a través de una interfaz intuitiva,
+A cada noticia le puedo asignar a una accion, las acciones están definidas por los catálogos de objeto y tipo objeto. Considera un funcionalidad para que yo pueda elegir una accion a través de los objetos disponibles
+Los objetos y tipos de objetos debo poderlos dar de alta para poder crear nuevos elementos
+Los objetos (acciones) no necesariamente deben agregarse al grid como elementos arrastrables,  pero si puedo poder asignar esas acciones a las noticias una vez creadas las noticias  o posteriormente cuando estas noticias ya existen y las estoy utilizando dentro de la sección de las paginas de radar
+La interfaz debe permitirme elegir iconos y los colores a través de in picker que le permita al usuario elegir el color del elemento
+Identifica las reglas de validación y los campos que debe de llevar las validaciones a partir del modelo de administrador de catálogos
+
+Integra las noticias y los demás elementos generados a través de este administrador visual a los elementos disponibles en el prototipo que ya generaste para generar las paginas de radar 
+

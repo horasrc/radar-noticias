@@ -1,0 +1,220 @@
+﻿@*
+    P2 · Editor visual de secciones.
+    Paleta (accordion) · lienzo de 5 zonas con cuadrícula de 12 columnas ·
+    propiedades (fijas en escritorio, offcanvas < 1200 px) · migas y contador.
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Editor de página";
+    var idPagina = (long)ViewBag.IdPagina;
+    var soloLectura = ((bool)ViewBag.SoloLectura) ? "true" : "false";
+    var mensajeBloqueo = (string)ViewBag.MensajeBloqueo ?? "";
+    var urlBase = Url.Content("~/Diseno/");
+}
+@Styles.Render("~/Content/radar-editor")
+
+<!-- RE:INICIO -->
+<div id="reEditor" class="re-pagina container-fluid py-3"
+     data-id-pagina="@idPagina" data-url-base="@urlBase" data-url-noticias="@Url.Content("~/Noticias/")"
+     data-solo-lectura="@soloLectura" data-mensaje-bloqueo="@mensajeBloqueo">
+    @Html.AntiForgeryToken()
+
+    <!-- Barra de acciones -->
+    <div class="re-barra d-flex flex-wrap align-items-center gap-2 px-3 py-2 mb-2">
+        <a href="@urlBase" class="btn btn-sm btn-link text-secondary px-1" title="Volver a la lista de páginas" aria-label="Volver a la lista de páginas">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <span class="ra-logo ra-logo-mini" aria-hidden="true">R</span>
+        <h1 class="h6 mb-0 me-1" id="reNombrePagina">&nbsp;</h1>
+        <span id="reEstado" class="badge text-bg-secondary">Borrador</span>
+        <span id="reIndicador" class="re-indicador-cambios ms-1" aria-live="polite"></span>
+        <div class="ms-auto d-flex flex-wrap gap-2">
+            <button type="button" id="reBtnVistaPrevia" class="btn btn-sm btn-outline-secondary" title="Ver la página como un empleado">
+                <i class="bi bi-eye me-1"></i>Vista previa
+            </button>
+            <button type="button" id="reBtnVersiones" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-clock-history me-1"></i>Versiones
+            </button>
+            <button type="button" id="reBtnGuardar" class="btn btn-sm btn-outline-secondary" title="Guardar borrador (Ctrl+S)" disabled>
+                <i class="bi bi-save me-1"></i>Guardar
+            </button>
+            <button type="button" id="reBtnPublicar" class="btn btn-sm btn-radar">
+                <i class="bi bi-send me-1"></i>Publicar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#rePropiedades" aria-controls="rePropiedades">
+                <i class="bi bi-sliders me-1"></i>Propiedades
+            </button>
+        </div>
+    </div>
+
+    <!-- Solo lectura (RN-11) -->
+    <div id="reBandaLectura" class="re-banda-lectura rounded px-3 py-2 mb-2 small d-none" role="status">
+        <i class="bi bi-lock-fill me-1"></i><span class="re-banda-texto"></span>
+        Puedes revisar el diseño, pero no modificarlo.
+    </div>
+
+    <!-- Migas y contador -->
+    <div class="d-flex align-items-center mb-2 re-migas">
+        <nav aria-label="Ruta del lienzo"><ol class="breadcrumb small" id="reMigas"></ol></nav>
+        <span id="reContador" class="badge rounded-pill text-bg-light border ms-auto">0 / 20 bloques</span>
+    </div>
+
+    <div class="row g-3">
+        <!-- Paleta -->
+        <div class="col-xl-2 col-lg-3">
+            <div class="re-panel re-paleta">
+                <div class="re-panel-titulo">Paleta</div>
+                <div id="rePaleta"></div>
+                <div class="small text-secondary px-3 py-2 border-top">Arrastra al lienzo o haz clic para agregar.</div>
+            </div>
+        </div>
+
+        <!-- Lienzo -->
+        <div class="col-xl-7 col-lg-9">
+            <div class="re-lienzo-wrap">
+                <div id="reLienzo" class="re-lienzo" aria-label="Lienzo de 12 columnas">
+                    <div class="re-zona" data-zona="arriba"><div class="re-zona-titulo">Arriba</div><div class="re-grid"></div></div>
+                    <div class="re-zonas-medio">
+                        <div class="re-zona" data-zona="izquierda"><div class="re-zona-titulo">Izquierda</div><div class="re-grid"></div></div>
+                        <div class="re-zona" data-zona="centro"><div class="re-zona-titulo">Centro</div><div class="re-grid"></div></div>
+                        <div class="re-zona" data-zona="derecha"><div class="re-zona-titulo">Derecha</div><div class="re-grid"></div></div>
+                    </div>
+                    <div class="re-zona" data-zona="abajo"><div class="re-zona-titulo">Abajo</div><div class="re-grid"></div></div>
+                </div>
+            </div>
+            <p class="small text-secondary mt-2 mb-0">
+                <i class="bi bi-keyboard me-1"></i>Flechas: mover una celda · Supr: quitar · Esc: quitar selección ·
+                punto rojo: conectar · esquina: tamaño · doble clic: abrir lienzo.
+            </p>
+        </div>
+
+        <!-- Propiedades -->
+        <div class="col-xl-3 re-col-propiedades">
+            <div class="offcanvas-xl offcanvas-end re-panel" tabindex="-1" id="rePropiedades" aria-labelledby="rePropiedadesTitulo">
+                <div class="offcanvas-header re-panel-titulo">
+                    <h2 class="h6 mb-0" id="rePropiedadesTitulo">Propiedades</h2>
+                    <button type="button" class="btn-close d-xl-none" data-bs-dismiss="offcanvas" data-bs-target="#rePropiedades" aria-label="Cerrar"></button>
+                </div>
+                <div class="offcanvas-body d-block p-3 re-propiedades" id="rePropBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal · Publicar (flujo D) -->
+    <div class="modal fade" id="reModalPublicar" tabindex="-1" aria-labelledby="reModalPublicarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5 mb-0" id="reModalPublicarTitulo">Publicar página</h2>
+                        <div class="small text-secondary">Revisa qué cambia, a quién le llega y si hay conflictos antes de reemplazar lo que ven en producción.</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body ra-fondo">
+                    <div id="rePubCargando" class="text-center text-secondary py-5"><span class="spinner-border spinner-border-sm me-2"></span>Preparando el resumen…</div>
+                    <div id="rePubContenido" class="d-none">
+                        <div id="rePubSinPermiso" class="alert alert-warning small d-none" role="alert">
+                            <i class="bi bi-shield-lock me-1"></i>Tu rol puede preparar la página, pero solo un <strong>Administrador RADAR</strong> la publica. Avísale cuando esté lista.
+                        </div>
+                        <div class="ra-kpis mb-3" id="rePubKpis"></div>
+                        <div class="row g-3">
+                            <div class="col-lg-7">
+                                <section class="ra-tarjeta mb-3">
+                                    <h3 class="ra-tarjeta-titulo">Qué cambia en el diseño <span class="ra-sub" id="rePubVersion"></span></h3>
+                                    <ul class="ra-lista-cambios" id="rePubDiseno"></ul>
+                                </section>
+                                <section class="ra-tarjeta mb-3">
+                                    <h3 class="ra-tarjeta-titulo">Cambios de contenido pendientes en esta página</h3>
+                                    <div class="form-check form-switch mb-2" id="rePubIncluirWrap">
+                                        <input class="form-check-input" type="checkbox" id="rePubIncluir" checked>
+                                        <label class="form-check-label small" for="rePubIncluir">Publicarlos junto con la página (todo o nada)</label>
+                                    </div>
+                                    <ul class="ra-lista-cambios" id="rePubContenidoLista"></ul>
+                                </section>
+                                <section class="ra-tarjeta">
+                                    <h3 class="ra-tarjeta-titulo">Conflictos <span class="ra-sub">elementos faltantes o acciones rotas</span></h3>
+                                    <ul class="ra-lista-conflictos" id="rePubConflictos"></ul>
+                                </section>
+                            </div>
+                            <div class="col-lg-5">
+                                <section class="ra-tarjeta mb-3">
+                                    <h3 class="ra-tarjeta-titulo">Población objetivo</h3>
+                                    <div id="rePubPoblacion"></div>
+                                </section>
+                                <section class="ra-tarjeta">
+                                    <label for="reComentario" class="form-label fw-semibold small">Comentario de la publicación <span class="text-radar">*</span></label>
+                                    <textarea id="reComentario" class="form-control" rows="3" maxlength="500" required placeholder="Qué cambió y por qué"></textarea>
+                                    <div class="invalid-feedback">Escribe un comentario para la publicación.</div>
+                                    <div class="form-check mt-3 ra-confirmar">
+                                        <input class="form-check-input" type="checkbox" id="rePubConfirmo">
+                                        <label class="form-check-label small" for="rePubConfirmo" id="rePubConfirmoTexto">Confirmo la población objetivo.</label>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                        <div id="rePublicarErrores" class="alert alert-danger small mt-3 mb-0 d-none" role="alert">
+                            <strong>No se publicó.</strong> <span class="re-pub-msg"></span>
+                            <ul class="mb-0 mt-1"></ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <span class="small text-secondary me-auto" id="rePubPie"></span>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="reBtnConfirmarPublicar" class="btn btn-radar" disabled><i class="bi bi-send me-1"></i>Publicar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal · Revisar antes de restaurar una versión (2e) -->
+    <div class="modal fade" id="reModalRestaurar" tabindex="-1" aria-labelledby="reModalRestaurarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalRestaurarTitulo">Restaurar versión</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="re-res-pregunta mb-2"></p>
+                    <div class="re-res-cuerpo"><div class="text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Revisando que los elementos sigan activos y vigentes…</div></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-radar re-res-ok" disabled><i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar como borrador</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal · Versiones (P3) -->
+    <div class="modal fade" id="reModalVersiones" tabindex="-1" aria-labelledby="reModalVersionesTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="reModalVersionesTitulo">Versiones publicadas</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-sm table-hover align-middle mb-0" id="reTablaVersiones">
+                        <thead class="table-light">
+                            <tr><th>Versión</th><th>Fecha</th><th>Usuario</th><th>Comentario</th><th class="text-end">Bloques</th><th></th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer small text-secondary justify-content-start">
+                    Restaurar carga la versión como borrador; no se publica sola.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("_RadarVistaPrevia")
+    @Html.Partial("_RadarEditorComunes")
+</div>
+<!-- RE:FIN -->
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-editor")
+}

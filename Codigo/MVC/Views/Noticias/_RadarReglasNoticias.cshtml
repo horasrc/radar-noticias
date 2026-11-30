@@ -1,0 +1,118 @@
+﻿@*
+    P7 · Reglas de validación del administrador de noticias.
+    Salen de las columnas y constraints del modelo v16 (Requisitos_Final) y de cómo
+    RADAR_SP_GET_NOTICIAS_SECCION arma cada noticia. Se validan en tres lugares:
+    el navegador (avisa antes), el C# (ValidadorNoticias) y el SP (RADAR_SP_ADM_*).
+*@
+<div class="re-panel p-3">
+    <h2 class="h5">Reglas de validación</h2>
+    <p class="small text-secondary">Se revisan en el navegador (para avisar antes), en el servidor y en la base de datos. El código entre paréntesis es el que regresa el SP.</p>
+
+    <h3 class="h6 mt-3">Reglas comunes</h3>
+    <ul class="small">
+        <li>El nombre es obligatorio y no puede ser solo espacios (<code>CK_..._nombre_no_vacio</code>, 50100).</li>
+        <li>La fecha fin no puede ser anterior a la fecha inicio (<code>CK_..._fechas</code>, 50101). Fecha fin vacía = <code>2999-12-31</code>; fecha inicio vacía = hoy.</li>
+        <li>Los colores son <code>#rgb</code> o <code>#rrggbb</code> (50104). Los iconos son clases de Bootstrap Icons: <code>bi bi-nombre</code>.</li>
+        <li>No se borra nada: se <strong>desactiva</strong> (<code>activo = 0</code>) y se puede volver a activar.</li>
+        <li>Para activar un elemento, su padre debe estar activo (50114).</li>
+    </ul>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-top small">
+            <thead class="table-light">
+                <tr><th style="width:14%">Catálogo / tabla</th><th style="width:32%">Campos obligatorios y límites</th><th>Reglas de relación y de negocio</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Vista</strong><br><code>RADAR_TC_VISTA</code></td>
+                    <td>Nombre* (250) · Descripción* (500) · Comentario (500) · Posición · Es principal · Vigencia</td>
+                    <td>
+                        No puede haber dos vistas <em>activas</em> con el mismo nombre (50102).<br>
+                        No se desactiva si tiene secciones activas (50110) o si está colocada en páginas del editor (50111).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Sección</strong><br><code>RADAR_TC_SECCION</code></td>
+                    <td>Vista* · Nombre* (150) · Descripción (150) · Comentario (1024) · Color de borde y de fondo (20) · Posición · Vigencia</td>
+                    <td>
+                        <strong>Pertenece a una vista</strong> activa (<code>id_vista</code>, 50103).<br>
+                        Nombre único entre las secciones activas de la misma vista (50102).<br>
+                        No se cambia de vista si está colocada en páginas (50108): el editor solo permite secciones dentro de su vista.<br>
+                        No se desactiva con grupos activos (50110) o colocada en páginas (50111).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Grupo de noticias</strong><br><code>RADAR_TC_GRUPO_NOTICIA</code></td>
+                    <td>Sección* · Nombre* (250) · Descripción (150) · Posición · Vigencia</td>
+                    <td>
+                        <strong>Pertenece a una sección</strong> activa (<code>id_seccion</code>, 50103).<br>
+                        Nombre único entre los grupos activos de la misma sección (50102).<br>
+                        No se cambia de sección si está colocado en páginas (50108).<br>
+                        No se desactiva con noticias activas (50110) o colocado en páginas (50111).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Noticia</strong><br><code>RADAR_TC_NOTICIA</code><br><code>RADAR_TC_JERARQUIA_NOTICIA</code></td>
+                    <td>
+                        Grupo* · Plantilla* · Acción* · Origen* · Consulta* ·
+                        Registro*, Puesto* y Centro de costos* del destinatario (50115) · Estructura (vacía = todas) ·
+                        Textos 1–5 (250) · Iconos (50) · Colores (20) · Parámetro de la acción (100) · Posición · Fecha de métrica · Vigencia
+                    </td>
+                    <td>
+                        <strong>Pertenece a un grupo</strong> activo; la plantilla, la acción (y su tipo) y la consulta deben estar activas (50103).<br>
+                        El portal solo la muestra a quien coincide en registro, puesto y centro de costos, y solo si tiene renglón de jerarquía: el administrador siempre lo crea.<br>
+                        <code>id_noticia</code> no es IDENTITY: se asigna el siguiente número dentro de una transacción.<br>
+                        <strong>Padre / hija:</strong> el padre y las hijas deben ser del mismo grupo (50116) y de la misma persona (50117); no puede ser hija de sí misma ni formar ciclos (50118).
+                        Una noticia con hijas no se cambia de grupo (50119) ni se desactiva (50113) hasta quitarle las hijas.<br>
+                        Si la noticia ya no debe hacer nada al dar clic, se le asigna una acción de tipo <em>Vacio</em> (el campo es obligatorio en la tabla).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Plantilla</strong><br><code>RADAR_TC_PLANTILLA</code></td>
+                    <td>Nombre* (150, solo letras, números, <code>_</code> y <code>-</code>) · Descripción (255) · HTML* · Posición · Vigencia</td>
+                    <td>
+                        Nombre único entre las plantillas activas (50102). El nombre se usa en <code>{noticia_nom}</code> dentro de clases CSS.<br>
+                        Sin <code>&lt;script&gt;</code>, sin eventos <code>on…=</code> y sin <code>javascript:</code>: el clic se pone con <code>{onClic}</code>.<br>
+                        Aviso (no bloquea): comodines que RADAR no reemplaza; plantilla sin <code>{onClic}</code> ni <code>{href-target}</code>.<br>
+                        No se desactiva si la usan noticias activas (50112).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Tipo de acción</strong><br><code>RADAR_TC_TIPO_OBJETO</code></td>
+                    <td>Nombre* (250) · Descripción* (250) · Clase* · Modal destino (100, empieza con <code>#</code>) · Vigencia</td>
+                    <td>
+                        Nombre único aunque esté inactivo (<code>UQ_RADAR_TC_TIPO_OBJETO_nombre</code>, 50102).<br>
+                        Clase: <code>Modal</code>, <code>Modal_Popup</code>, <code>Vista</code>, <code>Link</code> o <code>Vacio</code> (50105): son los valores que entienden <code>fn_obtieneOnclic</code>, <code>fn_obtieneModal</code> y <code>ValidarLink</code>.<br>
+                        No se desactiva con acciones activas (50110).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Acción</strong><br><code>RADAR_TC_OBJETO</code></td>
+                    <td>Tipo* · Nombre* (1024) · Descripción (1024) · Comentario (150) · Icono (100) · Color (20) · Clases, atributo de modal, destino, liga e imagen (150) · Texto (sin límite) · Parámetros 1–3 (350) · Vigencia</td>
+                    <td>
+                        El tipo debe estar activo (50103).<br>
+                        <strong>Link</strong>: la liga es obligatoria (50106). <strong>Vista</strong>: la descripción es el contenedor destino y es obligatoria (50106). La liga no puede ser <code>javascript:</code>.<br>
+                        No se desactiva si la usan noticias activas (50112).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Icono</strong><br><code>RADAR_TC_ICONO</code></td>
+                    <td>Clave* (50, <code>bi bi-…</code>) · Nombre* (100) · Descripción (255) · Versión (20)</td>
+                    <td>Clave única (<code>UQ_RADAR_TC_ICONO_clave_ico</code>, 50102).</td>
+                </tr>
+                <tr>
+                    <td><strong>Color</strong><br><code>RADAR_TC_COLOR</code></td>
+                    <td>Clave* (<code>#rrggbb</code>) · Nombre* (50) · Para qué se usa* (255)</td>
+                    <td>Clave única (<code>UQ_RADAR_TC_COLOR_clave_clr</code>, 50102).</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="h6 mt-3">Cómo se integra con el editor de páginas</h3>
+    <ul class="small mb-0">
+        <li>Las vistas, secciones y grupos activos aparecen en la <strong>paleta</strong> del editor (botón <i class="bi bi-arrow-clockwise"></i> para recargarla sin salir).</li>
+        <li>En el editor, al elegir un bloque de grupo o de sección, el panel de propiedades muestra sus noticias y permite <strong>asignarles una acción</strong> o abrirlas aquí.</li>
+        <li>La vista previa del editor muestra las noticias con la plantilla y la acción que tengan en ese momento.</li>
+    </ul>
+</div>

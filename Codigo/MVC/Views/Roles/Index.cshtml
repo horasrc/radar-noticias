@@ -1,0 +1,96 @@
+﻿@*
+    P8 · 3. Seguridad y administración: roles RADAR.
+    Administrador RADAR · Staff de contenidos · Gestor de grupos de noticias (con sus grupos).
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Roles y accesos";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raRoles" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Roles/")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="me-auto">
+            <h1 class="h4 mb-0">Roles y accesos</h1>
+            <div class="small text-secondary">Quién administra RADAR, quién prepara contenido y quién solo cambia las noticias de ciertos grupos.</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-radar" id="raNuevoRol"><i class="bi bi-plus-lg me-1"></i>Asignar rol</button>
+    </div>
+
+    <div class="row g-3 mb-3" id="raRolesTarjetas"></div>
+
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <section class="ra-tarjeta p-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 px-3 pt-3 pb-2">
+                    <h2 class="ra-tarjeta-titulo mb-0 me-auto">Personas con rol</h2>
+                    <input type="search" class="form-control form-control-sm" id="raRolBuscar" style="max-width:220px" placeholder="Buscar usuario, nombre o grupo…" aria-label="Buscar">
+                    <div class="form-check small mb-0">
+                        <input class="form-check-input" type="checkbox" id="raRolInactivos">
+                        <label class="form-check-label" for="raRolInactivos">Ver inactivos</label>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="raRolesTabla">
+                        <thead><tr><th>Usuario</th><th>Rol</th><th>Grupos que puede modificar</th><th>Vigencia</th><th>Estado</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="small text-secondary px-3 py-2 border-top">
+                    Además de esta lista, es Administrador RADAR quien tenga el rol del portal configurado en <code>RadarEditor:Roles</code> (Web.config).
+                </div>
+            </section>
+        </div>
+        <div class="col-xl-5">
+            <section class="ra-tarjeta" id="raRolForm">
+                <h2 class="ra-tarjeta-titulo" id="raRolFormTitulo">Asignar rol</h2>
+                <input type="hidden" id="raRolId">
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="raRolUsuario">Usuario <span class="text-radar">*</span></label>
+                        <input type="text" class="form-control" id="raRolUsuario" maxlength="50" placeholder="DOMINIO\12345678 o 12345678">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="raRolNombre">Nombre</label>
+                        <input type="text" class="form-control" id="raRolNombre" maxlength="200" placeholder="Para reconocerlo en la lista">
+                    </div>
+                </div>
+                <div class="form-label mt-3">Rol <span class="text-radar">*</span></div>
+                <div class="row g-2" id="raRolOpciones"></div>
+                <div class="mt-3 d-none" id="raRolGruposWrap">
+                    <div class="d-flex align-items-center">
+                        <label class="form-label me-auto mb-1">Grupos de noticias que puede modificar <span class="text-radar">*</span></label>
+                        <input type="search" class="form-control form-control-sm mb-1" id="raRolGruposBuscar" style="max-width:180px" placeholder="Filtrar…" aria-label="Filtrar grupos">
+                    </div>
+                    <div class="ra-grupos-lista" id="raRolGrupos"></div>
+                    <div class="small text-secondary mt-1">Solo verá esos grupos en Noticias y sus cambios quedarán pendientes de publicar.</div>
+                </div>
+                <div class="row g-2 mt-1">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="raRolIni">Vigente desde</label>
+                        <input type="date" class="form-control" id="raRolIni">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="raRolFin">Vigente hasta</label>
+                        <input type="date" class="form-control" id="raRolFin">
+                    </div>
+                </div>
+                <label class="form-label mt-2" for="raRolComentario">Motivo</label>
+                <input type="text" class="form-control" id="raRolComentario" maxlength="500" placeholder="Por qué tiene este acceso">
+                <div class="d-flex gap-2 mt-3">
+                    <button type="button" class="btn btn-radar" id="raRolGuardar"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                    <button type="button" class="btn btn-outline-secondary" id="raRolCancelar">Limpiar</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-roles")
+}

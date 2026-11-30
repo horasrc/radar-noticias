@@ -1,0 +1,86 @@
+﻿@*
+    P4 · Contenido del iframe de la vista previa: la página pintada con el mismo
+    render que la página final (RN-20), con los datos del empleado elegido.
+    Es de solo lectura: los enlaces y botones de las noticias no hacen nada (RN-17).
+*@
+@model Radar.Models.Diseno.VistaPreviaModelo
+@{
+    Layout = "~/Views/Diseno/_RadarVistaPreviaLayout.cshtml";
+    ViewBag.Title = Model.Titulo ?? "Página RADAR";
+}
+
+<div class="radar-banda-previa px-3 py-2 d-flex flex-wrap align-items-center gap-2">
+    <i class="bi bi-eye"></i>
+    <strong>Vista previa</strong>
+    @if (!string.IsNullOrEmpty(Model.Titulo))
+    {
+        <span>· @Model.Titulo</span>
+    }
+    @if (!string.IsNullOrEmpty(Model.Modo))
+    {
+        <span class="badge text-bg-light">@Model.Modo</span>
+    }
+    @if (Model.Empleado != null)
+    {
+        <span>· Estás viendo como <strong>@(Model.Empleado.Nombre ?? Model.Empleado.Registro.ToString())</strong>
+            (@Model.Empleado.Registro) · @(Model.Empleado.NombrePuesto ?? Model.Empleado.CvePuesto.ToString())
+            @if (!string.IsNullOrEmpty(Model.Empleado.NombreEstructura)) { <text>· @Model.Empleado.NombreEstructura</text> }
+            @if (!string.IsNullOrEmpty(Model.Empleado.Sucursal)) { <text>· @Model.Empleado.Sucursal</text> }
+            · cencos @Model.Empleado.Cencos</span>
+        <span class="ms-auto small text-white-50">
+            @if (string.IsNullOrEmpty(Model.PaginaQueVe))
+            {
+                @:Hoy esta persona no tiene una página publicada del editor.
+            }
+            else
+            {
+                @:Hoy esta persona ve: @Model.PaginaQueVe
+            }
+        </span>
+    }
+</div>
+
+<div class="container-fluid py-3">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-secondary my-5 text-center" role="status">@Model.Error</div>
+    }
+    else
+    {
+        @Html.Raw(Model.Html)
+    }
+</div>
+
+<div class="radar-aviso-previa toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true" id="radarAvisoPrevia">
+    <div class="toast-body">Vista previa: las acciones están deshabilitadas.</div>
+</div>
+
+@section scripts {
+    <script>
+        /* RN-17: en la vista previa nada registra ni navega. ES5. */
+        (function () {
+            var ultimo = 0;
+            function accionable(el) {
+                while (el && el !== document) {
+                    // Pestañas y acordeones de Bootstrap (data-bs-toggle) sí funcionan: no registran nada.
+                    if (el.nodeType === 1 && el.hasAttribute('data-bs-toggle')) { return null; }
+                    if (el.nodeType === 1 && (el.hasAttribute('href') || el.hasAttribute('onclick') ||
+                        el.getAttribute('type') === 'submit')) { return el; }
+                    el = el.parentNode;
+                }
+                return null;
+            }
+            function avisar() {
+                var ahora = new Date().getTime();
+                if (ahora - ultimo < 1500) { return; }
+                ultimo = ahora;
+                var t = document.getElementById('radarAvisoPrevia');
+                if (t && window.bootstrap) { bootstrap.Toast.getOrCreateInstance(t, { delay: 1800 }).show(); }
+            }
+            document.addEventListener('click', function (e) {
+                if (accionable(e.target)) { e.preventDefault(); e.stopPropagation(); avisar(); }
+            }, true);
+            document.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); avisar(); }, true);
+        })();
+    </script>
+}

@@ -1,0 +1,24 @@
+﻿@{
+    ViewBag.Title = "Portal";
+    var ctx = (Radar.Servicios.ContextoRadar)ViewBag.Ctx;
+    var paginaRadar = ViewBag.PaginaRadar as Radar.Models.Diseno.ResultadoRender;
+}
+@Styles.Render("~/Content/radar-portal")
+<header class="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+    <strong>LOGO</strong>
+    <span class="me-auto">Hola, @(ctx.EstructuraActual != null ? ctx.EstructuraActual.Nombre : User.Identity.Name)</span>
+    @Html.Partial("~/Views/Shared/_RadarEncabezadoUsuario.cshtml", ctx)
+</header>
+@if (ctx.Emulando) { }
+<div class="container-fluid py-3">
+    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="btnGestionar" data-radar-escritura>Gestionar oportunidad</button>
+@if (paginaRadar != null)
+{
+    @Html.Partial("~/Views/Diseno/_RadarPagina.cshtml", paginaRadar)
+}
+else
+{
+    <p class="text-secondary">Sin página publicada del editor para esta persona.</p>
+}
+</div>
+@section scripts { @Scripts.Render("~/bundles/radar-portal") }

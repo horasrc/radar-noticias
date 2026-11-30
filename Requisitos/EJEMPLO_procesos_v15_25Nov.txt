@@ -1,0 +1,859 @@
+
+--=============================================================================
+-- Objetivo:
+--   Actualización de métricas 
+--   Reglas por indicador
+--   Iconos, colores y etiquetas para mensajes
+--   Relaciones
+--      ICONOS       1 ---- N NOTICIA
+--      COLORES         1 ---- N SECCION
+--      REGLAS       1 ---- N GRUPO_NOTICIA
+--      GRUPO_NOTICIA 1 ---- N NOTICIA
+--      PLANTILLA     1 ---- N NOTICIA
+--      OBJETO        1 ---- N NOTICIA
+-- El modelo no necesita tablas intermedias noticia_plantilla ni noticia_objeto
+--==============================================================================
+
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+--=========================================================================================
+-- Catálogo de Inconos
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_ICONO]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_ICONO] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_ICONO] 
+(
+	[id_icono] INT IDENTITY(1,1) NOT NULL,
+	[clave_ico] NVARCHAR(50) NOT NULL,
+	[nombre_ico] VARCHAR(100) NOT NULL,
+	[desc_ico] VARCHAR(255) NULL,
+	[ver_fmw] VARCHAR(20) NULL,
+	[activo] BIT NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+	CONSTRAINT [PK_RADAR_TC_ICONO] PRIMARY KEY CLUSTERED ([id_icono] ASC) ON [PRIMARY],
+    CONSTRAINT [UQ_RADAR_TC_ICONO_clave_ico] UNIQUE ([clave_ico])
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ICONO]
+ADD CONSTRAINT [DF_RADAR_TC_ICONO_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ICONO]
+ADD CONSTRAINT [DF_RADAR_TC_ICONO_clave_ico]
+UNIQUE (clave_ico);
+GO
+
+--=========================================================================================
+-- Catálogo de Colores
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_COLOR]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_COLOR] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_COLOR] 
+(
+	[id_color] INT IDENTITY(1,1) NOT NULL,
+	[clave_clr] NVARCHAR(20) NOT NULL,
+	[nombre_clr] VARCHAR(50) NOT NULL,
+	[desc_clr] VARCHAR(255) NOT NULL,
+	[ver_fmw] VARCHAR(20) NOT NULL,
+	[activo] BIT NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+	CONSTRAINT [PK_RADAR_TC_COLOR] PRIMARY KEY CLUSTERED ([id_color] ASC) ON [PRIMARY],
+    CONSTRAINT [UQ_RADAR_TC_COLOR_clave_clr] UNIQUE ([clave_clr])
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_COLOR]
+ADD CONSTRAINT [DF_RADAR_TC_COLOR_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_COLOR]
+ADD CONSTRAINT [DF_RADAR_TC_COLOR_clave_clr]
+UNIQUE (clave_clr);
+GO
+
+--=========================================================================================
+-- Catálogo de Métricas  -- crear funciones para poner los &, M, K etc
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_PATRON_NOTICIA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA] 
+(
+	[id_patron] INT IDENTITY(1,1)  NOT NULL,
+	[id_grupo_noticia] INT NOT NULL,
+	[id_plantilla] INT NOT NULL,
+	[id_objeto] INT NOT NULL,
+	[nombre_patron] NVARCHAR (50) NOT NULL,
+	[desc_patron] NVARCHAR (255) NULL,
+	[registro] INT NULL,
+	[id_clave_puesto] INT NOT NULL,
+	[cve_puesto] INT NOT NULL,
+	[icono] NVARCHAR (50) NULL,
+	[icono_color] VARCHAR (20) NULL,
+	[titulo] NVARCHAR (100) NULL,
+	[titulo_color] VARCHAR (20) NULL,
+	[subtitulo] NVARCHAR (250) NULL,
+	[subtitulo_color] VARCHAR (20) NULL,
+	[id_metrica_tipo] INT NOT NULL,
+	[metrica_tipo] VARCHAR (50) NULL,
+	[id_metrica_color] INT NOT NULL,
+	[metrica_color] VARCHAR (20) NULL,
+	[id_etq1_regla_color] INT NOT NULL,
+	[etq1_regla_color] VARCHAR (20) NULL,
+	[etq1_ico_mini1] NVARCHAR (50) NULL,
+	[etq1_color_ico1] VARCHAR (20) NULL,
+	[id_etq1_regla] INT NOT NULL,
+	[etq1_regla] VARCHAR (20) NULL,
+	[etq1_txt_ini] NVARCHAR (70) NULL,
+	[id_etq1_val1_tipo] INT NOT NULL,
+	[etq1_val1_tipo] VARCHAR (50) NULL,
+	[etq1_txt_int] NVARCHAR (70) NULL,
+	[id_etq1_val2_tipo] INT NOT NULL,
+	[etq1_val2_tipo] VARCHAR (50) NULL,
+	[etq1_txt_fin] NVARCHAR (70) NULL,
+	[id_etq2_regla_color] INT NOT NULL,
+	[etq2_regla_color] VARCHAR (20) NULL,
+	[etq2_ico_mini2] NVARCHAR (50) NULL,
+	[etq2_color_ico2] VARCHAR (20) NULL,
+	[id_etq2_regla] INT NOT NULL,
+	[etq2_regla] VARCHAR (20) NULL,
+	[etq2_txt_ini] NVARCHAR (70) NULL,
+	[id_etq2_val1_tipo] INT NOT NULL,
+	[etq2_val1_tipo] VARCHAR (50) NULL,
+	[etq2_txt_int] NVARCHAR (70) NULL,
+	[id_etq2_val2_tipo] INT NOT NULL,
+	[etq2_val2_tipo] VARCHAR (50) NULL,
+	[etq2_txt_fin] NVARCHAR (70) NULL,
+	[id_etq3_regla_color] INT NOT NULL,
+	[etq3_regla_color] VARCHAR (20) NULL,
+	[etq3_ico_mini3] NVARCHAR (50) NULL,
+	[etq3_color_ico3] VARCHAR (20) NULL,
+	[id_etq3_regla] INT NOT NULL,
+	[etq3_regla] VARCHAR (20) NULL,
+	[etq3_txt_ini] NVARCHAR (70) NULL,
+	[id_etq3_val1_tipo] INT NOT NULL,
+	[etq3_val1_tipo] VARCHAR (50) NULL,
+	[etq3_txt_int] NVARCHAR (70) NULL,
+	[id_etq3_val2_tipo] INT NOT NULL,
+	[etq3_val2_tipo] VARCHAR (50) NULL,
+	[etq3_txt_fin] NVARCHAR (70) NULL,
+	[color_border] VARCHAR (20) NULL,
+	[color_background] VARCHAR (20) NULL,
+	[es_principal] [INT] NOT NULL,
+	[posicion] [INT] NOT NULL,
+	[es_excepcion] [INT] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] BIT NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+	CONSTRAINT [PK_RADAR_TC_PATRON_NOTICIA] PRIMARY KEY CLUSTERED ([id_patron] ASC) ON [PRIMARY]
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_PATRON_NOTICIA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_PATRON_NOTICIA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA]
+ADD CONSTRAINT [CK_RADAR_TC_PATRON_NOTICIA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+--=========================================================================================
+-- Catálogo de Métricas
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_METRICA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_METRICA] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_METRICA] 
+(
+	[id_metrica] INT IDENTITY(1,1)  NOT NULL,
+	[id_patron] INT NOT NULL,
+	[id_plantilla] INT NOT NULL,
+	[id_regla] INT NOT NULL,
+	[id_usuario] INT NULL,
+	[nombre_metrica] NVARCHAR (50) NOT NULL,
+	[desc_metrica] NVARCHAR (255) NOT NULL,
+	[registro] INT NULL,
+	[cve_puesto] INT NOT NULL,
+	[val_metrica] VARCHAR (20) NULL,
+	[bnd_metrica] VARCHAR (10) NULL,
+	[etq1_val1] VARCHAR (20) NULL,
+	[etq1_val2] VARCHAR (20) NULL,
+	[etq1_bnd] VARCHAR (20) NULL,
+	[etq2_val1] VARCHAR (20) NULL,
+	[etq2_val2] VARCHAR (20) NULL,
+	[etq2_bnd] VARCHAR (20) NULL,
+	[etq3_val1] VARCHAR (20) NULL,
+	[etq3_val2] VARCHAR (20) NULL,
+	[etq3_bnd] VARCHAR (20) NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NOT NULL,
+	[activo] BIT NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+	CONSTRAINT [PK_RADAR_TC_METRICA] PRIMARY KEY CLUSTERED ([id_metrica] ASC) ON [PRIMARY]
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_METRICA]
+ADD CONSTRAINT [DF_RADAR_TC_METRICA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_METRICA]
+ADD CONSTRAINT [DF_RADAR_TC_METRICA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_METRICA]
+ADD CONSTRAINT [CK_RADAR_TC_METRICA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+
+--=========================================================================================
+-- Catálogo stg noticias
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_STG_NOTICIA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_STG_NOTICIA] 
+END;
+GO
+CREATE TABLE [PORTAL].[RADAR_STG_NOTICIA](
+	[id_noticia] [bigint] NOT NULL,
+	[id_usuario] [bigint] NOT NULL,
+	[id_grupo_noticia] [bigint] NOT NULL,
+	[id_plantilla] [bigint] NOT NULL,
+	[id_objeto] [bigint] NOT NULL,
+	[id_origen] [bigint] NOT NULL,
+	[id_consulta] [bigint] NOT NULL,
+	[icono] [nvarchar](50) NULL,
+	[val1] [nvarchar](250) NULL,
+	[val2] [nvarchar](250) NULL,
+	[val3] [nvarchar](250) NULL,
+	[val4] [nvarchar](250) NULL,
+	[val5] [nvarchar](250) NULL,
+	[icono_mini1] [nvarchar](50) NULL,
+	[icono_mini2] [nvarchar](50) NULL,
+	[icono_mini3] [nvarchar](50) NULL,
+	[color_icono] [varchar](20) NULL,
+	[color_val1] [varchar](20) NULL,
+	[color_val2] [varchar](20) NULL,
+	[color_val3] [varchar](20) NULL,
+	[color_val4] [varchar](20) NULL,
+	[color_val5] [varchar](20) NULL,
+	[color_icono_mini1] [varchar](20) NULL,
+	[color_icono_mini2] [varchar](20) NULL,
+	[color_icono_mini3] [varchar](20) NULL,
+	[color_border] [varchar](20) NULL,
+	[color_background] [varchar](20) NULL,
+	[accion_persona] [varchar](100) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[registro] [int] NULL,
+	[cve_puesto] [int] NULL,
+	[cencos] [int] NULL,
+	[fecha_metrica] [datetime2](7) NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+) ON [PRIMARY]
+
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_ETQ_REGLA]', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_ETQ_REGLA](
+    [id_regla] [bigint] IDENTITY(1,1) NOT NULL,
+    [clave_regla] [nvarchar](50) NOT NULL,
+    [nombre_regla] [nvarchar](150) NOT NULL,
+    [desc_regla] [nvarchar](250) NULL,
+    [tipo_salida] [nvarchar](50) NULL,         
+    [requiere_valor1] [bit] NOT NULL,
+    [requiere_valor2] [bit] NOT NULL,
+    [permite_formato] [bit] NOT NULL,
+    [activo] [bit] NOT NULL,
+    [fec_ini] [datetime2](7) NOT NULL,
+    [fec_fin] [datetime2](7) NULL,
+    [fec_act] [datetime2](7) NOT NULL,
+    [usr_act] [varchar](50) NULL,
+    [fec_crea] [datetime2](7) NOT NULL,
+    [usr_crea] [varchar](50) NOT NULL,
+    CONSTRAINT [PK_RADAR_TC_ETQ_REGLA] PRIMARY KEY CLUSTERED ([id_regla] ASC),
+    CONSTRAINT [UQ_RADAR_TC_ETQ_REGLA_clave_regla] UNIQUE ([clave_regla])
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [DF_RADAR_TC_ETQ_REGLA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [DF_RADAR_TC_ETQ_REGLA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [DF_RADAR_TC_ETQ_REGLA_req_val1]
+DEFAULT (0) FOR [requiere_valor1];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [DF_RADAR_TC_ETQ_REGLA_req_val2]
+DEFAULT (0) FOR [requiere_valor2];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [DF_RADAR_TC_ETQ_REGLA_perm_formato]
+DEFAULT (0) FOR [permite_formato];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ETQ_REGLA]
+ADD CONSTRAINT [CK_RADAR_TC_ETQ_REGLA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_PUESTO]', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE [PORTAL].[RADAR_TC_PUESTO]
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_PUESTO](
+	[id_puesto] INT IDENTITY(1,1) NOT NULL,
+	[clave_puesto] INT NOT NULL,
+	[nombre_puesto] VARCHAR(150) NOT NULL,
+	[nombre_puesto_corto] VARCHAR(150) NOT NULL,
+	[desc_puesto] VARCHAR(255) NULL,
+	[activo] BIT NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+    CONSTRAINT [PK_RADAR_TC_PUESTO] PRIMARY KEY CLUSTERED ([id_puesto] ASC),
+    CONSTRAINT [UQ_RADAR_TC_PUESTO_clave_puesto] UNIQUE ([clave_puesto])
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PUESTO]
+ADD CONSTRAINT [DF_RADAR_TC_PUESTO_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PUESTO]
+ADD CONSTRAINT [DF_RADAR_TC_PUESTO_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+
+
+--===============================================================
+-- Funciones
+--===============================================================
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneFormato]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneFormato]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneFormato] 
+(
+	@valor DECIMAL(18,2),
+	@tipo VARCHAR(100),
+	@miles VARCHAR(1)
+)
+RETURNS NVARCHAR(20)
+AS
+BEGIN
+	DECLARE @Resultado VARCHAR(20);
+ 
+	SET @Resultado =
+	CASE
+		WHEN @tipo IS NULL THEN ''
+
+		WHEN aBS(@valor) < 10 AND @tipo = 'porcentaje'
+		THEN FORMAT(@valor, '0.0') + '%'
+		WHEN aBS(@valor) >= 10 AND @tipo = 'porcentaje'
+		THEN FORMAT(@valor, '0') + '%'
+
+		WHEN aBS(@valor) < 1000 AND @tipo = 'nominal' AND @miles = ''
+		THEN FORMAT(@valor, '0')
+		WHEN aBS(@valor) < 10 AND @tipo = 'nominal' AND @miles = 'k'
+		THEN FORMAT(@valor, '0.0') + 'K'
+		WHEN aBS(@valor) >= 10 AND @tipo = 'nominal' AND @miles = 'k'
+		THEN FORMAT(@valor, '0') + 'K'
+		WHEN aBS(@valor) < 10 AND @tipo = 'nominal' AND @miles = 'M'
+		THEN FORMAT(@valor, '0.0') + 'M'
+		WHEN aBS(@valor) >= 10 AND @tipo = 'nominal' AND @miles = 'M'
+		THEN FORMAT(@valor, '0') + 'M'
+		
+		WHEN aBS(@valor) < 1000 AND @tipo = 'moneda' AND @miles = ''
+		THEN '$' + FORMAT(@valor, '0')
+		WHEN aBS(@valor) < 10 AND @tipo = 'moneda' AND @miles = 'k'
+		THEN '$' + FORMAT(@valor, '0.0') + 'K'
+		WHEN aBS(@valor) >= 10 AND @tipo = 'moneda' AND @miles = 'k'
+		THEN '$' + FORMAT(@valor, '0') + 'K'
+		WHEN aBS(@valor) < 10 AND @tipo = 'moneda' AND @miles = 'M'
+		THEN '$' + FORMAT(@valor, '0.0') + 'M'
+		WHEN aBS(@valor) >= 10 AND @tipo = 'moneda' AND @miles = 'M'
+		THEN '$' + FORMAT(@valor, '0') + 'M'
+	ELSE
+		FORMAT(@valor, '0e') 
+	END;
+	      
+    RETURN @Resultado;
+END;
+GO
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneMetrica]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneMetrica]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneMetrica] 
+(
+	@regla VARCHAR(100),
+	@valor1 VARCHAR(20),
+	@valor2 VARCHAR(20),
+	@tipo VARCHAR(50)
+)
+RETURNS NVARCHAR(20)
+AS
+BEGIN
+	DECLARE @miles VARCHAR(1);
+	DECLARE @Resultado VARCHAR(20);
+ 
+ 			IF @regla IS NULL AND @tipo IS NULL
+				BEGIN
+					SET @Resultado = NULL;
+				END
+			ELSE IF @regla = 'na'
+				BEGIN
+					SET @Resultado = NULL;
+				END
+			ELSE IF @regla IS NULL OR @regla = 'texto'
+				BEGIN
+					SET @Resultado = '';
+				END
+			ELSE IF @regla = 'titulo' OR @regla = 'tit_seccion2'
+				BEGIN
+					SET @Resultado = @valor1;
+				END
+ 			ELSE IF @regla = 'variacion' 
+				BEGIN
+					SET @Resultado = TRY_CONVERT(DECIMAL(18,3),
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor2) IS NULL OR  TRY_CONVERT(DECIMAL(18, 3), @valor2) = 0 then 0
+							ELSE TRY_CONVERT(DECIMAL(18, 3), @valor1) /  TRY_CONVERT(DECIMAL(18, 3), @valor2)
+						end
+					)*100
+					SET @Resultado = portal.fn_obtieneFormato(@Resultado,@tipo,'');
+				END
+			ELSE IF @regla = 'moneda'
+				BEGIN
+					SET @miles =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000 THEN ''
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN 'k'
+							ELSE 'M'
+						END
+					SET @Resultado =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @valor1)/1000000 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @valor1)/1000 
+							ELSE TRY_CONVERT(DECIMAL(18, 3), @valor1) 
+						END
+					SET @Resultado = portal.fn_obtieneFormato(@Resultado,@tipo,@miles);
+				END
+			ELSE IF @regla = 'porcentaje'
+				BEGIN
+					SET @Resultado = portal.fn_obtieneFormato(TRY_CONVERT(DECIMAL(18,3), @valor1)*100,@tipo,'');
+				END
+			ELSE IF @regla = 'nominal'
+				BEGIN
+					SET @miles =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000 THEN ''
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN 'k'
+							ELSE 'M'
+						END
+					SET @Resultado =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @valor1)/1000000 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @Valor1)/1000 
+							ELSE TRY_CONVERT(DECIMAL(18, 3), @valor1) 
+						END
+					SET @Resultado = portal.fn_obtieneFormato(@Resultado,@tipo,@miles);
+				END
+			ELSE IF @regla = 'mixto'
+				BEGIN
+					SET @valor1 = CASE WHEN @tipo = 'porcentaje' THEN TRY_CONVERT(DECIMAL(18,3), @valor1)*100 ELSE @valor1 END
+					SET @valor2 = CASE WHEN @tipo = 'porcentaje' THEN TRY_CONVERT(DECIMAL(18,3), @valor2)*100 ELSE @valor2 END
+					SET @miles =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000 THEN ''
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN 'k'
+							ELSE 'M'
+						END
+					SET @Resultado =
+						CASE 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @valor1)/1000000 
+							WHEN TRY_CONVERT(DECIMAL(18, 3), @valor1) >= 1000 AND TRY_CONVERT(DECIMAL(18, 3), @valor1) < 1000000 THEN TRY_CONVERT(DECIMAL(18, 3), @Valor1)/1000 
+							ELSE TRY_CONVERT(DECIMAL(18, 3), @valor1) 
+						END
+					SET @Resultado = portal.fn_obtieneFormato(@Resultado,@tipo,@miles);
+				END
+			ELSE
+			BEGIN
+				SET @Resultado = '0e';
+			END;
+
+	RETURN @Resultado;
+END;
+GO
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneIcono]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneIcono]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneIcono] 
+(
+	@regla VARCHAR(100),
+	@valor1 VARCHAR(20),
+	@valor2 VARCHAR(20),
+	@default VARCHAR(50)
+)
+RETURNS NVARCHAR(50)
+AS
+BEGIN
+
+	DECLARE @ico_arriba VARCHAR(50);
+	DECLARE @ico_abajo VARCHAR(50);
+	DECLARE @ico_igual VARCHAR(50);
+
+	SET @ico_arriba = 'bi bi-caret-up-fill';
+	SET @ico_abajo = 'bi bi-caret-down-fill';
+	SET @ico_igual = 'bi bi-dot';
+
+	DECLARE @temp DECIMAL(18,3);
+	DECLARE @Resultado VARCHAR(50);
+ 			
+			IF @regla IS NULL OR @regla = 'na'
+				BEGIN
+					SET @Resultado = @default;
+					
+				END
+			ELSE IF @regla = 'sem_flechas' AND @default IS NOT NULL
+				BEGIN 
+					SET @temp = TRY_CONVERT(DECIMAL(18,3),RTRIM(LTRIM(@valor1)));
+					SET @Resultado = TRY_CONVERT(VARCHAR(50), 
+						CASE
+							WHEN @temp = 1.0 THEN @ico_arriba
+							WHEN @temp = 0.0 THEN @ico_igual
+							WHEN @temp = -1.0 THEN @ico_abajo
+							ELSE @default 
+						END
+					)
+				END
+			ELSE
+			BEGIN
+				SET @Resultado = '0e';
+			END;
+	RETURN @Resultado;
+END;
+GO
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneColor]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneColor]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneColor] 
+(
+	@regla VARCHAR(100),
+	@valor1 VARCHAR(20),
+	@valor2 VARCHAR(20),
+	@default VARCHAR(50)
+)
+RETURNS NVARCHAR(50)
+AS
+BEGIN
+
+	DECLARE @clr_verde VARCHAR(10);
+	DECLARE @clr_rojo VARCHAR(10);
+	DECLARE @clr_amarillo VARCHAR(10);
+	DECLARE @clr_blanco VARCHAR(10);
+	DECLARE @clr_negro VARCHAR(10);
+
+	SET @clr_verde = '#a6f2c9';
+	SET @clr_rojo = '#ff8e8e';
+	SET @clr_amarillo = '#e2e20d';
+	SET @clr_blanco = '#ffffff';
+	SET @clr_negro = '#000000';
+
+	DECLARE @temp DECIMAL(18,3);
+	DECLARE @Resultado VARCHAR(50);
+ 			
+			IF @regla IS NULL OR @regla = 'na'
+				BEGIN
+					SET @Resultado = @default;
+				END
+			ELSE IF @regla = 'sem_flechas' AND @default IS NOT NULL
+				BEGIN 
+					SET @temp = TRY_CONVERT(DECIMAL(18,3),RTRIM(LTRIM(@valor1)));
+					SET @Resultado = TRY_CONVERT(VARCHAR(50), 
+						CASE
+							WHEN @temp = 1.0 THEN @clr_verde
+							WHEN @temp = 0.0 THEN @clr_amarillo
+							WHEN @temp = -1.0 THEN @clr_rojo
+							ELSE @default 
+						END
+					)
+				END
+			ELSE IF @regla = 'texto' 
+				BEGIN 
+					SET @Resultado = TRY_CONVERT(VARCHAR(50), @clr_blanco)
+				END
+			ELSE
+			BEGIN
+				SET @Resultado = '0e';
+			END;
+	RETURN @Resultado;
+END;
+GO
+
+
+
+
+
+--===============================================================
+-- Store Procedures
+--===============================================================
+
+
+-- reemplaza noticias por puesto, excluyendo a los que sean exepciones
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_SP_STG_ACTUALIZA_NOTICIAS]', N'P') IS NOT NULL
+BEGIN
+    DROP PROCEDURE [PORTAL].[RADAR_SP_STG_ACTUALIZA_NOTICIAS]
+END;
+GO
+
+CREATE PROCEDURE [PORTAL].[RADAR_SP_STG_ACTUALIZA_NOTICIAS]
+@numEmpleadoReal int = null,
+@numEmpleadoEmulado int= null,
+@cvePuesto int, 
+@cencos int
+ 
+AS
+BEGIN
+SET NOCOUNT ON;
+
+IF EXISTS
+(
+    SELECT TOP (1) id_noticia
+    FROM [PORTAL].[RADAR_STG_NOTICIA]
+)
+BEGIN
+    TRUNCATE TABLE [PORTAL].[RADAR_STG_NOTICIA];
+END
+ELSE
+BEGIN
+    PRINT 'No existen registros en la tabla RADAR_STG_NOTICIA';
+END;
+
+INSERT INTO [PORTAL].[RADAR_STG_NOTICIA]
+(
+	   [id_noticia]
+      ,[id_usuario]
+      ,[id_grupo_noticia]
+      ,[id_plantilla]
+      ,[id_objeto]
+      ,[icono]
+      ,[val1]
+      ,[val2]
+      ,[val3]
+      ,[val4]
+      ,[val5]
+      ,[icono_mini1]
+      ,[icono_mini2]
+      ,[icono_mini3]
+      ,[color_icono]
+      ,[color_val1]
+      ,[color_val2]
+      ,[color_val3]
+      ,[color_val4]
+      ,[color_val5]
+      ,[color_icono_mini1]
+      ,[color_icono_mini2]
+      ,[color_icono_mini3]
+      ,[color_border]
+      ,[color_background]
+      ,[es_principal]
+      ,[posicion]
+	  ,[es_excepcion]
+      ,[registro]
+      ,[cve_puesto]
+      ,[cencos]
+      ,[fecha_metrica]
+      ,[fec_ini]
+      ,[fec_fin]
+      ,[activo]
+      ,[fec_act]
+      ,[usr_act]
+	  ,[fec_crea]
+      ,[usr_crea]
+)
+
+
+	-- Asignación de noticias por puesto // es_excepcion = 0
+	SELECT
+		 row_number() over (order by a.registro) as id_noticia
+		,a.registro as id_usuario
+		,b.id_grupo_noticia
+		,b.id_plantilla
+		,b.id_objeto
+		,b.icono
+		,ISNULL(b.titulo,'') as val1
+		,CASE WHEN b.metrica_tipo = 'tit_seccion2'
+			  THEN portal.fn_obtieneMetrica(b.metrica_tipo,b.subtitulo,'',b.metrica_tipo)
+			  ELSE portal.fn_obtieneMetrica(b.metrica_tipo,c.val_metrica,'',b.metrica_tipo)
+		 END as val2
+		 ,CASE WHEN b.etq1_regla IS NULL THEN NULL ELSE
+			 REPLACE(REPLACE(
+				LTRIM(RTRIM(
+					 ISNULL(b.etq1_txt_ini,'') + ' ' + 
+					 portal.fn_obtieneMetrica(b.etq1_regla,c.etq1_val1,c.etq1_val1,b.etq1_val1_tipo) + ' ' +
+					 ISNULL(b.etq1_txt_int,'') + ' ' +
+					 portal.fn_obtieneMetrica(b.etq1_regla,c.etq1_val2,c.etq1_val2,b.etq1_val2_tipo) + ' ' +
+					 ISNULL(b.etq1_txt_fin,'')
+				)), 
+			  '( ','('),' )',')') 
+		  END as val3
+		  ,CASE WHEN b.etq2_regla IS NULL THEN NULL ELSE
+			 REPLACE(REPLACE(
+				LTRIM(RTRIM(
+					 ISNULL(b.etq2_txt_ini,'') + ' ' + 
+					 portal.fn_obtieneMetrica(b.etq2_regla,c.etq2_val1,c.etq2_val1,b.etq2_val1_tipo) + ' ' +
+					 ISNULL(b.etq2_txt_int,'') + ' ' +
+					 portal.fn_obtieneMetrica(b.etq2_regla,c.etq2_val2,c.etq2_val2,b.etq2_val2_tipo) + ' ' +
+					 ISNULL(b.etq2_txt_fin,'')
+				)), 
+			  '( ','('),' )',')') 
+		  END as val4
+		  ,CASE WHEN b.etq3_regla IS NULL THEN NULL ELSE
+			 REPLACE(REPLACE(
+				LTRIM(RTRIM(
+					 ISNULL(b.etq3_txt_ini,'') + ' ' + 
+					 portal.fn_obtieneMetrica(b.etq3_regla,c.etq3_val1,c.etq3_val1,b.etq3_val1_tipo) + ' ' +
+					 ISNULL(b.etq3_txt_int,'') + ' ' +
+					 portal.fn_obtieneMetrica(b.etq3_regla,c.etq3_val2,c.etq3_val2,b.etq3_val2_tipo) + ' ' +
+					 ISNULL(b.etq3_txt_fin,'')
+				)), 
+			  '( ','('),' )',')') 
+		  END as val5
+		  ,portal.fn_obtieneIcono(b.etq1_regla_color,c.etq1_bnd,'',b.etq1_ico_mini1) as icono_mini1
+		  ,portal.fn_obtieneIcono(b.etq2_regla_color,c.etq2_bnd,'',b.etq2_ico_mini2) as icono_mini2
+		  ,portal.fn_obtieneIcono(b.etq3_regla_color,c.etq3_bnd,'',b.etq3_ico_mini3) as icono_mini3
+		  ,b.icono_color
+		  ,b.titulo_color as color_val1
+		  ,CASE 
+				WHEN b.metrica_tipo is null
+				THEN null
+				WHEN b.metrica_tipo != 'tit_seccion2' 
+				THEN portal.fn_obtieneColor(b.metrica_color,c.bnd_metrica,'','')
+				ELSE portal.fn_obtieneColor(b.metrica_color,c.bnd_metrica,'',b.subtitulo_color)
+			END as color_val2
+		  ,portal.fn_obtieneColor(b.etq1_regla_color,c.etq1_bnd,'',b.etq1_color_ico1) as color_val3
+		  ,portal.fn_obtieneColor(b.etq2_regla_color,c.etq2_bnd,'',b.etq2_color_ico2) as color_val4
+		  ,portal.fn_obtieneColor(b.etq3_regla_color,c.etq3_bnd,'',b.etq3_color_ico3) as color_val5
+		  ,portal.fn_obtieneColor(b.etq1_regla_color,c.etq1_bnd,'',b.etq1_color_ico1) as color_icono_mini1
+		  ,portal.fn_obtieneColor(b.etq2_regla_color,c.etq2_bnd,'',b.etq2_color_ico2) as color_icono_mini2
+		  ,portal.fn_obtieneColor(b.etq3_regla_color,c.etq3_bnd,'',b.etq3_color_ico3) as color_icono_mini3
+		  ,b.color_border
+		  ,b.color_background
+		  ,b.es_principal
+		  ,b.posicion
+		  ,b.es_excepcion
+		  ,a.registro as id_usuario
+		  ,a.cve_puesto
+		  ,a.cencos
+		  ,GETDATE() as fecha_metrica
+		  ,GETDATE() as fecha_ini
+		  ,NULL as fecha_fin
+		  ,b.activo as activo
+		  ,GETDATE() as fec_act
+		  ,SUSER_SNAME() as usr_act
+		  ,GETDATE() as fec_act
+		  ,SUSER_SNAME() as usr_act
+		FROM  [PORTAL].[RADAR_TC_USUARIO] A
+	LEFT JOIN [PORTAL].[RADAR_TC_PATRON_NOTICIA] B
+		ON a.cve_puesto = b.cve_puesto 
+	LEFT JOIN [PORTAL].[RADAR_TC_METRICA] C
+		ON b.id_patron = c.id_patron and a.registro = c.registro
+	WHERE 
+		a.activo = 1
+		AND b.activo = 1
+		AND b.es_excepcion = 0
+		AND a.cve_puesto = b.cve_puesto
+
+
+END;

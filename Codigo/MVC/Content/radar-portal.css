@@ -1,0 +1,31 @@
+/* ==========================================================================
+   RADAR · Encabezado del portal: Estructura, "Ver como" y franja de emulación
+   ========================================================================== */
+
+/* RN-16: franja fija arriba mientras se emula */
+.radar-franja-emulacion {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    padding: .45rem 1rem;
+    background: #000;
+    color: #fff;
+    font-size: .875rem;
+    border-bottom: 3px solid var(--radar-accion, #c8102e);
+}
+.radar-franja-nota { margin-left: .5rem; color: rgba(255, 255, 255, .65); font-size: .8rem; }
+
+.radar-ver-como-menu { width: 420px; max-width: 92vw; }
+.radar-ver-como-lista { max-height: 50vh; overflow-y: auto; }
+.radar-ver-como-lista .dropdown-item { white-space: normal; padding: .35rem .5rem; }
+.radar-ver-como-lista .dropdown-item:hover,
+.radar-ver-como-lista .dropdown-item:focus { background: #f5f5f7; }
+
+/* RN-17: lo que registra algo queda deshabilitado */
+.radar-deshabilitado { opacity: .5; cursor: not-allowed !important; }
+
+.radar-aviso { position: fixed; right: 1rem; bottom: 1rem; z-index: 2100; }

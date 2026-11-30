@@ -1,0 +1,165 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sitio de PRUEBA del editor RADAR para Visual Studio 2022 (ASP.NET MVC 5 / .NET Framework 4.8).
+
+  - El C#, las vistas, los scripts y los estilos son ENLACES a Codigo\MVC: lo que edites en
+    Visual Studio cambia los archivos reales del entregable.
+  - Al compilar, el destino CopiarContenidoEnlazado copia vistas, scripts y estilos enlazados a
+    esta carpeta, que es la raíz del sitio en IIS Express (las copias no se editan).
+  - Solo son del sitio de prueba: Global.asax, Web.config, Views\Web.config, Views\_ViewStart,
+    Views\Shared\_Layout, Views\Portal y ..\src\*.cs (Global.asax.cs y PortalController.cs).
+  - Antes de la primera vez: ..\preparar-base.ps1 (crea la base RADAR_PRUEBA en LocalDB).
+-->
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6B2C4E7A-3F5D-4C1E-9A8B-2D7E5F1A0C93}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>SitioPrueba</RootNamespace>
+    <AssemblyName>SitioPrueba</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.9" />
+    <PackageReference Include="Microsoft.AspNet.Web.Optimization" Version="1.1.3" />
+  </ItemGroup>
+
+  <!-- Código del entregable (Codigo\MVC) y del sitio de prueba (..\src) -->
+  <ItemGroup>
+    <Compile Include="..\..\..\MVC\**\*.cs">
+      <Link>Radar\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
+    <Compile Include="..\src\Global.asax.cs">
+      <Link>Global.asax.cs</Link>
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="..\src\PortalController.cs">
+      <Link>Controllers\PortalController.cs</Link>
+    </Compile>
+  </ItemGroup>
+
+  <!-- Vistas, scripts y estilos del entregable (enlazados; se copian al compilar) -->
+  <ItemGroup>
+    <Content Include="..\..\..\MVC\Views\Diseno\*.cshtml">
+      <Link>Views\Diseno\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Permisos\*.cshtml">
+      <Link>Views\Permisos\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Noticias\*.cshtml">
+      <Link>Views\Noticias\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Publicacion\*.cshtml">
+      <Link>Views\Publicacion\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Roles\*.cshtml">
+      <Link>Views\Roles\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Cargas\*.cshtml">
+      <Link>Views\Cargas\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\Shared\*.cshtml">
+      <Link>Views\Shared\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Scripts\**\*.js">
+      <Link>Scripts\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Content\*.css">
+      <Link>Content\%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+
+  <!-- Archivos propios del sitio de prueba -->
+  <ItemGroup>
+    <Content Include="Global.asax" />
+    <Content Include="Web.config" />
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Portal\Index.cshtml" />
+    <None Include="..\semilla.sql">
+      <Link>_Prueba\semilla.sql</Link>
+    </None>
+    <None Include="..\preparar-base.ps1">
+      <Link>_Prueba\preparar-base.ps1</Link>
+    </None>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+
+  <!-- Copia vistas, scripts y estilos enlazados a la raíz del sitio para que IIS Express los sirva -->
+  <Target Name="CopiarContenidoEnlazado" BeforeTargets="Build">
+    <Copy SourceFiles="@(Content)" DestinationFiles="@(Content->'%(Link)')"
+          Condition="'%(Content.Link)' != ''" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" />
+  </Target>
+
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>False</AutoAssignPort>
+          <DevelopmentServerPort>5080</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:5080/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl></CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+          <StartPageUrl>Diseno?u=admin_prueba</StartPageUrl>
+          <StartAction>SpecificPage</StartAction>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>

@@ -1,0 +1,54 @@
+﻿@*
+    P4 · Modal de vista previa a pantalla completa (lo usan P1 y P2).
+    "Ver como": búsqueda por registro, puesto o centro de costos (desde 3 caracteres,
+    máximo 20) y las 5 últimas personas usadas. Selector de ancho 1920 / 1366 / celular.
+*@
+<div class="modal fade" id="reModalVistaPrevia" tabindex="-1" aria-labelledby="reVpTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header flex-wrap gap-2 py-2">
+                <h2 class="modal-title h6 mb-0 me-2" id="reVpTitulo"><i class="bi bi-eye me-1"></i>Vista previa</h2>
+
+                <div class="position-relative re-vp-buscador">
+                    <label for="reVpBuscar" class="visually-hidden">Ver como</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="search" id="reVpBuscar" class="form-control" autocomplete="off"
+                               placeholder="Ver como: registro, puesto o cencos" aria-describedby="reVpAyuda"
+                               role="combobox" aria-expanded="false" aria-controls="reVpResultados">
+                    </div>
+                    <div id="reVpResultados" class="dropdown-menu w-100 shadow-sm" role="listbox"></div>
+                    <span id="reVpAyuda" class="visually-hidden">Escribe al menos 3 caracteres</span>
+                </div>
+                <span id="reVpPersona" class="badge text-bg-light border d-none"></span>
+
+                <select id="reVpModo" class="form-select form-select-sm w-auto" aria-label="Qué versión ver">
+                    <option value="borrador">Borrador actual</option>
+                    <option value="publicada">Versión publicada</option>
+                </select>
+
+                <div class="btn-group btn-group-sm" role="group" aria-label="Ancho de pantalla">
+                    <input type="radio" class="btn-check" name="reVpAncho" id="reVpAncho1920" value="1920" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="reVpAncho1920">1920</label>
+                    <input type="radio" class="btn-check" name="reVpAncho" id="reVpAncho1366" value="1366" autocomplete="off" checked>
+                    <label class="btn btn-outline-secondary" for="reVpAncho1366">1366</label>
+                    <input type="radio" class="btn-check" name="reVpAncho" id="reVpAncho390" value="390" autocomplete="off">
+                    <label class="btn btn-outline-secondary" for="reVpAncho390"><i class="bi bi-phone"></i> Celular</label>
+                </div>
+
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-0 re-vp-cuerpo">
+                <div class="re-vp-vacio text-center text-secondary py-5">
+                    <i class="bi bi-person-badge fs-2 d-block mb-2"></i>
+                    Elige con quién quieres ver la página (Ver como).
+                </div>
+                <div class="re-vp-marco d-none">
+                    <div class="re-vp-lamina">
+                        <iframe id="reVpFrame" title="Vista previa de la página"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

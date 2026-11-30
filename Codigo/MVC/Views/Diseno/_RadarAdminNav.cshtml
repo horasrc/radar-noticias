@@ -1,0 +1,63 @@
+﻿@*
+    Encabezado y barra lateral de las pantallas de administración RADAR
+    (estilo del Administrador de catálogos: marca vino, tarjetas blancas, indicadores oscuros).
+    El contenedor de la pantalla debe llevar la clase "ra-shell".
+    P8: los enlaces dependen del rol (Administrador RADAR, Staff de contenidos, Gestor de grupos).
+*@
+@{
+    var actual = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    var perfil = Radar.Servicios.ServicioRoles.Perfil(ViewContext.HttpContext);
+    Func<string, string> activo = c => actual == c ? "active" : "";
+}
+<header class="ra-encabezado">
+    <a class="ra-marca" href="@Url.Action("Index", perfil.PuedeEditarContenido ? "Diseno" : "Noticias")">
+        <span class="ra-logo" aria-hidden="true">R</span>
+        <span>
+            <span class="ra-marca-nombre">RADAR</span>
+            <span class="ra-marca-sub">Administrador de contenidos · versión 1.6</span>
+        </span>
+    </a>
+    <div class="ra-sesion" title="Usuario con el que entraste y su rol en RADAR">
+        <i class="bi bi-shield-check"></i>
+        <span class="ra-sesion-usuario">@perfil.Usuario</span>
+        <span class="ra-sesion-rol">@perfil.NombreRol</span>
+    </div>
+</header>
+
+<aside class="ra-lateral" data-url-indicadores="@Url.Action("Indicadores", "Publicacion")">
+    <div class="ra-lateral-titulo">Administración</div>
+    <nav class="ra-nav" aria-label="Pantallas de administración">
+        @if (perfil.PuedeEditarContenido)
+        {
+            <a class="@activo("Diseno")" href="@Url.Action("Index", "Diseno")"><i class="bi bi-grid-1x2"></i>Páginas</a>
+        }
+        <a class="@activo("Noticias")" href="@Url.Action("Index", "Noticias")"><i class="bi bi-card-text"></i>@(perfil.SoloSusGrupos ? "Mis noticias" : "Noticias")</a>
+        <a class="@activo("Publicacion")" href="@Url.Action("Index", "Publicacion")"><i class="bi bi-send-check"></i>Publicación<span class="ra-nav-badge d-none" data-ra-pendientes></span></a>
+        @if (perfil.PuedeAdministrar)
+        {
+            <a class="@activo("Permisos")" href="@Url.Action("Index", "Permisos")"><i class="bi bi-person-check"></i>Permisos de emulación</a>
+            <a class="@activo("Cargas")" href="@Url.Action("Index", "Cargas")"><i class="bi bi-upload"></i>Carga de plantilla</a>
+            <a class="@activo("Roles")" href="@Url.Action("Index", "Roles")"><i class="bi bi-people"></i>Roles y accesos</a>
+        }
+    </nav>
+
+    <div class="ra-lateral-titulo mt-3">Resumen</div>
+    <div class="ra-mosaicos" data-ra-indicadores>
+        <div class="ra-mosaico"><div class="ra-mosaico-valor" data-k="CambiosPendientes">–</div><div class="ra-mosaico-texto">Cambios pendientes</div></div>
+        <div class="ra-mosaico"><div class="ra-mosaico-valor" data-k="PaginasPublicadas">–</div><div class="ra-mosaico-texto">Páginas publicadas</div></div>
+        <div class="ra-mosaico"><div class="ra-mosaico-valor" data-k="NoticiasActivas">–</div><div class="ra-mosaico-texto">Noticias activas</div></div>
+        <div class="ra-mosaico"><div class="ra-mosaico-valor" data-k="GruposActivos">–</div><div class="ra-mosaico-texto">Grupos activos</div></div>
+    </div>
+    <div class="ra-lateral-nota" data-ra-ultima></div>
+
+    @if (perfil.SoloSusGrupos)
+    {
+        <div class="ra-lateral-titulo mt-3">Tus grupos</div>
+        <ul class="ra-mis-grupos">
+            @foreach (var g in perfil.Grupos)
+            {
+                <li><i class="bi bi-collection"></i>@g.Seccion › @g.Nombre</li>
+            }
+        </ul>
+    }
+</aside>

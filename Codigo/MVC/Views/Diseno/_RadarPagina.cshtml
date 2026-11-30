@@ -1,0 +1,12 @@
+﻿@*
+    Página RADAR armada con el editor, para usar dentro de la vista actual de RadarController:
+
+        @{ var paginaRadar = ViewBag.PaginaRadar as Radar.Models.Diseno.ResultadoRender; }
+        @if (paginaRadar != null) { @Html.Partial("~/Views/Diseno/_RadarPagina.cshtml", paginaRadar) }
+        else { ...render actual... }
+
+    Requiere el bundle de estilos "~/Content/radar-pagina" (RadarEditorBundles).
+*@
+@model Radar.Models.Diseno.ResultadoRender
+@Styles.Render("~/Content/radar-pagina")
+@Html.Raw(Model.Html)

@@ -1,0 +1,404 @@
+﻿@*
+    P7 · Administrador de noticias.
+    Alta y mantenimiento de Vistas, Secciones, Grupos de noticias y Noticias (con
+    jerarquía padre / hija), Plantillas HTML, Acciones (tipos de objeto y objetos),
+    Iconos y Colores. Lo que se da de alta aquí aparece en la paleta del editor (P2).
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Administrador de noticias";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="rnAdmin" class="re-pagina ra-shell container-fluid py-3"
+     data-url-base="@Url.Content("~/Noticias/")"
+     data-url-publicacion="@Url.Action("Index", "Publicacion")"
+     data-solo-grupos="@(((Radar.Servicios.PerfilRadar)ViewBag.Perfil).SoloSusGrupos ? "true" : "false")"
+     data-css-pagina="@Url.Content("~/Content/radar-pagina.css")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+        <h1 class="h4 mb-0">Administrador de noticias</h1>
+        <span class="small text-secondary">Vista › Sección › Grupo › Noticia. Lo que crees aquí aparece en la paleta del editor de páginas.</span>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation"><a class="nav-link active" data-bs-toggle="tab" href="#rnTabEstructura" role="tab"><i class="bi bi-diagram-3 me-1"></i>Estructura y noticias</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#rnTabPlantillas" role="tab"><i class="bi bi-code-square me-1"></i>Plantillas</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#rnTabAcciones" role="tab"><i class="bi bi-lightning-charge me-1"></i>Acciones</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#rnTabIconos" role="tab"><i class="bi bi-palette me-1"></i>Iconos y colores</a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" data-bs-toggle="tab" href="#rnTabReglas" role="tab"><i class="bi bi-check2-square me-1"></i>Reglas</a></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- ============================ Estructura y noticias ============================ -->
+        <div class="tab-pane fade show active" id="rnTabEstructura" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-4 col-xl-3">
+                    <div class="re-panel">
+                        <div class="re-panel-titulo d-flex align-items-center">
+                            <span class="me-auto">Estructura</span>
+                            <button type="button" class="btn btn-sm btn-radar" id="rnNuevaVista"><i class="bi bi-plus-lg me-1"></i>Vista</button>
+                        </div>
+                        <div class="p-2 border-bottom">
+                            <input type="search" class="form-control form-control-sm mb-1" id="rnArbolBuscar" placeholder="Buscar vista, sección o grupo…" aria-label="Buscar en la estructura">
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input" type="checkbox" id="rnArbolInactivos">
+                                <label class="form-check-label" for="rnArbolInactivos">Mostrar inactivos</label>
+                            </div>
+                        </div>
+                        <div id="rnArbol" class="rn-arbol-wrap p-2"><div class="small text-secondary">Cargando…</div></div>
+                        <div class="small text-secondary px-3 py-2 border-top"><i class="bi bi-plus-circle me-1"></i>agrega un hijo · <i class="bi bi-grid-1x2 me-1"></i>bloques en páginas</div>
+                    </div>
+                </div>
+                <div class="col-lg-8 col-xl-9">
+                    <div class="re-panel p-3" id="rnDetalle"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================== Plantillas ================================== -->
+        <div class="tab-pane fade" id="rnTabPlantillas" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-3">
+                    <div class="re-panel">
+                        <div class="re-panel-titulo d-flex align-items-center">
+                            <span class="me-auto">Plantillas HTML</span>
+                            <button type="button" class="btn btn-sm btn-radar rn-pl-nueva"><i class="bi bi-plus-lg me-1"></i>Nueva</button>
+                        </div>
+                        <div class="p-2 border-bottom">
+                            <input type="search" class="form-control form-control-sm mb-1 rn-pl-buscar" placeholder="Buscar plantilla…" aria-label="Buscar plantilla">
+                            <div class="form-check small mb-0"><input class="form-check-input rn-pl-inactivas" type="checkbox" id="rnPlInactivas"><label class="form-check-label" for="rnPlInactivas">Mostrar inactivas</label></div>
+                        </div>
+                        <div class="list-group list-group-flush rn-pl-lista rn-lista-alta"></div>
+                    </div>
+                </div>
+                <div class="col-lg-9">
+                    <div class="re-panel p-3 rn-pl-vacio">
+                        <p class="mb-1"><strong>Las plantillas son el diseño HTML de cada noticia.</strong></p>
+                        <p class="small text-secondary mb-0">Llevan comodines como <code>{txt1}</code>, <code>{ico}</code> o <code>{clr_brd}</code> que RADAR reemplaza con los datos de cada noticia.
+                            Elige una plantilla de la lista o crea una nueva a partir de un esqueleto.</p>
+                    </div>
+                    <form class="re-panel p-3 rn-pl-form rn-pl-editor d-none" novalidate>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <h2 class="h5 mb-0 me-auto rn-pl-titulo"></h2>
+                            <span class="small text-secondary rn-pl-usos"></span>
+                        </div>
+                        <div class="rn-pl-campos"></div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-xl-6">
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="bi bi-braces me-1"></i>Insertar comodín</button>
+                                        <ul class="dropdown-menu rn-menu-alto rn-pl-menu-comodines"></ul>
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="bi bi-bounding-box me-1"></i>Empezar con un esqueleto</button>
+                                        <ul class="dropdown-menu rn-pl-menu-esqueletos"></ul>
+                                    </div>
+                                </div>
+                                <label class="form-label small mb-1" for="rnPlDetalle">HTML de la plantilla <span class="text-radar">*</span></label>
+                                <textarea id="rnPlDetalle" class="form-control font-monospace rn-codigo" rows="20" spellcheck="false" data-campo="Detalle" required data-etiqueta="HTML de la plantilla"></textarea>
+                                <div class="invalid-feedback"></div>
+                                <div class="mt-2"><span class="small text-secondary me-1">Comodines que usa:</span><span class="rn-pl-comodines"></span></div>
+                            </div>
+                            <div class="col-xl-6">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Modo de vista previa">
+                                        <button type="button" class="btn btn-outline-secondary rn-pl-modo active" data-modo="datos" title="Con datos de ejemplo">Con datos</button>
+                                        <button type="button" class="btn btn-outline-secondary rn-pl-modo" data-modo="esqueleto" title="Estructura: cada comodín se ve como etiqueta y cada elemento con contorno">Esqueleto</button>
+                                        <button type="button" class="btn btn-outline-secondary rn-pl-modo" data-modo="codigo" title="HTML que genera RADAR">Código generado</button>
+                                    </div>
+                                    <div class="form-check form-check-inline small mb-0"><input class="form-check-input rn-pl-simular" type="checkbox" id="rnPlSimular" checked><label class="form-check-label" for="rnPlSimular">Valores de ejemplo</label></div>
+                                </div>
+                                <select class="form-select form-select-sm mb-2 rn-pl-accion" aria-label="Acción de ejemplo"></select>
+                                <div class="rn-pl-avisos"></div>
+                                <iframe class="rn-previa rn-pl-iframe" title="Vista previa de la plantilla"></iframe>
+                                <pre class="rn-previa-codigo rn-pl-codigo d-none"></pre>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button type="submit" class="btn btn-radar btn-sm"><i class="bi bi-save me-1"></i>Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rn-pl-activar"></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================== Acciones ================================== -->
+        <div class="tab-pane fade" id="rnTabAcciones" role="tabpanel">
+            <p class="small text-secondary">Una <strong>acción</strong> (objeto) es lo que pasa al dar clic en una noticia: abrir un modal, una liga, cargar un módulo o nada.
+                Cada acción es de un <strong>tipo</strong> (tipo de objeto). Las acciones no se arrastran al lienzo: se asignan a las noticias, aquí o desde el editor de páginas.</p>
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="re-panel">
+                        <div class="re-panel-titulo d-flex align-items-center">
+                            <span class="me-auto">Tipos de acción</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rn-tipo-nuevo"><i class="bi bi-plus-lg me-1"></i>Tipo</button>
+                        </div>
+                        <div class="list-group list-group-flush rn-tipo-lista rn-lista-media"></div>
+                    </div>
+                    <form class="re-panel p-3 mt-3 rn-tipo-form d-none" novalidate>
+                        <h2 class="h6 rn-tipo-titulo"></h2>
+                        <div class="rn-tipo-campos"></div>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-radar btn-sm"><i class="bi bi-save me-1"></i>Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rn-tipo-activar"></button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        <div class="col-xl-5">
+                            <div class="re-panel">
+                                <div class="re-panel-titulo d-flex align-items-center">
+                                    <span class="me-auto">Acciones</span>
+                                    <button type="button" class="btn btn-sm btn-radar rn-obj-nuevo"><i class="bi bi-plus-lg me-1"></i>Acción</button>
+                                </div>
+                                <div class="p-2 border-bottom">
+                                    <input type="search" class="form-control form-control-sm mb-1 rn-obj-buscar" placeholder="Buscar acción…" aria-label="Buscar acción">
+                                    <div class="form-check small mb-0"><input class="form-check-input rn-obj-inactivos" type="checkbox" id="rnObjInactivos"><label class="form-check-label" for="rnObjInactivos">Mostrar inactivas</label></div>
+                                </div>
+                                <div class="list-group list-group-flush rn-obj-lista rn-lista-alta"></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-7">
+                            <div class="re-panel p-3 rn-obj-vacio small text-secondary">Elige una acción de la lista o crea una nueva.</div>
+                            <form class="re-panel p-3 rn-obj-form d-none" novalidate>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="fs-4 rn-obj-icono-previa"></span>
+                                    <h2 class="h6 mb-0 me-auto rn-obj-titulo"></h2>
+                                    <span class="small text-secondary rn-obj-usos"></span>
+                                </div>
+                                <div class="rn-obj-campos"></div>
+                                <div class="mt-3">
+                                    <div class="small text-secondary mb-1">Así queda el enlace de la noticia en el portal:</div>
+                                    <pre class="rn-previa-codigo rn-obj-previa mb-0"></pre>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <button type="submit" class="btn btn-radar btn-sm"><i class="bi bi-save me-1"></i>Guardar</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm rn-obj-activar"></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================== Iconos y colores =============================== -->
+        <div class="tab-pane fade" id="rnTabIconos" role="tabpanel">
+            <p class="small text-secondary">Estos catálogos alimentan los selectores de icono y de color del administrador. En los campos también se puede escribir cualquier icono de Bootstrap Icons o color #rrggbb.</p>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="re-panel">
+                        <div class="re-panel-titulo d-flex align-items-center gap-2">
+                            <span class="me-auto">Iconos</span>
+                            <input type="search" class="form-control form-control-sm rn-ico-buscar" style="max-width:200px" placeholder="Buscar…" aria-label="Buscar icono">
+                            <button type="button" class="btn btn-sm btn-radar rn-ico-nuevo"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <div class="p-2 rn-ico-grid-cat"></div>
+                    </div>
+                    <form class="re-panel p-3 mt-3 rn-ico-form d-none" novalidate>
+                        <div class="rn-ico-campos"></div>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-radar btn-sm"><i class="bi bi-save me-1"></i>Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rn-ico-activar"></button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-5">
+                    <div class="re-panel">
+                        <div class="re-panel-titulo d-flex align-items-center">
+                            <span class="me-auto">Colores</span>
+                            <button type="button" class="btn btn-sm btn-radar rn-clr-nuevo"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <div class="p-2 rn-clr-grid-cat"></div>
+                    </div>
+                    <form class="re-panel p-3 mt-3 rn-clr-form d-none" novalidate>
+                        <div class="rn-clr-campos"></div>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-radar btn-sm"><i class="bi bi-save me-1"></i>Guardar</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rn-clr-activar"></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================== Reglas ==================================== -->
+        <div class="tab-pane fade" id="rnTabReglas" role="tabpanel">
+            @Html.Partial("_RadarReglasNoticias")
+        </div>
+    </div>
+
+    <!-- Bienvenida del panel de detalle -->
+    <script type="text/html" id="rnBienvenida">
+        <h2 class="h5">¿Cómo se organiza el contenido?</h2>
+        <div class="rn-jerarquia my-3">
+            <div><i class="bi bi-window-stack"></i><strong>Vista</strong><span>Agrupa secciones. Se coloca en la raíz de una página.</span></div>
+            <i class="bi bi-chevron-right"></i>
+            <div><i class="bi bi-layout-text-window"></i><strong>Sección</strong><span>Pertenece a una vista. Tiene colores de borde y fondo.</span></div>
+            <i class="bi bi-chevron-right"></i>
+            <div><i class="bi bi-collection"></i><strong>Grupo</strong><span>Pertenece a una sección. Junta noticias parecidas.</span></div>
+            <i class="bi bi-chevron-right"></i>
+            <div><i class="bi bi-card-text"></i><strong>Noticia</strong><span>Pertenece a un grupo. Usa una plantilla y una acción, y es para una persona.</span></div>
+        </div>
+        <p class="small text-secondary mb-0">Elige un elemento del árbol para verlo o editarlo, o usa <i class="bi bi-plus-circle"></i> para agregarle un hijo.
+            Para crear una noticia, abre un grupo y usa <strong>Nueva noticia</strong>.</p>
+    </script>
+
+    <!-- ============================ Asistente de noticia ============================ -->
+    <div class="modal fade" id="rnModalNoticia" tabindex="-1" aria-labelledby="rnModalNoticiaTitulo" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 rn-asistente-titulo" id="rnModalNoticiaTitulo">Noticia</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info small py-2 rn-aviso-duplicar d-none">Es una copia: cambia la persona (paso 1) y lo que haga falta. La copia empieza como noticia principal, sin hijas.</div>
+                    <ol class="rn-pasos mb-3">
+                        <li><button type="button" class="rn-paso-ir" data-paso="1"><span>1</span>Ubicación y persona<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                        <li><button type="button" class="rn-paso-ir" data-paso="2"><span>2</span>Diseño<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                        <li><button type="button" class="rn-paso-ir" data-paso="3"><span>3</span>Contenido<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                        <li><button type="button" class="rn-paso-ir" data-paso="4"><span>4</span>Acción<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                        <li><button type="button" class="rn-paso-ir" data-paso="5"><span>5</span>Relación<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                        <li><button type="button" class="rn-paso-ir" data-paso="6"><span>6</span>Vigencia<i class="bi bi-check-circle-fill rn-paso-ok d-none"></i></button></li>
+                    </ol>
+                    <div class="row g-3">
+                        <div class="col-lg-7 rn-asistente-campos">
+                            <!-- 1 · Ubicación y persona -->
+                            <div class="rn-paso" data-paso="1">
+                                <h3 class="h6">¿En qué grupo va?</h3>
+                                <div class="row g-2">
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnSelVista">Vista</label><select id="rnSelVista" class="form-select form-select-sm rn-sel-vista"></select></div>
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnSelSeccion">Sección</label><select id="rnSelSeccion" class="form-select form-select-sm rn-sel-seccion"></select></div>
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnSelGrupo">Grupo de noticias <span class="text-radar">*</span></label>
+                                        <select id="rnSelGrupo" class="form-select form-select-sm" data-campo="IdGrupo" data-etiqueta="Grupo"></select></div>
+                                </div>
+                                <div class="rn-relacion mt-2 rn-ruta-noticia"></div>
+
+                                <h3 class="h6 mt-4">¿Para quién es?</h3>
+                                <form class="rn-buscar-persona input-group input-group-sm mb-2" role="search">
+                                    <input class="form-control" placeholder="Nombre o registro de la persona (plantilla vigente)" aria-label="Buscar persona">
+                                    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+                                </form>
+                                <div class="list-group mb-2 rn-personas"></div>
+                                <div class="row g-2">
+                                    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rnRegistro">Registro <span class="text-radar">*</span></label>
+                                        <input id="rnRegistro" type="number" min="1" class="form-control form-control-sm" data-campo="Registro" data-etiqueta="Registro" required><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rnPuesto">Clave de puesto <span class="text-radar">*</span></label>
+                                        <input id="rnPuesto" type="number" min="0" class="form-control form-control-sm" data-campo="CvePuesto" data-etiqueta="Clave de puesto" required><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rnCencos">Centro de costos <span class="text-radar">*</span></label>
+                                        <input id="rnCencos" type="number" min="0" class="form-control form-control-sm" data-campo="Cencos" data-etiqueta="Centro de costos" required><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="rnEstructura">Estructura</label>
+                                        <input id="rnEstructura" type="number" min="1" class="form-control form-control-sm" data-campo="IdEstructura" data-etiqueta="Estructura" placeholder="Todas"><div class="invalid-feedback"></div></div>
+                                </div>
+                                <div class="small mt-2 rn-destinatario"></div>
+                            </div>
+
+                            <!-- 2 · Diseño -->
+                            <div class="rn-paso d-none" data-paso="2">
+                                <h3 class="h6">Elige el diseño (plantilla)</h3>
+                                <input type="search" class="form-control form-control-sm mb-2 rn-plantilla-buscar" placeholder="Buscar plantilla…" aria-label="Buscar plantilla">
+                                <div class="rn-plantillas"></div>
+                                <div class="small mt-2 rn-plantilla-elegida"></div>
+                            </div>
+
+                            <!-- 3 · Contenido -->
+                            <div class="rn-paso d-none" data-paso="3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <h3 class="h6 mb-0 me-auto">Contenido</h3>
+                                    <div class="form-check form-switch small mb-0"><input class="form-check-input rn-todos-campos" type="checkbox" id="rnTodosCampos"><label class="form-check-label" for="rnTodosCampos">Mostrar todos los campos</label></div>
+                                </div>
+                                <p class="small text-secondary">Solo se muestran los campos que usa la plantilla elegida. La vista previa se actualiza mientras escribes.</p>
+                                <div class="rn-campos-contenido"></div>
+                                <div class="alert alert-light border small rn-sin-campos d-none">Esta plantilla no tiene campos para capturar.</div>
+                                <div class="small text-secondary rn-comodines-sistema"></div>
+                            </div>
+
+                            <!-- 4 · Acción -->
+                            <div class="rn-paso d-none" data-paso="4">
+                                <h3 class="h6">¿Qué pasa al dar clic?</h3>
+                                <input type="search" class="form-control form-control-sm mb-2 rn-accion-buscar" placeholder="Buscar acción…" aria-label="Buscar acción">
+                                <div class="rn-acciones-lista rn-acciones-paso"></div>
+                                <div class="small mt-2 rn-accion-elegida"></div>
+                                <div class="mt-3"><label class="form-label small mb-1" for="rnAccionPersona">Parámetro de la acción</label>
+                                    <input id="rnAccionPersona" class="form-control form-control-sm" data-campo="AccionPersona" maxlength="100" data-etiqueta="Parámetro de la acción" placeholder="Por ejemplo ../CapturasDinamicas/Captura/7">
+                                    <div class="invalid-feedback"></div>
+                                    <div class="form-text rn-ayuda-param">Se usa con acciones Modal_Popup: es la vista parcial que se abre para esta noticia.</div></div>
+                            </div>
+
+                            <!-- 5 · Relación -->
+                            <div class="rn-paso d-none" data-paso="5">
+                                <h3 class="h6">¿Es principal o hija de otra noticia?</h3>
+                                <div class="rn-relacion-opciones">
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="rnRelacion" id="rnRelPrincipal" value="principal"><label class="form-check-label" for="rnRelPrincipal">Principal (primer nivel del grupo)</label></div>
+                                    <div class="form-check d-flex flex-wrap align-items-center gap-2"><input class="form-check-input" type="radio" name="rnRelacion" id="rnRelHija" value="hija"><label class="form-check-label" for="rnRelHija">Hija de</label>
+                                        <select class="form-select form-select-sm rn-sel-padre" style="max-width:340px" aria-label="Noticia padre"></select></div>
+                                    <h4 class="h6 mt-3 small text-uppercase text-secondary">Sus hijas (padre de…)</h4>
+                                </div>
+                                <div class="rn-candidatos rn-lista-media border rounded p-2"></div>
+                                <div class="rn-diagrama mt-3"></div>
+                                <p class="small text-secondary mt-2 mb-0 rn-relacion-texto"></p>
+                            </div>
+
+                            <!-- 6 · Vigencia -->
+                            <div class="rn-paso d-none" data-paso="6">
+                                <h3 class="h6">Vigencia y orden</h3>
+                                <div class="row g-2">
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnFecIni">Vigente desde</label>
+                                        <input id="rnFecIni" type="date" class="form-control form-control-sm" data-campo="FecIni" data-etiqueta="Vigente desde"><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnFecFin">Vigente hasta</label>
+                                        <input id="rnFecFin" type="date" class="form-control form-control-sm" data-campo="FecFin" data-etiqueta="Vigente hasta"><div class="invalid-feedback"></div><div class="form-text">Vacío = sin fin</div></div>
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnFecMetrica">Fecha de la métrica</label>
+                                        <input id="rnFecMetrica" type="date" class="form-control form-control-sm" data-campo="FechaMetrica" data-etiqueta="Fecha de la métrica"><div class="invalid-feedback"></div><div class="form-text">Vacío = hoy</div></div>
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnPosicion">Posición (orden)</label>
+                                        <input id="rnPosicion" type="number" min="0" class="form-control form-control-sm" data-campo="Posicion" data-etiqueta="Posición"><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnOrigen">Origen <span class="text-radar">*</span></label>
+                                        <select id="rnOrigen" class="form-select form-select-sm" data-campo="IdOrigen" data-etiqueta="Origen" required></select><div class="invalid-feedback"></div></div>
+                                    <div class="col-6 col-md-4"><label class="form-label small mb-1" for="rnConsulta">Consulta <span class="text-radar">*</span></label>
+                                        <select id="rnConsulta" class="form-select form-select-sm" data-campo="IdConsulta" data-etiqueta="Consulta" required></select><div class="invalid-feedback"></div></div>
+                                    <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="rnEsPrincipal" data-campo="EsPrincipal"><label class="form-check-label small" for="rnEsPrincipal">Es la noticia principal del grupo (destacada)</label></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vista previa -->
+                        <div class="col-lg-5">
+                            <div class="rn-previa-panel">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <strong class="small me-auto">Vista previa</strong>
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Modo de vista previa">
+                                        <button type="button" class="btn btn-outline-secondary rn-previa-modo active" data-modo="datos">Con datos</button>
+                                        <button type="button" class="btn btn-outline-secondary rn-previa-modo" data-modo="esqueleto">Esqueleto</button>
+                                        <button type="button" class="btn btn-outline-secondary rn-previa-modo" data-modo="codigo">Código</button>
+                                    </div>
+                                </div>
+                                <div class="form-check small mb-2"><input class="form-check-input rn-simular" type="checkbox" id="rnSimular" checked><label class="form-check-label" for="rnSimular">Rellenar lo vacío con valores de ejemplo</label></div>
+                                <iframe class="rn-previa rn-previa-iframe" title="Vista previa de la noticia"></iframe>
+                                <pre class="rn-previa-codigo d-none"></pre>
+                                <ul class="rn-resumen list-unstyled small mt-2 mb-0"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-outline-secondary rn-anterior"><i class="bi bi-arrow-left me-1"></i>Anterior</button>
+                    <button type="button" class="btn btn-outline-secondary rn-siguiente">Siguiente<i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="button" class="btn btn-radar rn-guardar-noticia"><i class="bi bi-save me-1"></i>Guardar noticia</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-noticias")
+}

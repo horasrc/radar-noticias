@@ -1,0 +1,892 @@
+--=============================================================================
+-- v16 (2026-11-25): correcciones de la revisión del diseño funcional.
+--   Ver sección 2.2 del documento "RADAR · Diseño funcional del editor visual".
+--=============================================================================
+
+USE [INT_COMER]
+GO
+
+--=============================================================================
+-- Reglas:
+--   5.000 usuarios.
+--   Hasta 1.000 noticias por usuario.
+--   Aproximadamente 5.000.000 de noticias.
+--   50 tipos de plantilla.
+--   50 tipos de objeto.
+--   Cada noticia tiene exactamente una plantilla.
+--   Cada noticia tiene exactamente un objeto.
+--   Las plantillas y objetos pueden reutilizarse en muchas noticias.
+--   Relaciones
+--      USUARIO       1 ---- N NOTICIA
+--      VISTA         1 ---- N SECCION
+--      SECCION       1 ---- N GRUPO_NOTICIA
+--      GRUPO_NOTICIA 1 ---- N NOTICIA
+--      PLANTILLA     1 ---- N NOTICIA
+--      OBJETO        1 ---- N NOTICIA
+-- El modelo no necesita tablas intermedias noticia_plantilla ni noticia_objeto
+--==============================================================================
+
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+--=========================================================================================
+-- Tabla TC USUARIO
+-- v16 (E4): se crea solo si no existe; ya no se borra porque guarda la plantilla de usuarios.
+-- v16 (E8): la columna de auditoría se llama usr_act (antes registro_act).
+--   Si la tabla ya existe con registro_act, renombrar una sola vez con:
+--   EXEC sp_rename 'PORTAL.RADAR_TC_USUARIO.registro_act', 'usr_act', 'COLUMN';
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_USUARIO]', N'U') IS NULL
+BEGIN
+	CREATE TABLE [PORTAL].[RADAR_TC_USUARIO](
+		[id_usuario] [bigint] IDENTITY(1,1) NOT NULL,
+		[id_segmento] [int] NULL,
+		[id_rol] [int] NULL,
+		[registro] [int] NULL,
+		[cve_puesto] [int] NULL,
+		[cencos] [int] NULL,
+		[fec_ini] [datetime2](7) NOT NULL,
+		[fec_fin] [datetime2](7) NULL,
+		[activo] [bit] NOT NULL CONSTRAINT [DF_RADAR_TC_USUARIO_activo] DEFAULT (1),
+		[fec_act] [datetime2](7) NOT NULL CONSTRAINT [DF_RADAR_TC_USUARIO_fec_act] DEFAULT (GETDATE()),
+		[usr_act] [varchar](50) NULL,
+		CONSTRAINT [PK_RADAR_USUARIO] PRIMARY KEY CLUSTERED ([id_usuario] ASC) ON [PRIMARY],
+		CONSTRAINT [CK_RADAR_TC_USUARIO_fechas] CHECK ([fec_fin] >= [fec_ini])
+	);
+END;
+GO
+
+
+--=========================================================================================
+-- Tabla TC ORIGEN
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_ORIGEN]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_ORIGEN] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_ORIGEN](
+	[id_origen] [bigint] IDENTITY(1,1) NOT NULL,
+	[nombre_origen] [nvarchar](250) NOT NULL,
+	[desc_origen] [nvarchar](500) NOT NULL,
+	[comentario_origen] [nvarchar](500) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_ORIGEN] PRIMARY KEY CLUSTERED ([id_origen] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ORIGEN]
+ADD CONSTRAINT [DF_RADAR_TC_ORIGEN_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ORIGEN]
+ADD CONSTRAINT [DF_RADAR_TC_ORIGEN_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_ORIGEN]
+ADD CONSTRAINT [CK_RADAR_TC_ORIGEN_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_origen]))) > 0
+);
+GO
+
+
+--=========================================================================================
+-- Tabla TC VISTA
+--=========================================================================================
+
+IF OBJECT_ID (N'[PORTAL].[RADAR_TC_VISTA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_VISTA] 
+END;
+GO
+
+CREATE TABLE [PORTAL].[RADAR_TC_VISTA](
+	[id_vista] [bigint] IDENTITY(1,1) NOT NULL,
+	[nombre_vista] [nvarchar](250) NOT NULL,
+	[desc_vista] [nvarchar](500) NOT NULL,
+	[comentario_vista] [nvarchar](500) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_VISTA] PRIMARY KEY CLUSTERED ([id_vista] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [DF_RADAR_TC_VISTA_es_principal]
+DEFAULT (0) FOR [es_principal];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [DF_RADAR_TC_VISTA_posicion]
+DEFAULT (0) FOR [posicion];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [DF_RADAR_TC_VISTA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [DF_RADAR_TC_VISTA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [CK_RADAR_TC_VISTA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_VISTA]
+ADD CONSTRAINT [CK_RADAR_TC_VISTA_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_vista]))) > 0
+);
+GO
+
+--=========================================================================================
+-- Tabla TC SECCION
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_SECCION]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_SECCION] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_SECCION](
+	[id_seccion] [bigint] IDENTITY(1,1) NOT NULL,
+	[id_vista] [bigint] NOT NULL,
+	[nombre_seccion] [nvarchar](150) NOT NULL,
+	[desc_seccion] [nvarchar](150) NULL,
+	[comentario] [nvarchar](1024) NULL,
+	[color_border] [nvarchar](20) NULL,	
+	[color_background] [varchar](20) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_SECCION] PRIMARY KEY CLUSTERED ([id_seccion] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [DF_RADAR_TC_SECCION_es_principal]
+DEFAULT (0) FOR [es_principal];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [DF_RADAR_TC_SECCION_posicion]
+DEFAULT (0) FOR [posicion];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [DF_RADAR_TC_SECCION_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [DF_RADAR_TC_SECCION_fec_actualiza]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [CK_RADAR_TC_SECCION_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_SECCION]
+ADD CONSTRAINT [CK_RADAR_TC_SECCION_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_seccion]))) > 0
+);
+GO
+
+
+--=========================================================================================
+-- Tabla TC GRUPO NOTICIA
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_GRUPO_NOTICIA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA](
+	[id_gpo_noticia] [bigint] IDENTITY(1,1) NOT NULL,
+	[id_seccion] [bigint] NOT NULL,
+	[nombre_gpo_noticia] [nvarchar](250) NOT NULL,
+	[desc_gpo_noticia] [nvarchar](150) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_GRUPO_NOTICIA] PRIMARY KEY CLUSTERED ([id_gpo_noticia] ASC) ON [PRIMARY]
+) 
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_GRUPO_NOTICIA_es_principal]
+DEFAULT (0) FOR [es_principal];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_GRUPO_NOTICIA_posicion]
+DEFAULT (0) FOR [posicion];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_GRUPO_NOTICIA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_GRUPO_NOTICIA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [CK_RADAR_TC_GRUPO_NOTICIA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_GRUPO_NOTICIA]
+ADD CONSTRAINT [CK_RADAR_TC_GRUPO_NOTICIA_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_gpo_noticia]))) > 0
+);
+GO
+
+
+--=========================================================================================
+-- Tabla TC PLANTILLA
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_PLANTILLA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_PLANTILLA] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_PLANTILLA](
+	[id_plantilla] [bigint] IDENTITY(1,1) NOT NULL,
+	[nombre_plantilla] [nvarchar](150) NOT NULL,
+	[desc_plantilla] [nvarchar](255) NULL,
+	[detalle_plantilla] [nvarchar](max) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_PLANTILLA] PRIMARY KEY CLUSTERED ([id_plantilla] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [DF_RADAR_TC_PLANTILLA_es_principal]
+DEFAULT (0) FOR [es_principal];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [DF_RADAR_TC_PLANTILLA_posicion]
+DEFAULT (0) FOR [posicion];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [DF_RADAR_TC_PLANTILLA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [DF_RADAR_TC_PLANTILLA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [CK_RADAR_TC_PLANTILLA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_PLANTILLA]
+ADD CONSTRAINT [CK_RADAR_TC_PLANTILLA_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_plantilla]))) > 0
+);
+GO
+
+
+--=========================================================================================
+-- Tabla TC TIPO OBJETO
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_TIPO_OBJETO]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO](
+	[id_tipo_objeto] [bigint] IDENTITY(1,1) NOT NULL,
+	[nombre_tipo_objeto] [nvarchar](250) NOT NULL,
+	[desc_tipo_objeto] [nvarchar](250) NOT NULL,
+	[clase_tipo_objeto] [nvarchar](150) NOT NULL,
+	[popup_tipo_objeto] [nvarchar](100) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_TIPO_OBJETO] PRIMARY KEY CLUSTERED ([id_tipo_objeto] ASC) ON [PRIMARY]
+) 
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO]
+ADD CONSTRAINT [DF_RADAR_TC_TIPO_OBJETO_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO]
+ADD CONSTRAINT [DF_RADAR_TC_TIPO_OBJETO_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO]
+ADD CONSTRAINT [CK_RADAR_TC_TIPO_OBJETO_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO]
+ADD CONSTRAINT [CK_RADAR_TC_TIPO_OBJETO_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_tipo_objeto]))) > 0
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_TIPO_OBJETO]
+ADD CONSTRAINT [UQ_RADAR_TC_TIPO_OBJETO_nombre]
+UNIQUE ([nombre_tipo_objeto]);
+GO
+
+
+--=========================================================================================
+-- Tabla TC OBJETO
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_OBJETO]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_OBJETO] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_OBJETO](
+	[id_objeto] [bigint] IDENTITY(1,1) NOT NULL,
+	[id_tipo_objeto] [bigint] NOT NULL,
+	[nombre_objeto] [nvarchar](1024) NOT NULL,
+	[desc_objeto] [nvarchar](1024) NULL,
+	[comentario_objeto] [varchar](150) NULL,
+	[icono_objeto] [nvarchar](100) NULL,
+	[color_icono_objeto] [nvarchar](20) NULL,
+	[clase_objeto] [nvarchar](150) NULL,
+	[data_target_objeto] [nvarchar](150) NULL,
+	[target_objeto] [nvarchar](150) NULL,
+	[vinculo_objeto] [nvarchar](150) NULL,
+	[imagenobjeto] [nvarchar](150) NULL,
+	[texto_objeto] [nvarchar](max) NULL,
+	[parametro1] [nvarchar](350) NULL,
+	[parametro2] [nvarchar](350) NULL,
+	[parametro3] [nvarchar](350) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_OBJETO] PRIMARY KEY CLUSTERED ([id_objeto] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_OBJETO]
+ADD CONSTRAINT [DF_RADAR_TC_OBJETO_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_OBJETO]
+ADD CONSTRAINT [DF_RADAR_TC_OBJETO_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_OBJETO]
+ADD CONSTRAINT [CK_RADAR_TC_OBJETO_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_objeto]))) > 0
+);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_OBJETO]
+ADD CONSTRAINT [CK_RADAR_TC_OBJETO_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+
+--=========================================================================================
+-- Tabla TC NOTICIAS
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_JERARQUIA_NOTICIA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_JERARQUIA_NOTICIA] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_JERARQUIA_NOTICIA](
+	[id_noticia_padre] [bigint] NOT NULL,
+	[id_noticia_hijo] [bigint] NOT NULL,
+	[id_grupo_noticia] [bigint] NOT NULL,
+	[nivel] [int] NOT NULL,
+	[activo] [bit] NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_JERARQUIA_NOTICIA] PRIMARY KEY CLUSTERED ([id_noticia_hijo] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_JERARQUIA_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_JERARQUIA_NOTICIA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_JERARQUIA_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_JERARQUIA_NOTICIA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_JERARQUIA_NOTICIA]
+ADD CONSTRAINT [CK_RADAR_TC_JERARQUIA_NOTICIA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+
+--=========================================================================================
+-- Tabla TC NOTICIAS
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_NOTICIA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_NOTICIA] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_NOTICIA](
+	[id_noticia] [bigint] NOT NULL,
+	[id_usuario] [bigint] NOT NULL,
+	[id_grupo_noticia] [bigint] NOT NULL,
+	[id_plantilla] [bigint] NOT NULL,
+	[id_objeto] [bigint] NOT NULL,
+	[id_origen] [bigint] NOT NULL,
+	[id_consulta] [bigint] NOT NULL,
+	[icono] [nvarchar](50) NULL,
+	[val1] [nvarchar](250) NULL,
+	[val2] [nvarchar](250) NULL,
+	[val3] [nvarchar](250) NULL,
+	[val4] [nvarchar](250) NULL,
+	[val5] [nvarchar](250) NULL,
+	[icono_mini1] [nvarchar](50) NULL,
+	[icono_mini2] [nvarchar](50) NULL,
+	[icono_mini3] [nvarchar](50) NULL,
+	[color_icono] [varchar](20) NULL,
+	[color_val1] [varchar](20) NULL,
+	[color_val2] [varchar](20) NULL,
+	[color_val3] [varchar](20) NULL,
+	[color_val4] [varchar](20) NULL,
+	[color_val5] [varchar](20) NULL,
+	[color_icono_mini1] [varchar](20) NULL,
+	[color_icono_mini2] [varchar](20) NULL,
+	[color_icono_mini3] [varchar](20) NULL,
+	[color_border] [varchar](20) NULL,
+	[color_background] [varchar](20) NULL,
+	[accion_persona] [varchar](100) NULL,
+	[es_principal] [bit] NOT NULL,
+	[posicion] [int] NOT NULL,
+	[registro] [int] NULL,
+	[cve_puesto] [int] NULL,
+	[cencos] [int] NULL,
+	[fecha_metrica] [datetime2](7) NOT NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_NOTICIA] PRIMARY KEY CLUSTERED ([id_noticia] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_NOTICIA_es_principal]
+DEFAULT (0) FOR [es_principal];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_NOTICIA_posicion]
+DEFAULT (0) FOR [posicion];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_NOTICIA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA]
+ADD CONSTRAINT [DF_RADAR_TC_NOTICIA_fec_act]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA]
+ADD CONSTRAINT [CK_RADAR_TC_NOTICIA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+
+
+--=========================================================================================
+-- Tabla TC CONSULTA
+--=========================================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_CONSULTA]', N'U') IS NOT NULL
+BEGIN
+	DROP TABLE [PORTAL].[RADAR_TC_CONSULTA] 
+END
+
+CREATE TABLE [PORTAL].[RADAR_TC_CONSULTA](
+	[id_consulta] [bigint] IDENTITY(1,1) NOT NULL,
+	[nombre_consulta] [nvarchar](250) NOT NULL,
+	[desc_consulta] [nvarchar](150) NOT NULL,
+	[detalle_consulta] [varchar](1024) NULL,
+	[fec_ini] [datetime2](7) NOT NULL,
+	[fec_fin] [datetime2](7) NULL,
+	[activo] [bit] NOT NULL,
+	[fec_act] [datetime2](7) NOT NULL,
+	[usr_act] [varchar](50) NULL,
+	[fec_crea] [datetime2](7) NOT NULL,
+	[usr_crea] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_RADAR_TC_CONSULTA] PRIMARY KEY CLUSTERED ([id_consulta] ASC) ON [PRIMARY]
+)
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_CONSULTA]
+ADD CONSTRAINT [DF_RADAR_TC_CONSULTA_activo]
+DEFAULT (1) FOR [activo];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_CONSULTA]
+ADD CONSTRAINT [DF_RADAR_TC_CONSULTA_fec_actualiza]
+DEFAULT (GETDATE()) FOR [fec_act];
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_CONSULTA]
+ADD CONSTRAINT [CK_RADAR_TC_CONSULTA_fechas]
+CHECK ([fec_fin] >= [fec_ini]);
+GO
+
+ALTER TABLE [PORTAL].[RADAR_TC_CONSULTA]
+ADD CONSTRAINT [CK_RADAR_TC_CONSULTA_nombre_no_vacio]
+CHECK
+(
+    LEN(LTRIM(RTRIM([nombre_consulta]))) > 0
+);
+GO
+
+
+
+--==============================================================================
+-- Indices para la optimización de consultas sin llaves foráneas
+--==============================================================================
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = N'IX_RADAR_GRUPO_Activo_Seccion'
+      AND object_id = OBJECT_ID(N'PORTAL.RADAR_TC_GRUPO_NOTICIA')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_RADAR_GRUPO_Activo_Seccion
+    ON PORTAL.RADAR_TC_GRUPO_NOTICIA
+    (
+        id_seccion,
+        posicion,
+        id_gpo_noticia
+    )
+    INCLUDE
+    (
+        nombre_gpo_noticia,
+        es_principal,
+        fec_ini,
+        fec_fin
+    )
+    WHERE activo = 1;
+END;
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = N'IX_RADAR_NOTICIA_Activa_Grupo_Empleado'
+      AND object_id = OBJECT_ID(N'PORTAL.RADAR_TC_NOTICIA')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_RADAR_NOTICIA_Activa_Grupo_Empleado
+    ON PORTAL.RADAR_TC_NOTICIA
+    (
+        id_grupo_noticia,
+        registro,
+        cve_puesto,
+        cencos,
+        id_noticia
+    )
+    INCLUDE
+    (
+        id_plantilla,
+        id_objeto,
+        icono,
+        icono_mini1,
+        icono_mini2,
+        icono_mini3,
+        val1,
+        val2,
+        val3,
+        val4,
+        val5,
+        color_icono,
+        color_icono_mini1,
+        color_icono_mini2,
+        color_icono_mini3,
+        color_val1,
+        color_val2,
+        color_val3,
+        color_val4,
+        color_val5,
+        color_border,
+        color_background,
+        es_principal,
+        posicion
+    )
+    WHERE activo = 1;
+END;
+GO
+
+--===========================================================================
+-- StoredProcedure
+--===========================================================================
+
+IF OBJECT_ID(N'[PORTAL].[RADAR_SP_GET_NOTICIAS_SECCION]', N'P') IS NOT NULL
+BEGIN
+    DROP PROCEDURE [PORTAL].[RADAR_SP_GET_NOTICIAS_SECCION]
+END;
+GO
+
+CREATE PROCEDURE [PORTAL].[RADAR_SP_GET_NOTICIAS_SECCION]
+@numEmpleadoReal int = null,
+@numEmpleadoEmulado int= null,
+@cvePuesto int, 
+@cencos int,
+@seccionID int,
+@origenID int
+ 
+AS
+BEGIN
+SET NOCOUNT ON;
+ 
+SELECT DISTINCT
+  e.id_seccion,
+  b.nombre_seccion,
+  b.desc_seccion,
+  a.id_grupo_noticia,
+  a.id_noticia,
+  d.id_tipo_objeto,
+  d.nombre_objeto,
+  d.desc_objeto,
+  REPLACE(
+  REPLACE(
+		  REPLACE( 
+		  REPLACE( 
+		  REPLACE( 
+		  REPLACE( 
+		  REPLACE( 
+				  REPLACE( 
+				  REPLACE( 
+				  REPLACE( 
+						  REPLACE( 
+								  REPLACE(
+								  REPLACE(
+								  REPLACE(
+								  REPLACE(
+								  REPLACE(
+										  REPLACE(
+  										  REPLACE(
+	 									  REPLACE(
+    											  REPLACE(
+														  REPLACE(
+														  REPLACE(
+														  REPLACE(
+	 													  REPLACE(
+														  REPLACE(
+														  REPLACE( 
+														         REPLACE(c.detalle_plantilla, '{noticia_nom}', isnull(c.nombre_plantilla,'')), 
+														  '{fila}', row_number() over (order by a.id_noticia)), 
+														  '{target_objeto}', isnull(d.target_objeto,'')), 
+														  '{href-target}', isnull(d.vinculo_objeto,'')), 
+														  '{clases}', isnull(d.clase_objeto,'')), 
+														  '{onClic}', isnull(PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,1,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona),'')), 
+														  '{elementoModal}', isnull(PORTAL.fn_obtieneModal(d.data_target_objeto, f.popup_tipo_objeto, d.vinculo_objeto, f.clase_tipo_objeto),'')), 
+                								  '{ico}', isnull(a.icono,'')), 
+        								  '{ico_mini1}', isnull(a.icono_mini1,'')),
+       									  '{ico_mini2}', isnull(a.icono_mini2,'')), 
+										  '{ico_mini3}', isnull(a.icono_mini3,'')), 
+								  '{txt1}', isnull(a.val1,'')),
+								  '{txt2}', isnull(a.val2,'')),
+								  '{txt3}', isnull(a.val3,'')),
+								  '{txt4}', isnull(a.val4,'')),
+								  '{txt5}', isnull(a.val5,'')),
+						 '{clr_ico}', isnull(a.color_icono,'')), 
+				 '{clr_ico_mini1}', isnull(a.color_icono_mini1,'')), 
+				 '{clr_ico_mini2}', isnull(a.color_icono_mini2,'')), 
+				 '{clr_ico_mini3}', isnull(a.color_icono_mini3,'')), 
+		  '{clr_txt1}', isnull(a.color_val1,'')), 
+		  '{clr_txt2}', isnull(a.color_val2,'')), 
+		  '{clr_txt3}', isnull(a.color_val3,'')), 
+		  '{clr_txt4}', isnull(a.color_val4,'')), 
+		  '{clr_txt5}', isnull(a.color_val5,'')),
+  '{clr_brd}', isnull(a.color_border,'')), 
+  '{clr_bkg}', isnull(a.color_background,'')) AS detalle_plantilla,
+   g.id_noticia_padre as noticia_padre,
+   b.color_border as brd_seccion,
+   b.color_background as bkg_seccion
+FROM	 	 
+	PORTAL.RADAR_TC_NOTICIA  A WITH(NOLOCK)
+    INNER JOIN PORTAL.RADAR_TC_PLANTILLA C WITH (NOLOCK) ON a.id_plantilla = c.id_plantilla
+	INNER JOIN PORTAL.RADAR_TC_OBJETO D WITH (NOLOCK) ON d.id_objeto = a.id_objeto
+	INNER JOIN PORTAL.RADAR_TC_GRUPO_NOTICIA E WITH(NOLOCK) ON a.id_grupo_noticia = e.id_gpo_noticia 
+	INNER JOIN PORTAL.RADAR_TC_SECCION B WITH(NOLOCK) ON b.id_seccion = e.id_seccion
+	INNER JOIN PORTAL.RADAR_TC_TIPO_OBJETO F WITH (NOLOCK) ON d.id_tipo_objeto = f.id_tipo_objeto
+	INNER JOIN PORTAL.RADAR_TC_JERARQUIA_NOTICIA G WITH (NOLOCK) ON a.id_noticia = g.id_noticia_hijo
+WHERE	
+	a.registro = ISNULL(@numEmpleadoEmulado, @numEmpleadoReal)
+	AND a.cve_puesto = @cvePuesto
+	AND a.cencos = @cencos
+    AND b.id_seccion = @seccionID	
+	AND a.activo = 1
+	AND c.activo = 1	 
+	AND d.activo = 1
+	AND e.activo = 1
+	AND a.id_origen = @origenID
+END;
+GO
+
+
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneModal]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneModal]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneModal] 
+(
+    @Valor1 NVARCHAR(150),
+    @Valor2 NVARCHAR(150),
+	@Valor3 NVARCHAR(150),
+	@Valor4 NVARCHAR(150)
+)
+RETURNS NVARCHAR(450)
+AS
+BEGIN
+    -- 	class="card-link open-prompts-modal" data-bs-toggle="modal" data-bs-target="#promptsModalHTML"
+	DECLARE @Resultado VARCHAR(450);
+
+    SET @Resultado =
+        CASE
+            WHEN @Valor4 = 'Modal' OR @Valor4 = 'Modal_Popup' THEN CONCAT(' ', @Valor1, '"', @Valor2,'" ', @Valor3,' ')
+            ELSE ''
+        END;
+
+    RETURN @Resultado;
+END;
+GO
+
+IF OBJECT_ID(N'[PORTAL].[fn_obtieneOnclic]', N'FN') IS NOT NULL
+BEGIN
+    DROP FUNCTION [PORTAL].[fn_obtieneOnclic]
+END;
+GO
+
+CREATE FUNCTION [PORTAL].[fn_obtieneOnclic] 
+(
+    @Valor1 int,
+	@Valor2 int,
+	@Valor3 int,
+	@Valor4 NVARCHAR(150),
+	@Valor5 NVARCHAR(150),
+	@Valor6 NVARCHAR(150),
+	@Valor7 NVARCHAR(150)
+)
+RETURNS NVARCHAR(450)
+AS
+BEGIN
+    -- 	onclick="ValidarLink( this (siempre va),1 (tipo_link),2 (objeto a ejcutar),1 (noticiaid) )"
+	DECLARE @Resultado VARCHAR(450);
+    SET @Resultado =
+        CASE
+            WHEN @Valor4 = 'Modal_Popup' THEN 
+				CONCAT('onclick="ValidarLink( this,', @Valor1, ', ', @Valor2, ', ', @Valor3,',','''',@Valor4,'''',',','''',@Valor7,'''',',','''',@Valor6,'''',')"')
+            ELSE 
+				 CONCAT('onclick="ValidarLink( this,', @Valor1, ', ', @Valor2, ', ', @Valor3,',','''',@Valor4,'''',',','''',@Valor5,'''',',','''',@Valor6,'''',')"')
+        END;
+ 
+    RETURN @Resultado;
+END;
+GO
+
+

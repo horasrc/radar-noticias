@@ -1,0 +1,28 @@
+Ayúdame a revisar el pdf que esta en esta misma carpeta, crea un diseño funcional con lo que se solicita ese documento y los txt que dicen "Ejemplo.." que están en esta misma carpeta
+
+Anexo también una imagen del mock
+
+Si hay que ajustar algo de lo que ya se tiene ajustalo
+
+Crea el diseño funcional para que podamos revisarlo antes de que se comience con el código.
+
+
+TECNOLOGÍA Y ESTILO
+- ASP NET MVC framework 4.8 
+- jquery-3.7.1 
+- css 
+- Bootstrap v5.2.3
+- Usar Bootstrap Icons.
+- Diseño limpio, corporativo y responsive.
+- Paleta principalmente blanca, gris claro, negro y rojo como color de acción.
+- Evitar imágenes decorativas.
+- Utilizar cards, accordions, badges, modals, dropdowns, offcanvas y componentes estándar de Bootstrap cuando tenga sentido.
+- El diseño debe ser fácil de mantener y extender.
+- Base de datos SQL Server
+
+Para lo que desarrolles de jQuery o con lenguaje de java scrip usa lenguaje simple ya que no conozco la versión del explorador del lado del cliente y si ocupas sintaxys como funciones de flecha no se va poder interpretar en el explorador que estoy ocupando y no cargara la pagina correctamente por esa razón usa lenguaje básico de programación
+
+
+
+
+

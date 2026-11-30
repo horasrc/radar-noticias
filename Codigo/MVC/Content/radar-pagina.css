@@ -1,0 +1,28 @@
+/* ==========================================================================
+   RADAR · Página final armada con el editor (paso 9)
+   Solo acomoda la cuadrícula; el aspecto de cada noticia viene de su plantilla.
+   ========================================================================== */
+
+.radar-pagina { width: 100%; }
+
+/* Separación entre zonas y filas (el espacio horizontal lo da .g-3) */
+.radar-pagina .radar-zona + .radar-zona,
+.radar-pagina .radar-zona + .radar-zonas-medio,
+.radar-pagina .radar-zonas-medio + .radar-zona { margin-top: 1rem; }
+.radar-pagina .radar-fila + .radar-fila { margin-top: 1rem; }
+
+.radar-bloque { min-width: 0; height: 100%; }
+.radar-bloque-marco { border-radius: .5rem; padding: .75rem; }
+.radar-bloque-titulo { font-size: 1.1rem; font-weight: 600; margin-bottom: .5rem; }
+
+/* Noticias de una sección o grupo: tarjetas lado a lado que bajan de renglón si no caben */
+.radar-noticias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    min-width: 0;
+}
+.radar-noticias > * { flex: 1 1 auto; min-width: 0; }
+.radar-noticias-hijas { flex-basis: 100%; }
+
+.radar-espacio { min-height: 1px; }

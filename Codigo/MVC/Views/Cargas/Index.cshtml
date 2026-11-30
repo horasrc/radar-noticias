@@ -1,0 +1,118 @@
+﻿@*
+    P6 · Carga de plantilla y cartera (sección 10.9).
+    El ETL semanal y esta carga manual pasan por la misma tabla de paso y los mismos SP.
+*@
+@{
+    ViewBag.Title = "Carga de plantilla";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="reCargas" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Cargas/")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <h1 class="h4 mb-3">Carga de plantilla y cartera</h1>
+
+    <div class="row g-3">
+        <!-- Nueva carga -->
+        <div class="col-lg-4">
+            <form class="re-panel p-3" id="reFormCarga" novalidate>
+                <h2 class="h6">Nueva carga</h2>
+                <div class="btn-group w-100 mb-3" role="group" aria-label="Tipo de carga">
+                    <input type="radio" class="btn-check" name="tipo" id="reTipoPlantilla" value="PLANTILLA" checked>
+                    <label class="btn btn-sm btn-outline-secondary" for="reTipoPlantilla">Plantilla</label>
+                    <input type="radio" class="btn-check" name="tipo" id="reTipoCartera" value="CARTERA">
+                    <label class="btn btn-sm btn-outline-secondary" for="reTipoCartera">Cartera de promotores</label>
+                </div>
+                <p class="small text-secondary mb-2" id="reLayoutTexto"></p>
+                <p class="small"><a href="#" id="reLayoutLink"><i class="bi bi-download me-1"></i>Descargar layout de ejemplo</a></p>
+                <label class="form-label" for="reArchivo">Archivo CSV o Excel (.xlsx), máximo 10 MB</label>
+                <input class="form-control mb-3" type="file" id="reArchivo" name="archivo" accept=".csv,.txt,.xlsx">
+                <button type="submit" class="btn btn-radar w-100" id="reBtnSubir">
+                    <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>Subir y validar
+                </button>
+                <p class="small text-secondary mt-3 mb-0">
+                    El archivo debe traer la plantilla <strong>completa</strong>: quien no venga se da de baja.
+                    Si las bajas pasan del 10 % se pide una confirmación reforzada.
+                </p>
+            </form>
+        </div>
+
+        <!-- Resultado -->
+        <div class="col-lg-8">
+            <div class="re-panel p-3 d-none" id="reResultado">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <h2 class="h6 mb-0 me-auto" id="reResultadoTitulo"></h2>
+                    <span class="badge" id="reResultadoEstado"></span>
+                </div>
+                <div class="row g-2 mb-3" id="reContadores"></div>
+
+                <div id="reBloqueErrores" class="d-none">
+                    <div class="alert alert-danger small d-flex align-items-center gap-2">
+                        <i class="bi bi-x-octagon"></i>
+                        <span class="me-auto">El archivo tiene errores y no se puede aplicar. Corrígelo y vuelve a subirlo.</span>
+                        <a class="btn btn-sm btn-outline-danger" id="reDescargarErrores" href="#"><i class="bi bi-download me-1"></i>Descargar errores</a>
+                    </div>
+                    <div class="table-responsive mb-3" style="max-height: 320px">
+                        <table class="table table-sm align-middle mb-0" id="reTablaErrores">
+                            <thead class="table-light"><tr><th>Fila</th><th>Columna</th><th>Valor</th><th>Mensaje</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="reBloqueDiferencias" class="d-none">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h3 class="h6 mb-0 me-auto">Diferencias contra la plantilla vigente</h3>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar diferencias">
+                            <button type="button" class="btn btn-outline-secondary active" data-filtro="">Todas</button>
+                            <button type="button" class="btn btn-outline-secondary" data-filtro="alta">Altas</button>
+                            <button type="button" class="btn btn-outline-secondary" data-filtro="baja">Bajas</button>
+                            <button type="button" class="btn btn-outline-secondary" data-filtro="cambio">Cambios</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive mb-3" style="max-height: 360px">
+                        <table class="table table-sm align-middle mb-0" id="reTablaDiferencias">
+                            <thead class="table-light"><tr><th></th><th>Registro</th><th>Nombre</th><th>Estructura</th><th>Detalle</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="reBloqueAplicar" class="d-none">
+                    <div class="alert alert-warning small d-none" id="reAvisoBajas" role="alert">
+                        <i class="bi bi-exclamation-triangle me-1"></i><span></span>
+                        <label class="form-label mt-2 mb-1 d-block" for="reConfirmacion">Escribe <strong>CONFIRMAR</strong> para aplicar:</label>
+                        <input class="form-control form-control-sm" id="reConfirmacion" autocomplete="off" style="max-width: 220px">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-radar" id="reBtnAplicar"><i class="bi bi-check2-circle me-1"></i>Aplicar</button>
+                        <button type="button" class="btn btn-outline-secondary" id="reBtnDescartar">Descartar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="re-panel p-4 text-center text-secondary" id="reSinResultado">
+                <i class="bi bi-file-earmark-spreadsheet fs-2 d-block mb-2"></i>
+                Sube un archivo para validarlo. Verás los errores por fila y las altas, bajas y cambios antes de aplicar.
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial -->
+    <h2 class="h6 mt-4">Historial de cargas</h2>
+    <div class="table-responsive re-panel">
+        <table class="table table-sm table-hover align-middle mb-0" id="reTablaHistorial">
+            <thead class="table-light">
+                <tr><th>#</th><th>Tipo</th><th>Origen</th><th>Archivo</th><th>Estado</th><th class="text-end">Filas</th>
+                    <th class="text-end">Altas</th><th class="text-end">Bajas</th><th class="text-end">Cambios</th><th class="text-end">Errores</th><th>Usuario</th><th>Fecha</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-cargas")
+}

@@ -1,0 +1,2152 @@
+-- DATOS DUMMY TC_
+/*
+INSERT INTO PORTAL.RADAR_TC_USUARIO VALUES (NULL,NULL,'99999999',200100,99,GETDATE(),NULL,1,GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_USUARIO VALUES (NULL,NULL,'45314453',200068,566,GETDATE(),NULL,1,GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_USUARIO VALUES (NULL,NULL,'45425377',501038,1877,GETDATE(),NULL,1,GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_USUARIO VALUES (NULL,NULL,'45057308',501043,3047,GETDATE(),NULL,1,GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_USUARIO VALUES (NULL,NULL,'43324353',200100,199,GETDATE(),NULL,1,GETDATE(),SUSER_SNAME())
+*/
+
+-- DATOS DUMMY TC ORIGEN
+
+INSERT INTO PORTAL.RADAR_TC_ORIGEN VALUES ('RADAR','Origen general para la vista de noticias','Origen default',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC VISTA
+
+INSERT INTO PORTAL.RADAR_TC_VISTA VALUES ( 'Sucursales','Vista general de sucursales','Contenedor general',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_VISTA VALUES ('Indicadores','Vista para carrusel dinámico de indicadores','Principales indicadores por perfil',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_VISTA VALUES ('Menus Generales','Vista de Menus','Caja de Herramientas y Accesos Rápidos',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_VISTA VALUES ('Vista Mis Oportunidades','Vista para el módulo dinámico de campañas','Campañas RADAR & CRM',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_VISTA VALUES ('Vista Tarjeta','Vista para KPIs del módulo principal','Principales indicadores dinámicos para el módulo principal',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC SECCION
+
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES ( 1,'Sección General','Contenedor Principal',NULL,'#fafafd','#fafafd',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (2,'Indicadores','Resumen rápido del desempeño','Indicadores Generales','#c6c6c6','#000000',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (3,'Centro de Herramientas','Accede a las herramientas y recursos para impulsar tus resultados','Herramientas por segmento','#fafafd','#fafafd',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (3,'Accesos Rápidos','Accede fácilmente a las secciones más utilizadas','Accesos frecuentes','#fafafd','#fafafd',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (4,'Ops - KPIs Botonera','Top Clientespara gestionar en la semana','KPIs Botonera Oportunidades','#c6c6c6','#fbe9b4',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (4,'Ops - Tabs Kpis',NULL,'Tabs KPIs Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (4,'Ops - Tabla Dinamica',NULL,'Tabla Dinámica Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (4,'Ops - Periodo y Botonera',NULL,'Periodo y botonera Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (5,'Ops - Tabs Tarjeta',NULL,'Tabs Tarjeta Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (5,'Ops - IA Tarjeta',NULL,'IA Tarjetas Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (5,'Ops - Ofertas Tarjeta',NULL,'Ofertas Tarjeta Oportunidades','#ffffff','#ffffff',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_SECCION VALUES (5,'Ops - Adicional Tarjeta',NULL,'Adicional Tarjeta','#c6c6c6','#fbe9b4',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC GRUPO NOTICIA
+
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES ( 1,'Grupo General',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (2,'KPIs Sucursal',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (3,'Herramientas Sucursal',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (4,'Accesos Sucursal',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (5,'Ops - KPIs Botonera',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (6,'Ops - Tabs Kpi Btn1','Pestañas que aparecen cuando se acciona el Kpi1',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (6,'Ops - Tabs Kpi Btn2','Pestañas que aparecen cuando se acciona el Kpi 2',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (6,'Ops - Tabs Kpi Btn3','Pestañas que aparecen cuando se acciona el Kpi 3',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (6,'Ops - Tabs Kpi Btn4','Pestañas que aparecen cuando se acciona el Kpi 4',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (7,'Ops- Tabla Dinamica',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (8,'Ops - KPI Periodo',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (8,'Ops - Periodo',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (8,'Ops - Botonera Periodo',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (9,'Ops - Encabezado Tarjeta',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (9,'Ops - Tabs Tarjeta',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (10,'Ops - IA Mensaje',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (10,'Ops - IA Botonera',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (11,'Ops - Oferta Msj',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_GRUPO_NOTICIA VALUES (12,'Ops - Info 1',NULL,0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC PLANTILLA
+
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ( 's2_3ico_cTit','Plantilla HTML con estilo que incluye Icono + Titulo + 3 filas con icono','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        align-items: center;
+        gap: 5px 4px;
+        padding-right: 6px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .{noticia_nom}_{fila}-indicator {
+        width: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      /*
+       * Colores independientes del icono y del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-kpi-icon-1 {
+        color: {clr_ico_mini1};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-1 {
+        color: {clr_txt3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-2 {
+        color: {clr_ico_mini2};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-2 {
+        color: {clr_txt4};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-3 {
+        color: {clr_ico_mini3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-3 {
+        color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <p class="{noticia_nom}_{fila}-label">{txt1}</p>
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div
+					  class="{noticia_nom}_{fila}-content"
+					  aria-label="Valores {noticia_nom}"
+					>
+					  <!-- KPI 1 -->
+					  <i
+						class="{ico_mini1} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-1"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-1">{txt3}</p>
+
+					  <!-- KPI 2 -->
+					  <i
+						class="{ico_mini2} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-2"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-2">{txt4}</p>
+
+					  <!-- KPI 3 -->
+					  <i
+						class="{ico_mini3} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-3"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-3">{txt5}</p>
+					</div>
+				  </section>
+				</div>
+			</a>
+		</div>
+	</div>
+</section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_2ico_cTit','Plantilla HTML con estilo que incluye: Icono + Titulo + Metrica + 2 filas con icono','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 36px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        align-items: center;
+        gap: 5px 4px;
+        padding-right: 6px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .{noticia_nom}_{fila}-indicator {
+        width: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      /*
+       * Colores independientes del icono y del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-kpi-icon-1 {
+        color: {clr_ico_mini1};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-1 {
+        color: {clr_txt3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-2 {
+        color: {clr_ico_mini2};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-2 {
+        color: {clr_txt4};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-3 {
+        color: {clr_ico_mini3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-3 {
+        color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom_{fila}}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <p class="{noticia_nom}_{fila}-label">{txt1}</p>
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div
+					  class="{noticia_nom}_{fila}-content"
+					  aria-label="Valores {noticia_nom_{fila}}"
+					>
+					  <!-- KPI 1 -->
+					  <i
+						class="{ico_mini1} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-1"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-1">{txt3}</p>
+
+					  <!-- KPI 2 -->
+					  <i
+						class="{ico_mini2} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-2"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-2">{txt4}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_3fila_cTit','Plantilla HTML con estilo que incluye: Icono + Titulo + Metrica + 3 filas sin icono','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        display: grid;
+        align-items: center;
+        column-gap: 2px;
+        row-gap: 4px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        margin: 0;
+        text-overflow: ellipsis;
+      }
+
+      /*
+       * Colores independientes del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-content p:nth-child(1) {
+      color: {clr_txt3};
+      }
+ 
+     .{noticia_nom}_{fila}-content p:nth-child(2) {
+      color: {clr_txt4};
+      }
+  
+     .{noticia_nom}_{fila}-content p:nth-child(3) {
+      color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom_{fila}}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <p class="{noticia_nom}_{fila}-label">{txt1}</p>
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div class="{noticia_nom}_{fila}-content" aria-label="Valores {noticia_nom}_{fila}">
+				   <p>{txt3}</p>
+				   <p>{txt4}</p>
+				   <p>{txt5}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_2fila_cTit','Plantilla HTML con estilo que incluye: Icono + Titulo + Metrica + 2 filas sin icono','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        display: grid;
+        align-items: center;
+        column-gap: 2px;
+        row-gap: 4px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        margin: 0;
+        text-overflow: ellipsis;
+      }
+
+      /*
+       * Colores independientes del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-content p:nth-child(1) {
+      color: {clr_txt3};
+      }
+ 
+     .{noticia_nom}_{fila}-content p:nth-child(2) {
+      color: {clr_txt4};
+      }
+  
+     .{noticia_nom}_{fila}-content p:nth-child(3) {
+      color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}_{fila}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <p class="{noticia_nom}_{fila}-label">{txt1}</p>
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div class="{noticia_nom}_{fila}-content" aria-label="Valores {noticia_nom}">
+				   <p>{txt3}</p>
+				   <p>{txt4}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_3ico_sTit','Plantilla HTML con estilo que incluye: Icono  + Metrica + 3 filas con icono (No tiene titulo)','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        align-items: center;
+        gap: 5px 4px;
+        padding-right: 6px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .{noticia_nom}_{fila}-indicator {
+        width: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      /*
+       * Colores independientes del icono y del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-kpi-icon-1 {
+        color: {clr_ico_mini1};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-1 {
+        color: {clr_txt3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-2 {
+        color: {clr_ico_mini2};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-2 {
+        color: {clr_txt4};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-3 {
+        color: {clr_ico_mini3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-3 {
+        color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div
+					  class="{noticia_nom}_{fila}-content"
+					  aria-label="Valores {noticia_nom}_{fila}"
+					>
+					  <!-- KPI 1 -->
+					  <i
+						class="{ico_mini1} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-1"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-1">{txt3}</p>
+
+					  <!-- KPI 2 -->
+					  <i
+						class="{ico_mini2} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-2"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-2">{txt4}</p>
+
+					  <!-- KPI 3 -->
+					  <i
+						class="{ico_mini3} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-3"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-3">{txt5}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_2ico_sTit','Plantilla HTML con estilo que incluye: Icono  + Metrica + 2 filas con icono (No tiene titulo)','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        align-items: center;
+        gap: 5px 4px;
+        padding-right: 6px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .{noticia_nom}_{fila}-indicator {
+        width: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      /*
+       * Colores independientes del icono y del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-kpi-icon-1 {
+        color: {clr_ico_mini1};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-1 {
+        color: {clr_txt3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-2 {
+        color: {clr_ico_mini2};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-2 {
+        color: {clr_txt4};
+      }
+
+      .{noticia_nom}_{fila}-kpi-icon-3 {
+        color: {clr_ico_mini3};
+      }
+
+      .{noticia_nom}_{fila}-kpi-text-3 {
+        color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}_{fila}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div
+					  class="{noticia_nom}_{fila}-content"
+					  aria-label="Valores {noticia_nom}_{fila}"
+					>
+					  <!-- KPI 1 -->
+					  <i
+						class="{ico_mini1} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-1"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-1">{txt3}</p>
+
+					  <!-- KPI 2 -->
+					  <i
+						class="{ico_mini2} {noticia_nom}_{fila}-indicator {noticia_nom}_{fila}-kpi-icon-2"
+						aria-hidden="true"
+					  ></i>
+					  <p class="{noticia_nom}_{fila}-kpi-text-2">{txt4}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_3fila_sTit','Plantilla HTML con estilo que incluye: Icono + Metrica + 3 filas sin icono (No tiene titulo)','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        display: grid;
+        align-items: center;
+        column-gap: 2px;
+        row-gap: 4px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        margin: 0;
+        text-overflow: ellipsis;
+      }
+
+      /*
+       * Colores independientes del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-content p:nth-child(1) {
+      color: {clr_txt3};
+      }
+ 
+     .{noticia_nom}_{fila}-content p:nth-child(2) {
+      color: {clr_txt4};
+      }
+  
+     .{noticia_nom}_{fila}-content p:nth-child(3) {
+      color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+
+        .{noticia_nom}_{fila}-indicator {
+          width: 16px;
+          font-size: 13px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}_{fila}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div class="{noticia_nom}_{fila}-content" aria-label="Valores {noticia_nom}_{fila}">
+				   <p>{txt3}</p>
+				   <p>{txt4}</p>
+				   <p>{txt5}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s2_2fila_sTit','Plantilla HTML con estilo que incluye: Icono + Metrica + 2 filas sin icono (No tiene titulo)','
+<section>
+    <!-- Sección KPI dinámica-->
+    <style>
+     .{noticia_nom}_{fila}-wrapper,
+     .{noticia_nom}_{fila}-wrapper *,
+     .{noticia_nom}_{fila}-wrapper *::before,
+     .{noticia_nom}_{fila}-wrapper *::after {
+      box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: min(100%, 350px);
+        overflow: hidden;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        min-height: 68px;
+        display: grid;
+        grid-template-columns: 32px 75px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 16px;
+        padding: 6px 18px;
+        color: #fff;
+        background: #000;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 38px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        color: {clr_ico};
+        font-size: 28px !important
+      }
+
+      .{noticia_nom}_{fila}-heading {
+        min-width: 0;
+      }
+
+      .{noticia_nom}_{fila}-label,
+      .{noticia_nom}_{fila}-title,
+      .{noticia_nom}_{fila}-content p {
+        margin: 0;
+      }
+
+      .{noticia_nom}_{fila}-label {
+        margin-bottom: 5px;
+        color: {clr_txt1};
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-title {
+        color: {clr_txt2};
+        text-align: center;
+        font-size: 33px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content {
+        min-width: 0;
+        display: grid;
+        display: grid;
+        align-items: center;
+        column-gap: 2px;
+        row-gap: 4px;
+        font-size: 11px;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-content p {
+        min-width: 0;
+        overflow: hidden;
+        margin: 0;
+        text-overflow: ellipsis;
+      }
+
+      /*
+       * Colores independientes del texto de cada KPI
+       */
+
+      .{noticia_nom}_{fila}-content p:nth-child(1) {
+      color: {clr_txt3};
+      }
+ 
+     .{noticia_nom}_{fila}-content p:nth-child(2) {
+      color: {clr_txt4};
+      }
+  
+     .{noticia_nom}_{fila}-content p:nth-child(3) {
+      color: {clr_txt5};
+      }
+
+      @media (max-width: 330px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 28px 68px minmax(0, 1fr);
+          gap: 0 8px;
+          padding-inline: 4px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          width: 28px;
+          height: 42px;
+          font-size: 34px;
+        }
+
+        .{noticia_nom}_{fila}-title {
+          font-size: 30px;
+        }
+
+        .{noticia_nom}_{fila}-content {
+          grid-template-columns: 16px minmax(0, 1fr);
+          padding-right: 0;
+          font-size: 11px;
+        }
+      }
+    </style>
+
+	<div class="indicators-carousel-slide">
+		<div class="indicator-card">
+			<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+				<div class="{noticia_nom}_{fila}-wrapper">
+				  <section
+					class="{noticia_nom}_{fila}-card"
+					aria-label="Indicador {noticia_nom}_{fila}"
+				  >
+					<!-- Icono principal -->
+					<i
+					  class="{ico} {noticia_nom}_{fila}-icon"
+					  aria-hidden="true"
+					></i>
+
+					<div class="{noticia_nom}_{fila}-heading">
+					  <h1 class="{noticia_nom}_{fila}-title">{txt2}</h1>
+					</div>
+
+					<div class="{noticia_nom}_{fila}-content" aria-label="Valores {noticia_nom}_{fila}">
+				   <p>{txt3}</p>
+				   <p>{txt4}</p>
+					</div>
+				  </section>
+				</div>
+
+			</a>
+		</div>
+	</div>
+
+  </section>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s3_general','Plantilla HTML borde y contenedor cambia color, textos e iconos dinámicos','
+<style>
+    .{noticia_nom}_{fila}-wrapper,
+    .{noticia_nom}_{fila}-wrapper *,
+    .{noticia_nom}_{fila}-wrapper *::before,
+    .{noticia_nom}_{fila}-wrapper *::after {
+        box-sizing: border-box;
+      }
+
+    /*
+      El contenedor ocupa el espacio disponible, pero no altera
+      la distribución interna de los elementos.
+    */
+    .{noticia_nom}_{fila}-wrapper {
+      width: 100%;
+      max-width: 300px;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .{noticia_nom}_{fila}-card {
+      width: 100%;
+      height: 90px;
+
+      display: grid;
+      grid-template-columns:
+        34px 
+        minmax(0, 1fr)
+        15px;
+
+      align-items: center;
+      column-gap: 20px;
+      padding: 0 22px;
+
+      border: 1px solid {clr_brd};
+      border-radius: 6px;
+      background: {clr_bkg};
+
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.03);
+	  /* Transición suave */
+      transition:
+      background-color 0.25s ease,
+      box-shadow 0.25s ease,
+      transform 0.25s ease;
+    }
+
+    /* Efecto al posicionarse sobre el wrapper */
+      .{noticia_nom}_{fila}-wrapper:hover .{noticia_nom}_{fila}-card {
+        box-shadow: 0 2px 4px rgb(68 68 68 / 25%);
+        transform: translateY(-2px);
+     }
+
+    .{noticia_nom}_{fila}-icon {
+      width: var(--icon-width);
+      height: var(--icon-width);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: {clr_ico};
+      font-size: 43px !important;
+      line-height: 1;
+    }
+
+	 /* Animación adicional del icono */
+      .{noticia_nom}_{fila}-wrapper:hover .{noticia_nom}_{fila}-icon {
+        transform: scale(1.15);
+     }
+
+    .{noticia_nom}_{fila}-content {
+      min-width: 0;
+    }
+
+    .{noticia_nom}_{fila}-title {
+      margin: 0 0 10px;
+
+      color: {clr_txt1};
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .{noticia_nom}_{fila}-description {
+      max-width: 190px;
+      margin: 0;
+
+      color: {clr_txt2};
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.25;
+	  white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .{noticia_nom}_{fila}-arrow {
+      width: 24px;
+      height: 32px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: {clr_ico_mini2};
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    /*
+      Ajuste controlado para contenedores pequeños.
+      No se añade scroll horizontal y se conservan las
+      proporciones y separación visual del diseño.
+    */
+    @media (max-width: 316px) {
+      :root {
+        --card-padding-x: 16px;
+        --icon-width: 48px;
+        --icon-text-gap: 18px;
+        --title-size: 16px;
+        --description-size: 14px;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        font-size: 37px;
+      }
+
+      .{noticia_nom}_{fila}-description {
+        max-width: 155px;
+      }
+    }
+
+	/* Reduce las animaciones para usuarios que lo soliciten */
+     @media (prefers-reduced-motion: reduce) {
+       .{noticia_nom}_{fila}-card,
+       .{noticia_nom}_{fila}-icon,
+       .{noticia_nom}_{fila}-arrow {
+         transition: none;
+      }
+	}
+
+  </style>
+
+  <div class="tools-carousel-slide">
+		<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+			  <main class="{noticia_nom}_{fila}-wrapper">
+				<article class="{noticia_nom}_{fila}-card" aria-label="Sec2 {noticia_nom}_{fila}">
+				  <div class="{noticia_nom}_{fila}-icon" aria-hidden="true">
+					<i class="{ico}"></i>
+				  </div>
+
+				  <div class="{noticia_nom}_{fila}-content">
+					<h1 class="{noticia_nom}_{fila}-title">{txt1}</h1>
+
+					<p class="{noticia_nom}_{fila}-description">
+					  {txt2}
+					</p>
+				  </div>
+
+				  <div class="{noticia_nom}_{fila}-arrow" aria-hidden="true">
+					<i class="{ico_mini2}"></i>
+				  </div>
+				</article>
+			  </main>
+
+	  </a>
+	</div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s4_general','Plantilla HTML borde y contenedor cambia color, texto e icono dinámicos','
+<style>
+      .{noticia_nom}_{fila}-wrapper,
+      .{noticia_nom}_{fila}-wrapper *,
+      .{noticia_nom}_{fila}-wrapper *::before,
+      .{noticia_nom}_{fila}-wrapper *::after {
+        box-sizing: border-box;
+      }
+
+      .{noticia_nom}_{fila}-wrapper {
+        width: 100%;
+        max-width: 215px;
+        padding: 10px;
+      }
+
+      .{noticia_nom}_{fila}-card {
+        width: 100%;
+        height: 40px;
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) 24px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 4px;
+        border: 1px solid {clr_brd};
+        border-radius: 6px;
+        background: {clr_bkg};
+        box-shadow: 0 1px 4px rgb(0 0 0 / 3%);
+
+		/* Transición suave */
+        transition:
+        background-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+      }
+
+	  /* Efecto al posicionarse sobre el wrapper */
+      .{noticia_nom}_{fila}-wrapper:hover .{noticia_nom}_{fila}-card {
+        box-shadow: 0 2px 4px rgb(68 68 68 / 25%);
+        transform: translateY(-2px);
+      }
+
+      .{noticia_nom}_{fila}-icon,
+      .{noticia_nom}_{fila}-arrow {
+        display: grid;
+        place-items: center;
+        line-height: 1;
+      }
+
+      .{noticia_nom}_{fila}-icon {
+        width: 30px;
+        height: 40px;
+        color: {clr_ico};
+        font-size: 20px;
+      }
+
+      /* Animación adicional del icono */
+      .{noticia_nom}_{fila}-wrapper:hover .{noticia_nom}_{fila}-icon {
+        transform: scale(1.15);
+      }
+
+      .{noticia_nom}_{fila}-label {
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        color: {clr_txt1};
+        font-size: 14px;
+        line-height: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .{noticia_nom}_{fila}-arrow {
+        width: 24px;
+        height: 32px;
+        color: {clr_ico_mini1};
+        font-size: 12px;
+      }
+
+	 /* Desplazamiento de la flecha */
+     .{noticia_nom}_{fila}-wrapper:hover .{noticia_nom}_{fila}-arrow {
+        transform: translateX(4px);
+     }
+
+      @media (max-width: 360px) {
+        .{noticia_nom}_{fila}-card {
+          grid-template-columns: 30px minmax(0, 1fr) 20px;
+          gap: 8px;
+        }
+
+        .{noticia_nom}_{fila}-icon {
+          font-size: 18px;
+        }
+
+        .{noticia_nom}_{fila}-arrow {
+          width: 20px;
+        }
+      }
+
+	 /* Reduce las animaciones para usuarios que lo soliciten */
+     @media (prefers-reduced-motion: reduce) {
+       .{noticia_nom}_{fila}-card,
+       .{noticia_nom}_{fila}-icon,
+       .{noticia_nom}_{fila}-arrow {
+         transition: none;
+      }
+	}
+
+    </style>
+
+	<div class="shortcuts-carousel-slide">
+		<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases}" data-tool-id="recursos"> 
+
+			<main class="{noticia_nom}_{fila}-wrapper">
+			  <article class="{noticia_nom}_{fila}-card" aria-label="Valores {noticia_nom}_{fila}">
+				<div class="{noticia_nom}_{fila}-icon" aria-hidden="true">
+				  <i class="{ico}"></i>
+				</div>
+
+				<p class="{noticia_nom}_{fila}-label">{txt1}</p>
+
+				<div class="{noticia_nom}_{fila}-arrow" aria-hidden="true">
+				  <i class="{ico_mini1}"></i>
+				</div>
+			  </article>
+			</main>
+
+		</a>
+	</div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s5_kpis_botonera','Plantilla HTML borde y contenedor cambia color, indicadores del módulo principal','
+  <a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} class="{clases} summary-item" data-tool-id="recursos">
+	    <span class="summary-icon"><i class="{ico}"></i></span>
+        <span class="summary-value">Rem</span>
+        <span class="summary-label">{txt1}</span>
+    </a>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s6_tabs_kpis','Plantilla HTML tabs del módulo principal','
+	<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} data-dynamic-tab="all" data-category="all" role="tab" aria-selected="false" class="{clases} opportunity-tab" >
+		{txt1} (5)
+	</a>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s8_kpi_periodo','Plantilla HTML para KPI General del apartado de fecha','
+	<div class="weekly-summary-top">
+          <div class="weekly-calendar-icon" aria-hidden="true">
+                 <i class="bi bi-calendar3" aria-hidden="true"></i>
+          </div>
+          <div class="weekly-period">
+               <span>Periodo actual</span>
+               <strong id="selected-period-label">Semana actual 12–18 octubre 2026</strong>
+          </div>
+          <button type="button" class="weekly-chevron" aria-label="Cambiar periodo" aria-expanded="false" aria-controls="period-selector">
+                 <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+		  <div id="period-selector" class="period-selector" role="menu" aria-label="Seleccionar periodo" hidden="">
+               <button type="button" class="period-selector-option" role="menuitemradio" aria-checked="true" data-period="Semana actual 12–18 octubre 2026">
+                      Semana actual 12–18 octubre 2026
+               </button>
+               <button type="button" class="period-selector-option" role="menuitemradio" aria-checked="false" data-period="Mes actual Octubre 2026">
+                      Mes actual Octubre 2026
+               </button>
+               <button type="button" class="period-selector-option" role="menuitemradio" aria-checked="false" data-period="Últimos 2 meses - Sept-Oct 2026">
+                      Últimos 2 meses - Sept-Oct 2026
+               </button>
+          </div>
+      </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s8_Periodo','Plantilla HTML para selector de periodos','
+	<div class="weekly-summary-top">
+          <div class="weekly-calendar-icon" aria-hidden="true">
+                <i class="bi bi-calendar3"></i>
+          </div>
+          <div class="weekly-period">
+                <span>Semana Actual</span>
+                <strong>12 - 18 octubre 2026</strong>
+          </div>
+                <button type="button" class="weekly-chevron" aria-label="Cambiar semana">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+      </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s8_botonera_periodo','Plantilla HTML para botonera de la sección de fechas','
+	<button type="button">Tendencia</button>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s9_encabezado','Pantilla HTML para botonera de la sección del periodo','
+	<div class="client-heading" aria-live="polite">
+         <span class="client-avatar" aria-hidden="true">
+                <i class="{ico}" aria-hidden="true"></i>
+         </span>
+		 <div>
+			 <span class="client-name" id="client-name">{txt1}</span>
+			 <span class="client-segment" id="client-segment">{txt2}</span>
+		 </div>
+     </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s9_tabs_kpis','Plantilla HTML tabs del módulo principal','
+	<a {href-target} {target_objeto} id="taga_{noticia_nom}_{fila}" {onClic} {elementoModal} data-dynamic-tab="all" data-category="all" role="tab" aria-selected="false" class="{clases} opportunity-tab" >
+		{txt1} (5)
+	</a>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s10_Info_IA','Plantilla HTML para el comentario del apartado de IA','
+	<div class="productivity-title">
+          <span>
+              <i class="{ico}" aria-hidden="true"></i>
+                  {txt1} 
+          </span>
+    </div>
+	<div class="productivity-description">
+	    <span class="productivity-description-text">
+              {txt2} 
+        </span>
+    </div>
+	<div class="prompt-example">
+        <span class="prompt-example-text">
+             <strong>{txt3}</strong>
+                     <br>
+					 {txt4} 
+        </span>
+        <span class="new-badge">{txt5}</span>
+     </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s10_Botonera_IA','Pantilla HTML para la botonera del apartado IA','
+	<button type="button">
+          <i class="{ico}" aria-hidden="true"></i>{txt1}
+     </button>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s11_Tit_Ofertas','Plantilla HTML para titulo de la sección ofertas','
+     <h3>
+          {txt1} 
+          <em>
+          {txt2} 
+          </em>
+     </h3>
+     <div class="offers-header" aria-hidden="true">
+          <span>{txt3}</span>
+          <span>{txt4}</span>
+          <span>{txt5}</span>
+     </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s11_Ofertas','Plantilla HTML para la sección ofertas','
+	<div class="offer-row">
+         <span class="offer-label offer-label--radar">{txt1}</span>
+		 <span class="offer-text">{txt2}</span>
+		 <small class="offer-updated">{txt3}</small>
+    </div>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s12_Tit_Info_Prospecto','Plantilla HTML para titulo información complementaria','
+	<h3>{txt1}</h3>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s12_Info_prospecto','Plantilla HTML para la información complementaria','
+	<li>{txt1}</li>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_PLANTILLA VALUES ('s0_Btn_Ver','Plantilla HTML botón ver más','
+	<a href="#ofertas" class="see-more">Ver más</a>
+',0,0,GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC TIPO OBJETO
+
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ( 'POPUP_HTML','Imagen más texto','Modal','#promptsModalHTML',1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('POPUP_MENU_DEPENDIENTE','De 1 a 3 columnas de opciones','Modal','#promptsModalMenuDependiente',1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('POPUP_BOTONES_3COLUMNAS','Descargables','Modal','#promptsModal3Columnas',1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('POPUP VENTAS SCRIPT','Aparece un formulario con script en un modal','Modal',NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('VISTA_PARCIAL','Modulo (aplica solo a tipo objeto = hipervinculo)','Vista',NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('ENCUESTA DINAMICA','Llama a una vista parcial (Aplica para modal y una sección en la página)','Modal',NULL,0,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('POP_GRID_DINAMICO','Es una tabla y aplica solo a Modal','Modal','#promptsModalTablaHTML',1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('POPUP VENTAS SCRIPT','Aparece un formulario con script en un modal','Modal',NULL,0,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('HIPERVINCULO','No aparece Modal solo descarga archivo','Link',NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('VACIO','No Ejecuta nada','Vacio',NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('PARCIAL_POPUP','Mandar un Vista parcial en un pop up Encuestas','Modal_Popup','#promptsModalHTML',1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_TIPO_OBJETO VALUES ('GRID_DINAMICO','Mandar un Vista parcial de un grid','Modal',NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC OBJETO
+
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES ( 1,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-question-circle-fill','#787878','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','<div >Esto es un ejemplo de texto html</div>',NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (2,'Esto es un Hipervinculo','Prueba de es un link',NULL,'bi bi-reception-2','#a6f2c9','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (1,'Esto No tiene link','Prueba de que NO tiene link',NULL,'bi bi-reception-3','#ff8e8e','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','<div >Esto es un ejemplo de texto html</div>',NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (1,'Esto es un Hipervinculo','Prueba de es un link',NULL,'bi bi-reception-4','#e6d900','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','Ejemplo de fondos',NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (9,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-rocket','#41ffce','card-link','data-bs-toggle="modal" data-bs-target=','target = "_blank"','href="http://www.hbc.com.mx"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (3,'Esto No tiene link','Prueba de que NO tiene link',NULL,'bi bi-rocket-fill','#787878','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumen','divModulo4',NULL,'bi bi-star','#ff8e8e','card-link','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (10,'Esto es un Hipervinculo','Prueba de es un link',NULL,'bi bi-rocket-takeoff-fil','#2c6dff','card-link',NULL,'target="#"',NULL,NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (1,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-star','#787878','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','<div >Esto es un ejemplo de texto html</div>','ver más',NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (2,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-star-fill','#a6f2c9','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','NA',NULL,'ver más',NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (1,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-question-circle-fill','#ff8e8e','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','<div >Esto es un ejemplo de texto html</div>','ver más',NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (7,'VistaResumen','divEncuestas',NULL,'bi bi-star','#ff8e8e','card-link','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (9,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-reception-3','#41ffce','card-link',NULL,'target = "_blank"','href="http://mxw20174844:81/Files/Palancas.pdf"',NULL,NULL,'ver más',NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (3,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-reception-4','#787878','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,'ver más',NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (9,'Esto es un Modal','Prueba de que es modal',NULL,'bi bi-rocket','#ff2cee','card-link',NULL,'target = "_blank"','href="http://www.hbc.com.mx"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (2,'Esto es un Hipervinculo','Prueba de es un link',NULL,'bi bi-rocket-fill','#2c6dff','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (1,'Esto No tiene link','Prueba de que NO tiene link',NULL,'bi bi-rocket-takeoff','#787878','card-link open-prompts-modal','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"','<img src="../../imagenes/Radar_General/Ayuda_Cluster.png" style="width: 100%;" />','<div >Esto es un ejemplo de texto html</div>',NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (11,'Encuesta Externa','divModulo5',NULL,'bi bi-rocket-takeoff-fil','#a6f2c9','card-link','data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumen','divEncuestas',NULL,'bi bi-star','#ff8e8e','card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (10,'Esto No tiene link','divContenedorMetricas',NULL,'bi bi-star-fill','#e6d900','card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (11,'Encuesta Popup','htmlPreviewBody',NULL,'bi bi-people-fill','#ff8e8e',NULL,'data-bs-toggle="modal" data-bs-target=',NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionFiltros','divContenedorFiltros',NULL,'bi bi-person-add','#ff8e8e',NULL,NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionFiltros','divContenedorFiltros',NULL,'bi bi-person-fill-add','#e6d900',NULL,NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionFiltros','divContenedorFiltros',NULL,'bi bi-bag-check-fill','#787878',NULL,NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionFiltros','divContenedorFiltros',NULL,'bi bi-bag-check-fill','#787878',NULL,NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (12,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (12,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionDatos','divContenedorDatos',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicaciones','divContenedorActividades',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'IndicacionesActividades','divContenedorActividades',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'IndicacionesActividades','divContenedorActividades',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesComentario','divTituloComentario',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesComentario','divBtnsIA',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesComentario','divBtnsIA',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesComentario','divBtnsIA',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesOfertas','divOfertas',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesOfertas','divOfertas',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesDatosClave','divDatosClave',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_OBJETO VALUES (5,'VistaResumenSeccionIndicacionesDatosClave','divDatosClave',NULL,NULL,NULL,'card-link',NULL,NULL,'href="#"',NULL,NULL,NULL,NULL,NULL,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+-- DATOS DUMMY TC JERARQUIA NOTICIA
+
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES ( 0,1,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,2,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,3,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,4,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,5,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,6,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,7,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,8,2,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,9,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,10,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,11,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,12,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,13,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,14,3,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,15,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,16,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,17,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,18,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,19,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,20,4,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,21,5,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,22,5,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,23,5,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,24,5,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,25,5,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (21,26,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (21,27,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (21,28,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (21,29,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (22,30,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (22,31,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (22,32,6,1,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,33,14,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,34,15,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,35,15,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,36,15,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,37,16,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,38,17,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,39,17,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,40,17,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,41,18,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,42,18,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,43,19,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,44,19,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,45,19,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_JERARQUIA_NOTICIA VALUES (0,46,19,0,1,GETDATE(),'2999/12/31',GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+
+-- DATOS DUMMY TC NOTICIA
+
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (1,99999999,2,1,1,1,1,'bi bi-speedometer2','NN Money','225M','VAR+: 36%','VAR-: 13%','REN: 97%','bi bi-caret-down-fill','bi bi-caret-up-fill','bi bi-dot','#ffffff','#ffffff','#ff8e8e','#a6f2c9','#ff8e8e','#e6d900','#a6f2c9','#ff8e8e','#e6d900',NULL,NULL,NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (2,99999999,2,2,2,1,1,'bi bi-bar-chart','Financieros','0.69','NTB: 2 de 4','UPG: 3 de 5',NULL,'bi bi-caret-up-fill','bi bi-caret-down-fill',NULL,'#ffffff','#ffffff','#a6f2c9','#a6f2c9','#ff8e8e',NULL,'#a6f2c9','#ff8e8e',NULL,NULL,NULL,NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (3,99999999,2,3,3,1,1,'bi bi-people','Clientes','25','NTB: 2 de 4','UPG: 3 de 5','TOT: 5 de 8',NULL,NULL,NULL,'#ffffff','#ffffff','#e6d900','#e6d900','#ff8e8e','#a6f2c9',NULL,NULL,NULL,NULL,NULL,NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (4,99999999,2,4,4,1,1,'bi bi-briefcase','Fondos','1.8M','80% vs $ 2.5 M','3 de 4 part',NULL,NULL,NULL,NULL,'#ffffff','#ffffff','#a6f2c9','#a6f2c9','#ff8e8e',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (5,99999999,2,5,5,1,1,'bi bi-chat-dots',NULL,'NPS','PR: 36%','PA-: 13%','DE: 97%','bi bi-emoji-smile-fill','bi bi-emoji-neutral-fill','bi bi-emoji-frown-fill','#ffffff',NULL,'#ff8e8e','#a6f2c9','#e6d900','#ff8e8e','#a6f2c9','#e2e20d','#ff8e8e',NULL,NULL,NULL,0,5,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (6,99999999,2,6,6,1,1,'bi bi-piggy-bank',NULL,'FRP','CTE: 36%','CAP: 13%',NULL,'bi bi-caret-down-fill','bi bi-caret-up-fill',NULL,'#ffffff',NULL,'#ffffff','#a6f2c9','#ff8e8e',NULL,'#a6f2c9','#ff8e8e',NULL,NULL,NULL,NULL,0,6,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (7,99999999,2,7,7,1,1,'bi bi-cash-coin',NULL,'CVR','CTE:  290 (49%)','VOL:  290 (49%)','TOI:  249 (42%)',NULL,NULL,NULL,'#ffffff',NULL,'#e6d900','#a6f2c9','#ff8e8e','#e6d900',NULL,NULL,NULL,NULL,NULL,NULL,0,7,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (8,99999999,2,8,8,1,1,'bi bi-credit-card',NULL,'VAC','ACT:  290 (49%)','VAC:  290 (49%)',NULL,NULL,NULL,NULL,'#ffffff',NULL,'#a6f2c9','#e6d900','#ff8e8e',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,8,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (9,99999999,3,9,9,1,1,'bi bi-calendar2-week','Sistemática del día','Planea y ejecuta <br> tus actividades clave',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#787878','#3f3f3f','#646363',NULL,NULL,NULL,'#5e5e5e','#5e5e5e',NULL,'#c6c6c6','#ffffff',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (10,99999999,3,9,10,1,1,'bi bi-mortarboard','Recursos de Ventas','Guías, argumentos y  <br>materiales por producto',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#787878','#3f3f3f','#646363',NULL,NULL,NULL,'#5e5e5e','#5e5e5e',NULL,'#c6c6c6','#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (11,99999999,3,9,11,1,1,'bi bi-stars','Prompts de Ventas','Genera conversaciones <br>con Productivity Suite',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#e20000','#3f3f3f','#646363',NULL,NULL,NULL,'#e20000','#e20000',NULL,'#c60000','#ffecec',NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (12,99999999,3,9,12,1,1,'bi bi-megaphone','Lo Nuevo','Conoce las últimas  <br>actualizaciones',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#787878','#3f3f3f','#646363',NULL,NULL,NULL,'#5e5e5e','#5e5e5e',NULL,'#c6c6c6','#ffffff',NULL,0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (13,99999999,3,9,13,1,1,'bi bi-rocket-takeoff','Palancas','Impulsa tus metas con  <br>las campañas vigentes',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#787878','#3f3f3f','#646363',NULL,NULL,NULL,'#5e5e5e','#5e5e5e',NULL,'#c6c6c6','#ffffff',NULL,0,5,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (14,99999999,3,9,14,1,1,'bi bi-book','Banco de Archivos','Accede a la información  <br>llave para tu gestión',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,'#787878','#646363','#646363',NULL,NULL,NULL,'#5e5e5e','#5e5e5e',NULL,'#c6c6c6','#ffffff',NULL,0,6,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (15,99999999,4,10,15,1,1,'bi bi-fire','Oportunidades',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#e20000','#646363',NULL,NULL,NULL,NULL,'#e20000','#e20000',NULL,'#c60000','#ffecec',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (16,99999999,4,10,16,1,1,'bi bi-calendar-week','Gestión Citas',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,'#5e5e5e',NULL,NULL,'#c6c6c6','#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (17,99999999,4,10,17,1,1,'bi bi-people','Foros Wealth',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,'#5e5e5e',NULL,NULL,'#c6c6c6','#ffffff',NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (18,99999999,4,10,18,1,1,'bi bi-bag-plus','Mis Cantadas',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,'#5e5e5e',NULL,NULL,'#c6c6c6','#ffffff','../CapturasDinamicas/Captura/7',0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (19,99999999,4,10,19,1,1,'bi bi-gift','Mi Avance',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,'#5e5e5e',NULL,NULL,'#c6c6c6','#ffffff',NULL,0,5,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (20,99999999,4,10,7,1,1,'bi bi-bar-chart','Promocionales',NULL,NULL,NULL,NULL,'bi bi-chevron-right',NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,'#5e5e5e',NULL,NULL,'#c6c6c6','#ffffff',NULL,0,6,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (21,99999999,5,11,21,1,2,'bi bi-people-fill','Prospectos del mes','50',NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f','#3f3f3f','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,'#c6c6c6','#f6f7f8','../CapturasDinamicas/CapturaParcial/1',1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (22,99999999,5,11,22,1,3,'bi bi-person-add','Prospectos última semana','15',NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f','#3f3f3f','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,'#c6c6c6','#f6f7f8',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (23,99999999,5,11,23,1,4,'bi bi-person-fill-add','Prospectos Clientes','13',NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f','#3f3f3f','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,'#c6c6c6','#f6f7f8',NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (24,99999999,5,11,24,1,5,'bi bi-bar-chart','Confirmados','4',NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f','#3f3f3f','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,'#c6c6c6','#f6f7f8',NULL,0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (25,99999999,5,11,25,1,6,'bi bi-bag-check-fill','Ventas realizadas','9',NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f','#3f3f3f','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,'#c6c6c6','#f6f7f8',NULL,0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (26,99999999,6,12,26,1,2,NULL,'Todas','Dato_Tab',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (27,99999999,6,12,27,1,3,NULL,'Clientes','(15)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (28,99999999,6,12,28,1,4,NULL,'Captación','(13)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (29,99999999,6,12,29,1,2,NULL,'Principalidad','(10)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,4,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (30,99999999,6,12,30,1,3,NULL,'Todas','(15)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (31,99999999,6,12,31,1,4,NULL,'UPG sin Cita','(8)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (32,99999999,6,12,32,1,5,NULL,'UPG con Cita','(7)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (33,99999999,14,17,10,1,1,'bi bi-person-vcard','Robert F','Es Premier',NULL,NULL,NULL,NULL,NULL,NULL,'#787878','#3f3f3f','#646363',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (34,99999999,15,18,34,1,1,NULL,'Resumen','Dato_Tab',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (35,99999999,15,18,35,1,1,NULL,'Citas','(15)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (36,99999999,15,18,36,1,1,NULL,'Resultados','(13)',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,3,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (37,99999999,16,19,37,1,1,'bi  bi-chat-square-dots-fill','Prepara tu llamada con Productivity','Genera un guion personalizado para tu llamada de ventas. Incluye apertura, beneficios clave,  preguntas de descubrimiento y manejo de objeciones.','Ejemplo de contenido del prompt','Apertura sugerida, beneficios clave del producto, preguntas para descubrir necesidades y manejo de objeciones.','Nuevo',NULL,NULL,NULL,'#e20000','#3f3f3f','#646363',NULL,NULL,NULL,NULL,NULL,NULL,'#c60000','#ffecec',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (38,99999999,17,20,38,1,1,'bi bi-stars','Generar prompt',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff','#ffffff',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#c60000','#c60000',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (39,99999999,17,20,39,1,1,'bi bi-copy','Copiar prompt',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#c60000','#c60000',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (40,99999999,17,20,40,1,1,'bi bi-box-arrow-up-right','Ir a Productivity',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff','#3f3f3f',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#c60000','#ffffff',NULL,1,1,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (41,99999999,18,21,41,1,1,NULL,'Ofertas disponibles','Haz clic en una oferta para ver el detale','ORIGEN','OFERTA','FECHA ACT',NULL,NULL,NULL,'#787878','#646363',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (42,99999999,18,22,42,1,1,NULL,'RADAR','Ahorro a plazo recomendado','46340',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#646363','#646363','#646363',NULL,NULL,NULL,'#c6c6c6','#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (43,99999999,19,23,43,1,1,NULL,'Actividad en Digital',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#787878',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (44,99999999,19,24,44,1,1,NULL,'Inscrita en Mobile',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#787878',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (45,99999999,19,23,43,1,1,NULL,'Informción clave',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#787878',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO  PORTAL.RADAR_TC_NOTICIA VALUES (46,99999999,19,24,44,1,1,NULL,' Saldo disponible para ahorro',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#787878',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'#ffffff',NULL,0,2,99999999,200100,99,GETDATE(),GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+
+
+
+-- DATOS DUMMY TC CONSULTA
+
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ( 'Qry0','Sin Consulta','SELECT 0 AS valor',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ( 'Qry1 Btn1','Vista general de sucursales','
+SELECT 
+      ''<strong>''+ icono +''</strong>'' +'' <br> ''+ ''<small>''+ val1+''</small>'' AS Combinada 
+      ,''<strong class="table-status table-status-confirmed">''+ val1+''</strong>'' as val1
+	  ,id_noticia AS NoticiaID
+	  ,1232123 AS ParametroConsulta
+	   ,''VistaResumenSeccionIndicaciones''  vistaParcial
+	  ,''divDetalleCliente'' AS Contenedor
+      ,val2
+      ,val3
+      ,color_border
+      ,color_background
+      ,accion_persona
+      ,es_principal
+      ,posicion
+      ,registro
+      ,cve_puesto
+      ,cencos
+      ,fecha_metrica
+  FROM PORTAL.RADAR_TC_NOTICIA
+  WHERE cve_puesto = @cvePuesto 
+  ',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ('Qry2 Btn2','Vista para carrusel dinámico de indicadores','
+SELECT 
+      ''<strong>''+ icono +''</strong>'' +'' <br> ''+ ''<small>''+ val1+''</small>'' AS Combinada 
+     ,''<strong class="table-status table-status-pending table-status-auto">''+ val1+''</strong>'' as val1
+	,id_noticia AS NoticiaID
+	  ,1232123 AS ParametroConsulta
+	   ,''VistaResumenSeccionIndicaciones'' AS vistaParcial
+	  ,''divDetalleCliente'' AS Contenedor
+      ,val2
+      ,val3
+      ,color_border
+      ,color_background
+      ,accion_persona
+      ,es_principal
+      ,posicion
+      ,registro
+      ,cve_puesto
+      ,cencos
+      ,fecha_metrica
+  FROM PORTAL.RADAR_TC_NOTICIA
+  WHERE cve_puesto = @cvePuesto 
+  ',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ('Qry3 Btn3','Vista de Menus','SELECT 8 AS valor',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ('Qry4 Btn4','Vista para el módulo dinámico de campañas','SELECT 10 AS valor',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
+INSERT INTO PORTAL.RADAR_TC_CONSULTA VALUES ('Qry5 Btn5','Vista para KPIs del módulo principal','SELECT 2 AS valor',GETDATE(),'2999/12/31',1,GETDATE(),SUSER_SNAME(),GETDATE(),SUSER_SNAME())
