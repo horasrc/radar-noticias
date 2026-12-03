@@ -29,7 +29,9 @@ namespace Radar.Servicios
             "noticia_nom", "fila", "target_objeto", "href-target", "clases", "onClic", "elementoModal",
             "ico", "ico_mini1", "ico_mini2", "ico_mini3", "txt1", "txt2", "txt3", "txt4", "txt5",
             "clr_ico", "clr_ico_mini1", "clr_ico_mini2", "clr_ico_mini3",
-            "clr_txt1", "clr_txt2", "clr_txt3", "clr_txt4", "clr_txt5", "clr_brd", "clr_bkg"
+            "clr_txt1", "clr_txt2", "clr_txt3", "clr_txt4", "clr_txt5", "clr_brd", "clr_bkg",
+            // Requisito1
+            "id_vista_destino", "id_seccion_destino", "id_grupo_destino", "id_encuesta"
         };
 
         public static readonly string[] ClasesTipoObjeto = { "Modal", "Modal_Popup", "Vista", "Link", "Vacio" };

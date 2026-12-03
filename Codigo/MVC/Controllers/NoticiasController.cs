@@ -181,6 +181,64 @@ namespace Radar.Controllers
             }, true);
         }
 
+        /// <summary>
+        /// Requisito1 · punto 1: noticias con conexión de los grupos y secciones colocados en un
+        /// lienzo del editor (ids separados por coma), para dibujar sus flechas.
+        /// </summary>
+        [HttpGet]
+        public ActionResult Conexiones(string grupos, string secciones)
+        {
+            return Responder(() =>
+            {
+                var r = new List<ConexionNoticia>();
+                var vistos = new HashSet<long>();
+                Action<AdmNoticiaLista> agregar = l =>
+                {
+                    foreach (var f in l.Filas)
+                    {
+                        if (!f.IdVistaDestino.HasValue && !f.IdSeccionDestino.HasValue && !f.IdGrupoNoticiaDestino.HasValue) continue;
+                        if (!vistos.Add(f.IdNoticia)) continue;
+                        r.Add(new ConexionNoticia
+                        {
+                            IdNoticia = f.IdNoticia, Nombre = f.Val1 ?? f.Val2 ?? "(sin texto)", IdGrupo = f.IdGrupo, IdSeccion = f.IdSeccion,
+                            IdVistaDestino = f.IdVistaDestino, IdSeccionDestino = f.IdSeccionDestino,
+                            IdGrupoNoticiaDestino = f.IdGrupoNoticiaDestino, Pendiente = f.Pendiente
+                        });
+                    }
+                };
+                foreach (long g in Ids(grupos)) agregar(_contenido.Noticias(g, null, null, null, true, 1000, Perfil));
+                foreach (long s in Ids(secciones)) agregar(_contenido.Noticias(null, s, null, null, true, 1000, Perfil));
+                return r;
+            }, true);
+        }
+
+        /// <summary>Requisito1 · punto 1: cambia solo la conexión de una noticia (queda pendiente de publicar).</summary>
+        [HttpPost, ValidaAntiforgeryJson]
+        public ActionResult GuardarDestino(DestinoNoticiaPeticion datos)
+        {
+            return ResponderResultado(() =>
+            {
+                if (datos == null || datos.IdNoticia <= 0) throw new DisenoException(ValidadorNoticias.CodigoCampo, "Elige la noticia.", null);
+                var n = _contenido.Noticia(datos.IdNoticia);
+                if (n == null) throw new DisenoException(50107, "La noticia ya no existe.", null);
+                RevisarGrupo(n.IdGrupo);
+                n.IdVistaDestino = datos.IdVistaDestino;
+                n.IdSeccionDestino = datos.IdSeccionDestino;
+                n.IdGrupoNoticiaDestino = datos.IdGrupoNoticiaDestino;
+                return _contenido.GuardarNoticia(n, Usuario);
+            });
+        }
+
+        private static IEnumerable<long> Ids(string csv)
+        {
+            if (string.IsNullOrWhiteSpace(csv)) yield break;
+            foreach (var s in csv.Split(','))
+            {
+                long n;
+                if (long.TryParse(s.Trim(), out n) && n > 0) yield return n;
+            }
+        }
+
         /// <summary>Asigna una acción a varias noticias (también desde el editor de páginas).</summary>
         [HttpPost, ValidaAntiforgeryJson]
         public ActionResult AsignarAccion(AsignarAccionPeticion datos)

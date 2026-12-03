@@ -61,8 +61,53 @@ var RadarNoticias = window.RadarNoticias || {};
         { c: 'target_objeto', grupo: 'Acción', etiqueta: 'Destino (target)', sistema: true },
         { c: 'clases', grupo: 'Acción', etiqueta: 'Clases CSS de la acción', sistema: true },
         { c: 'noticia_nom', grupo: 'Sistema', etiqueta: 'Nombre de la plantilla (para clases CSS únicas)', sistema: true },
-        { c: 'fila', grupo: 'Sistema', etiqueta: 'Número de renglón (para clases CSS únicas)', sistema: true }
+        { c: 'fila', grupo: 'Sistema', etiqueta: 'Número de renglón (para clases CSS únicas)', sistema: true },
+        // Requisito1: para poner data-atributos en la plantilla (p. ej. data-vista-destino="{id_vista_destino}")
+        { c: 'id_vista_destino', grupo: 'Conexión', etiqueta: 'Id de la vista destino', sistema: true },
+        { c: 'id_seccion_destino', grupo: 'Conexión', etiqueta: 'Id de la sección destino', sistema: true },
+        { c: 'id_grupo_destino', grupo: 'Conexión', etiqueta: 'Id del grupo destino', sistema: true },
+        { c: 'id_encuesta', grupo: 'Conexión', etiqueta: 'Id de la encuesta (ENCUESTA DINAMICA)', sistema: true }
     ];
+
+    /** Requisito1 · punto 2: ¿el tipo de acción es ENCUESTA DINAMICA? */
+    RN.esEncuesta = function (tipo) {
+        if (!tipo || !tipo.Nombre) { return false; }
+        var n = tipo.Nombre.toUpperCase().replace(/_/g, ' ').replace(/Á/g, 'A');
+        return n === 'ENCUESTA DINAMICA';
+    };
+
+    /**
+     * Requisito1 · punto 1: opciones de vista / sección / grupo destino con su ruta.
+     * nivel: vista | seccion | grupo. sel: el id elegido (se muestra aunque esté inactivo).
+     */
+    RN.opcionesDestino = function (arbol, nivel, sel) {
+        var h = '<option value="">(ninguna)</option>', i, x, v, s, nom;
+        var buscar = function (lista, campo, id) { return U.buscar(lista, function (y) { return y[campo] === id; }); };
+        var lista = nivel === 'vista' ? arbol.Vistas : (nivel === 'seccion' ? arbol.Secciones : arbol.Grupos);
+        var campo = nivel === 'vista' ? 'IdVista' : (nivel === 'seccion' ? 'IdSeccion' : 'IdGrupo');
+        for (i = 0; i < lista.length; i++) {
+            x = lista[i];
+            if (!x.Activo && x[campo] !== sel) { continue; }
+            if (nivel === 'vista') { nom = x.Nombre; }
+            else if (nivel === 'seccion') { v = buscar(arbol.Vistas, 'IdVista', x.IdVista); nom = (v ? v.Nombre + ' › ' : '') + x.Nombre; }
+            else {
+                s = buscar(arbol.Secciones, 'IdSeccion', x.IdSeccion);
+                v = s ? buscar(arbol.Vistas, 'IdVista', s.IdVista) : null;
+                nom = (v ? v.Nombre + ' › ' : '') + (s ? s.Nombre + ' › ' : '') + x.Nombre;
+            }
+            h += '<option value="' + x[campo] + '">' + U.escapar(nom + (x.Activo ? '' : ' (inactiva)')) + '</option>';
+        }
+        return h;
+    };
+
+    /** Texto corto de la conexión de una noticia: "Vista X · Sección Y · Grupo Z". */
+    RN.textoDestino = function (n) {
+        var p = [];
+        if (n.NombreVistaDestino || n.IdVistaDestino) { p.push('Vista ' + (n.NombreVistaDestino || '#' + n.IdVistaDestino)); }
+        if (n.NombreSeccionDestino || n.IdSeccionDestino) { p.push('Sección ' + (n.NombreSeccionDestino || '#' + n.IdSeccionDestino)); }
+        if (n.NombreGrupoDestino || n.IdGrupoNoticiaDestino) { p.push('Grupo ' + (n.NombreGrupoDestino || '#' + n.IdGrupoNoticiaDestino)); }
+        return p.join(' · ');
+    };
 
     RN.comodin = function (c) {
         return U.buscar(RN.comodines, function (x) { return x.c === c; });
@@ -125,6 +170,10 @@ var RadarNoticias = window.RadarNoticias || {};
             v.clases = objeto ? (objeto.Clase || '') : '';
             v.onClic = this.onClic(n, objeto, tipo);
             v.elementoModal = this.elementoModal(objeto, tipo);
+            v.id_vista_destino = n.IdVistaDestino || (op.simular ? '0' : '');
+            v.id_seccion_destino = n.IdSeccionDestino || (op.simular ? '0' : '');
+            v.id_grupo_destino = n.IdGrupoNoticiaDestino || (op.simular ? '0' : '');
+            v.id_encuesta = n.IdEncuesta || (op.simular ? '0' : '');
             return v;
         },
 

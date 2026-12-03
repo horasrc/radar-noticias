@@ -80,6 +80,17 @@
                 W.previa();
             });
 
+            // Requisito1 · punto 2: encuesta
+            $m.on('change', '.rn-sel-encuesta', function () { W.n.IdEncuesta = U.entero($(this).val(), 0) || null; W.previa(); });
+            $m.on('input', '.rn-encuesta-buscar', function () { W.pintarEncuestas(); });
+
+            // Requisito1 · punto 1: conexión con otros elementos
+            $m.on('change', '.rn-dest', function () {
+                W.n[$(this).attr('data-campo')] = U.entero($(this).val(), 0) || null;
+                W.pintarDiagrama();
+                W.previa();
+            });
+
             // Relación
             $m.on('change', 'input[name="rnRelacion"]', function () {
                 if ($(this).val() === 'principal') { W.n.IdNoticiaPadre = 0; }
@@ -166,6 +177,11 @@
             };
             $m.find('[data-campo="IdOrigen"]').html(opt(RN.adm.cat.Origenes, n.IdOrigen));
             $m.find('[data-campo="IdConsulta"]').html(opt(RN.adm.cat.Consultas, n.IdConsulta));
+            $m.find('.rn-encuesta-buscar').val('');
+            W.pintarEncuestas();
+            $m.find('.rn-dest').each(function () {
+                $(this).html(RN.opcionesDestino(RN.adm.arbol, $(this).attr('data-nivel'), n[$(this).attr('data-campo')]));
+            });
 
             // Ubicación
             var r = RN.adm.ruta(n.IdGrupo);
@@ -214,6 +230,7 @@
             if (p === 2 && !n.IdPlantilla) { return 'Elige una plantilla.'; }
             if (p === 3) { return RN.ui.validar(W.$m.find('.rn-paso[data-paso="3"]'), silencioso); }
             if (p === 4 && !n.IdObjeto) { return 'Elige la acción (si no debe hacer nada, una de tipo Vacio).'; }
+            if (p === 4 && W.esEncuesta() && !U.entero(n.IdEncuesta, 0)) { return 'Elige la encuesta: la acción es de tipo ENCUESTA DINAMICA.'; }
             if (p === 5 && n.IdNoticiaPadre && n.IdNoticiaPadre === n.IdNoticia) { return 'Una noticia no puede ser hija de sí misma.'; }
             if (p === 6) { return RN.ui.validar(W.$m.find('.rn-paso[data-paso="6"]'), silencioso); }
             return null;
@@ -386,6 +403,27 @@
                 ? 'Acción elegida: <strong>' + U.escapar(o.Nombre) + '</strong> · ' + U.escapar(RN.acciones.resumen(o, t))
                 : 'Aún no eliges acción.');
             W.$m.find('.rn-ayuda-param').toggleClass('text-radar', !!(t && t.Clase === 'Modal_Popup'));
+            // Requisito1 · punto 2: con ENCUESTA DINAMICA se elige la encuesta; con otra acción no aplica
+            var enc = RN.esEncuesta(t);
+            W.$m.find('.rn-encuesta-wrap').toggleClass('d-none', !enc);
+            if (!enc && W.n.IdEncuesta) { W.n.IdEncuesta = null; W.$m.find('.rn-sel-encuesta').val(''); }
+        },
+
+        esEncuesta: function () {
+            var c = RN.adm.cat, o = RN.acciones.objeto(c, W.n.IdObjeto);
+            return RN.esEncuesta(o ? RN.acciones.tipo(c, o.IdTipoObjeto) : null);
+        },
+
+        /** Encuestas activas (y la elegida aunque ya no lo esté), filtradas por nombre. */
+        pintarEncuestas: function () {
+            var lista = RN.adm.cat.Encuestas || [], f = $.trim(W.$m.find('.rn-encuesta-buscar').val()).toLowerCase(), h = '', i, sel = W.n ? (U.entero(W.n.IdEncuesta, 0) || null) : null;
+            for (i = 0; i < lista.length; i++) {
+                var e = lista[i];
+                if (!e.Activo && e.Id !== sel) { continue; }
+                if (f && e.Nombre.toLowerCase().indexOf(f) < 0 && e.Id !== sel) { continue; }
+                h += '<option value="' + e.Id + '">' + U.escapar(e.Nombre + (e.Activo ? '' : ' (inactiva)')) + '</option>';
+            }
+            W.$m.find('.rn-sel-encuesta').html(h || '<option value="" disabled>Sin encuestas que coincidan</option>').val(sel ? String(sel) : '');
         },
 
         // ------------------------------------------------------------------
@@ -479,6 +517,17 @@
             W.pintarDiagrama();
         },
 
+        /** Nombres de la vista / sección / grupo destino elegidos. */
+        textoDestino: function () {
+            var $m = W.$m, p = [];
+            $m.find('.rn-dest').each(function () {
+                if (!$(this).val()) { return; }
+                var et = { vista: 'Vista', seccion: 'Sección', grupo: 'Grupo' }[$(this).attr('data-nivel')];
+                p.push(et + ': ' + $(this).find('option:selected').text());
+            });
+            return p.join(' · ');
+        },
+
         pintarDiagrama: function () {
             var n = W.n, $d = W.$m.find('.rn-diagrama'), i;
             var caja = function (texto, clase) { return '<div class="rn-caja ' + (clase || '') + '">' + U.escapar(texto) + '</div>'; };
@@ -495,6 +544,10 @@
                     h += caja(c ? W.nombreCandidato(c) : '#' + n.Hijas[i], 'rn-caja-hija');
                 }
                 h += '</div>';
+            }
+            var destino = W.textoDestino();
+            if (destino) {
+                h += '<div class="rn-flecha rn-flecha-destino"><i class="bi bi-arrow-right"></i> se conecta con</div>' + caja(destino, 'rn-caja-destino');
             }
             $d.html(h);
             W.$m.find('.rn-relacion-texto').text(n.IdNoticiaPadre
@@ -534,6 +587,12 @@
             resumen.push('<li><span>Para</span>' + (W.n.Registro ? U.escapar(W.n.Registro + ' · puesto ' + (W.n.CvePuesto || '—') + ' · cc ' + (W.n.Cencos === null || W.n.Cencos === undefined ? '—' : W.n.Cencos)) : '—') + '</li>');
             resumen.push('<li><span>Plantilla</span>' + (pl ? U.escapar(pl.Nombre) : '—') + '</li>');
             resumen.push('<li><span>Acción</span>' + (o ? U.escapar(o.Nombre + ' (' + (t ? t.Clase : '') + ')') : '—') + '</li>');
+            if (RN.esEncuesta(t)) {
+                var en = U.buscar(c.Encuestas || [], function (x) { return x.Id === U.entero(W.n.IdEncuesta, 0); });
+                resumen.push('<li><span>Encuesta</span>' + (en ? U.escapar(en.Nombre) : '<span class="text-radar">falta elegirla</span>') + '</li>');
+            }
+            var dest = W.textoDestino();
+            if (dest) { resumen.push('<li><span>Conexión</span>' + U.escapar(dest) + '</li>'); }
             resumen.push('<li><span>Relación</span>' + (W.n.IdNoticiaPadre ? 'hija de #' + W.n.IdNoticiaPadre : 'principal') +
                 (W.n.Hijas && W.n.Hijas.length ? ' · ' + W.n.Hijas.length + ' hija(s)' : '') + '</li>');
             $m.find('.rn-resumen').html(resumen.join(''));

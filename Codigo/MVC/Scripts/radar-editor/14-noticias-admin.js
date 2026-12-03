@@ -429,6 +429,8 @@
                     : '<span class="badge text-bg-light border">principal</span>';
                 if (n.Hijas) { rel += ' <span class="badge text-bg-light border" title="Noticias hijas"><i class="bi bi-diagram-2"></i> ' + n.Hijas + ' hija(s)</span>'; }
                 if (!n.TieneJerarquia) { rel += ' <span class="badge text-bg-warning" title="Sin renglón en RADAR_TC_JERARQUIA_NOTICIA: el portal no la muestra. Ábrela y guárdala para corregirlo.">sin jerarquía</span>'; }
+                var dest = RN.textoDestino(n);
+                if (dest) { rel += '<div class="rn-destino-linea" title="Se conecta con"><i class="bi bi-bezier2"></i> ' + U.escapar(dest) + '</div>'; }
                 html += '<tr class="' + (n.Activo ? '' : 'text-secondary') + '">' +
                     '<td><input type="checkbox" class="form-check-input rn-not-check" value="' + n.IdNoticia + '" aria-label="Seleccionar noticia ' + n.IdNoticia + '"></td>' +
                     '<td>' + (n.IdNoticiaPadre ? '<span class="rn-sangria"></span>' : '') +
@@ -438,7 +440,8 @@
                     (n.Activo ? '' : ' <span class="badge text-bg-secondary">inactiva</span>') + RN.marcaPendiente(n.Pendiente) + '</td>' +
                     '<td class="small">' + U.escapar(n.Registro) + '<div class="text-secondary">puesto ' + U.escapar(n.CvePuesto) + ' · cc ' + U.escapar(n.Cencos) + '</div></td>' +
                     '<td class="small">' + U.escapar(n.NombrePlantilla) + '</td>' +
-                    '<td class="small">' + U.escapar(n.NombreObjeto) + '<div class="text-secondary">' + U.escapar(n.TipoObjeto) + '</div></td>' +
+                    '<td class="small">' + U.escapar(n.NombreObjeto) + '<div class="text-secondary">' + U.escapar(n.TipoObjeto) + '</div>' +
+                    (n.IdEncuesta ? '<div class="rn-destino-linea"><i class="bi bi-ui-checks"></i> ' + U.escapar(n.NombreEncuesta || 'Encuesta #' + n.IdEncuesta) + '</div>' : '') + '</td>' +
                     '<td class="small">' + rel + '</td>' +
                     '<td class="text-end text-nowrap">' +
                     '<button type="button" class="btn btn-sm btn-link rn-not-editar" data-id="' + n.IdNoticia + '" title="Editar"><i class="bi bi-pencil"></i></button>' +

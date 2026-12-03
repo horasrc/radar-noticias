@@ -102,6 +102,7 @@ namespace Radar.Servicios
             var r = _repo.Noticias(idGrupo, idSeccion, registro, texto, false, top);
             var pend = _pub.Pendientes().Where(c => c.Tipo == "noticia").ToList();
             AdmCatalogos cat = null;
+            AdmArbol arbol = null;
             foreach (var f in r.Filas)
             {
                 var g = pend.LastOrDefault(c => c.IdElemento == f.IdNoticia && (c.Operacion == "crear" || c.Operacion == "modificar"));
@@ -113,6 +114,17 @@ namespace Radar.Servicios
                     f.Val1 = n.Val1; f.Val2 = n.Val2; f.Val3 = n.Val3; f.Registro = n.Registro; f.CvePuesto = n.CvePuesto;
                     f.Cencos = n.Cencos; f.IdEstructura = n.IdEstructura; f.IdNoticiaPadre = n.IdNoticiaPadre;
                     f.EsPrincipal = n.EsPrincipal; f.Posicion = n.Posicion; f.FecIni = n.FecIni; f.FecFin = n.FecFin;
+                    f.IdVistaDestino = n.IdVistaDestino; f.IdSeccionDestino = n.IdSeccionDestino;
+                    f.IdGrupoNoticiaDestino = n.IdGrupoNoticiaDestino; f.IdEncuesta = n.IdEncuesta;
+                    if (arbol == null) arbol = _repo.Arbol();
+                    var vd = arbol.Vistas.FirstOrDefault(x => x.IdVista == n.IdVistaDestino);
+                    var sd = arbol.Secciones.FirstOrDefault(x => x.IdSeccion == n.IdSeccionDestino);
+                    var gd = arbol.Grupos.FirstOrDefault(x => x.IdGrupo == n.IdGrupoNoticiaDestino);
+                    var en = (cat.Encuestas ?? new List<AdmOpcion>()).FirstOrDefault(x => x.Id == n.IdEncuesta);
+                    f.NombreVistaDestino = vd == null ? null : vd.Nombre;
+                    f.NombreSeccionDestino = sd == null ? null : sd.Nombre;
+                    f.NombreGrupoDestino = gd == null ? null : gd.Nombre;
+                    f.NombreEncuesta = en == null ? null : en.Nombre;
                     var pl = cat.Plantillas.FirstOrDefault(x => x.IdPlantilla == n.IdPlantilla);
                     if (pl != null) f.NombrePlantilla = pl.Nombre;
                 }
@@ -454,7 +466,9 @@ namespace Radar.Servicios
             { "IconoMini2", "Icono mini 2" }, { "IconoMini3", "Icono mini 3" }, { "ColorVal1", "Color texto 1" },
             { "ColorVal2", "Color texto 2" }, { "ColorVal3", "Color texto 3" }, { "ColorVal4", "Color texto 4" },
             { "ColorVal5", "Color texto 5" }, { "ColorIconoMini1", "Color mini 1" }, { "ColorIconoMini2", "Color mini 2" },
-            { "ColorIconoMini3", "Color mini 3" }, { "AccionPersona", "Parámetro de la acción" }, { "IdNoticiaPadre", "Noticia padre" }
+            { "ColorIconoMini3", "Color mini 3" }, { "AccionPersona", "Parámetro de la acción" }, { "IdNoticiaPadre", "Noticia padre" },
+            { "IdVistaDestino", "Vista destino" }, { "IdSeccionDestino", "Sección destino" },
+            { "IdGrupoNoticiaDestino", "Grupo destino" }, { "IdEncuesta", "Encuesta" }
         };
 
         private static readonly HashSet<string> SoloAviso = new HashSet<string> { "Detalle", "Texto" };

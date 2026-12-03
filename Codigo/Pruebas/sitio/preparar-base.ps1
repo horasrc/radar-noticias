@@ -85,5 +85,8 @@ Invoke-Sql (Join-Path $aqui 'semilla.sql')
 "== Roles de ejemplo: staff y gestor de grupos (semilla-roles.sql)"
 Invoke-Sql (Join-Path $aqui 'semilla-roles.sql')
 
+"== Requisito1: acción ENCUESTA DINAMICA de ejemplo (semilla-requisito1.sql)"
+Invoke-Sql (Join-Path $aqui 'semilla-requisito1.sql')
+
 ''
 "Base $base lista. Ahora ejecuta .\iniciar-sitio.ps1"

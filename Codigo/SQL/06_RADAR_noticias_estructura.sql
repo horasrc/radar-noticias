@@ -3,6 +3,9 @@
 -- 06 - Cambios a tablas de contenido existentes
 --
 --   RADAR_TC_NOTICIA, RADAR_TC_PATRON_NOTICIA, RADAR_STG_NOTICIA: + id_estructura (NULL = todas)
+--   Requisito1: RADAR_TC_NOTICIA + [IdVistaDestino], [IdSeccionDestino], [IdGrupoNoticiaDestino], [IdEncuesta]
+--   (int NULL) y la tabla de ejemplo RADAR_TC_ENCUESTA; el SP del portal las regresa y reemplaza
+--   los comodines {id_vista_destino} {id_seccion_destino} {id_grupo_destino} {id_encuesta}.
 --   RADAR_SP_GET_NOTICIAS_SECCION: + @estructuraID opcional. Copia exacta de la versión v16
 --   con un solo cambio en el WHERE; quien no mande el parámetro obtiene lo mismo que antes.
 --
@@ -27,6 +30,55 @@ IF COL_LENGTH(N'PORTAL.RADAR_TC_PATRON_NOTICIA', N'id_estructura') IS NULL
 GO
 IF COL_LENGTH(N'PORTAL.RADAR_STG_NOTICIA', N'id_estructura') IS NULL
     ALTER TABLE [PORTAL].[RADAR_STG_NOTICIA] ADD [id_estructura] BIGINT NULL;
+GO
+
+--=============================================================================
+-- Requisito1 · punto 1: una noticia puede conectarse con una vista, una sección y/o
+-- un grupo de noticias cualquiera (no tienen que ser los suyos en la jerarquía
+-- VISTA-SECCION-GRUPO-NOTICIA). Cada columna es opcional e independiente.
+-- Requisito1 · punto 2: la encuesta elegida cuando la acción es ENCUESTA DINAMICA.
+--=============================================================================
+IF COL_LENGTH(N'PORTAL.RADAR_TC_NOTICIA', N'IdVistaDestino') IS NULL
+    ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA] ADD [IdVistaDestino] [int] NULL;
+GO
+IF COL_LENGTH(N'PORTAL.RADAR_TC_NOTICIA', N'IdSeccionDestino') IS NULL
+    ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA] ADD [IdSeccionDestino] [int] NULL;
+GO
+IF COL_LENGTH(N'PORTAL.RADAR_TC_NOTICIA', N'IdGrupoNoticiaDestino') IS NULL
+    ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA] ADD [IdGrupoNoticiaDestino] [int] NULL;
+GO
+IF COL_LENGTH(N'PORTAL.RADAR_TC_NOTICIA', N'IdEncuesta') IS NULL
+    ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA] ADD [IdEncuesta] [int] NULL;
+GO
+
+--=============================================================================
+-- Requisito1 · punto 2: catálogo de encuestas.
+--   TABLA DE EJEMPLO mientras se conecta el módulo de encuestas real: el
+--   administrador las lee solo con RADAR_SP_ADM_ENCUESTAS (07). Para usar la tabla
+--   del módulo, cambiar únicamente ese SP para que regrese id y nombre de ahí.
+--=============================================================================
+IF OBJECT_ID(N'[PORTAL].[RADAR_TC_ENCUESTA]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [PORTAL].[RADAR_TC_ENCUESTA](
+        [id_encuesta]     [int] IDENTITY(1,1) NOT NULL,
+        [nombre_encuesta] [nvarchar](250) NOT NULL,
+        [desc_encuesta]   [nvarchar](500) NULL,
+        [activo]          [bit] NOT NULL CONSTRAINT [DF_RADAR_TC_ENCUESTA_activo]   DEFAULT (1),
+        [fec_ini]         [datetime2](7) NOT NULL CONSTRAINT [DF_RADAR_TC_ENCUESTA_fec_ini]  DEFAULT (GETDATE()),
+        [fec_fin]         [datetime2](7) NULL     CONSTRAINT [DF_RADAR_TC_ENCUESTA_fec_fin]  DEFAULT ('2999-12-31'),
+        [fec_act]         [datetime2](7) NOT NULL CONSTRAINT [DF_RADAR_TC_ENCUESTA_fec_act]  DEFAULT (GETDATE()),
+        [usr_act]         [varchar](50) NULL,
+        [fec_crea]        [datetime2](7) NOT NULL CONSTRAINT [DF_RADAR_TC_ENCUESTA_fec_crea] DEFAULT (GETDATE()),
+        [usr_crea]        [varchar](50) NOT NULL CONSTRAINT [DF_RADAR_TC_ENCUESTA_usr_crea] DEFAULT (SUSER_SNAME()),
+        CONSTRAINT [PK_RADAR_TC_ENCUESTA] PRIMARY KEY CLUSTERED ([id_encuesta] ASC),
+        CONSTRAINT [CK_RADAR_TC_ENCUESTA_nombre_no_vacio] CHECK (LEN(LTRIM(RTRIM([nombre_encuesta]))) > 0)
+    );
+    INSERT INTO [PORTAL].[RADAR_TC_ENCUESTA] (nombre_encuesta, desc_encuesta) VALUES
+        (N'Satisfacción del cliente en sucursal', N'Ejemplo: 5 preguntas al cierre de la atención'),
+        (N'Clima laboral trimestral', N'Ejemplo: encuesta interna para colaboradores'),
+        (N'Evaluación de la campaña Navidad', N'Ejemplo: qué tan útil fue la campaña'),
+        (N'Necesidades de capacitación', N'Ejemplo: temas que el equipo quiere reforzar');
+END;
 GO
 
 --=============================================================================
@@ -56,6 +108,7 @@ SELECT DISTINCT
   d.id_tipo_objeto,
   d.nombre_objeto,
   d.desc_objeto,
+  REPLACE(REPLACE(REPLACE(REPLACE(   -- Requisito1: {id_vista_destino} {id_seccion_destino} {id_grupo_destino} {id_encuesta}
   REPLACE(
   REPLACE(
 		  REPLACE( 
@@ -108,10 +161,19 @@ SELECT DISTINCT
 		  '{clr_txt4}', isnull(a.color_val4,'')), 
 		  '{clr_txt5}', isnull(a.color_val5,'')),
   '{clr_brd}', isnull(a.color_border,'')), 
-  '{clr_bkg}', isnull(a.color_background,'')) AS detalle_plantilla,
+  '{clr_bkg}', isnull(a.color_background,'')),
+  -- Requisito1: conexión con otros elementos y encuesta (para data-atributos de la plantilla)
+  '{id_vista_destino}', isnull(CAST(a.IdVistaDestino AS varchar(20)),'')),
+  '{id_seccion_destino}', isnull(CAST(a.IdSeccionDestino AS varchar(20)),'')),
+  '{id_grupo_destino}', isnull(CAST(a.IdGrupoNoticiaDestino AS varchar(20)),'')),
+  '{id_encuesta}', isnull(CAST(a.IdEncuesta AS varchar(20)),'')) AS detalle_plantilla,
    g.id_noticia_padre as noticia_padre,
    b.color_border as brd_seccion,
-   b.color_background as bkg_seccion
+   b.color_background as bkg_seccion,
+   a.IdVistaDestino,
+   a.IdSeccionDestino,
+   a.IdGrupoNoticiaDestino,
+   a.IdEncuesta
 FROM	 	 
 	PORTAL.RADAR_TC_NOTICIA  A WITH(NOLOCK)
     INNER JOIN PORTAL.RADAR_TC_PLANTILLA C WITH (NOLOCK) ON a.id_plantilla = c.id_plantilla

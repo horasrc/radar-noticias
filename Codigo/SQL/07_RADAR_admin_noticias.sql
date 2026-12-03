@@ -28,6 +28,9 @@
 --   50116  La noticia padre debe estar en el mismo grupo.
 --   50117  La noticia padre debe ser de la misma persona (registro, puesto, cencos).
 --   50118  La relación padre / hija formaría un ciclo.
+--   50140  Requisito1: la vista, sección o grupo destino no existe o está inactivo.
+--   50141  Requisito1: falta la encuesta (la acción es ENCUESTA DINAMICA).
+--   50142  Requisito1: la encuesta no existe, está inactiva o fuera de vigencia.
 --   50119  No se puede cambiar de grupo una noticia con hijas.
 --
 -- Se puede ejecutar varias veces (CREATE OR ALTER).
@@ -148,6 +151,39 @@ BEGIN
     SELECT id_consulta AS id, nombre_consulta AS nombre, activo
       FROM PORTAL.RADAR_TC_CONSULTA WITH (NOLOCK)
      ORDER BY activo DESC, id_consulta;
+
+    -- Requisito1 · punto 2: encuestas para el selector de ENCUESTA DINAMICA
+    EXEC PORTAL.RADAR_SP_ADM_ENCUESTAS;
+END;
+GO
+
+--=============================================================================
+-- Requisito1 · punto 2: encuestas
+--   ¿La acción es de tipo ENCUESTA DINAMICA? (por nombre del tipo de objeto;
+--   acepta "ENCUESTA DINAMICA", "ENCUESTA_DINAMICA" y con acento).
+--=============================================================================
+CREATE OR ALTER FUNCTION [PORTAL].[RADAR_FN_ADM_ES_ENCUESTA] (@idObjeto BIGINT)
+RETURNS BIT
+AS
+BEGIN
+    RETURN (SELECT CAST(CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END AS BIT)
+              FROM PORTAL.RADAR_TC_OBJETO o
+              JOIN PORTAL.RADAR_TC_TIPO_OBJETO t ON t.id_tipo_objeto = o.id_tipo_objeto
+             WHERE o.id_objeto = @idObjeto
+               AND REPLACE(REPLACE(UPPER(t.nombre_tipo_objeto), N'_', N' '), N'Á', N'A') = N'ENCUESTA DINAMICA');
+END;
+GO
+
+-- Encuestas que se pueden elegir. Hoy lee la tabla de ejemplo RADAR_TC_ENCUESTA (06);
+-- para el módulo de encuestas real, cambiar SOLO este SELECT (mismas columnas id, nombre, descripcion, activo).
+CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_ENCUESTAS]
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT id_encuesta AS id, nombre_encuesta AS nombre, desc_encuesta AS descripcion,
+           CAST(CASE WHEN activo = 1 AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE() THEN 1 ELSE 0 END AS BIT) AS activo
+      FROM PORTAL.RADAR_TC_ENCUESTA WITH (NOLOCK)
+     ORDER BY activo DESC, nombre_encuesta;
 END;
 GO
 
@@ -726,8 +762,16 @@ BEGIN
            (SELECT COUNT(*) FROM PORTAL.RADAR_TC_JERARQUIA_NOTICIA h WITH (NOLOCK)
              WHERE h.id_noticia_padre = n.id_noticia AND h.activo = 1) AS hijas,
            CAST(CASE WHEN j.id_noticia_hijo IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_jerarquia,
-           n.es_principal, n.posicion, n.fec_ini, n.fec_fin, n.activo, n.fec_act, n.usr_act
+           n.es_principal, n.posicion, n.fec_ini, n.fec_fin, n.activo, n.fec_act, n.usr_act,
+           n.IdVistaDestino, vd.nombre_vista AS nombre_vista_destino,
+           n.IdSeccionDestino, sd.nombre_seccion AS nombre_seccion_destino,
+           n.IdGrupoNoticiaDestino, gd.nombre_gpo_noticia AS nombre_grupo_destino,
+           n.IdEncuesta, en.nombre_encuesta
       FROM f n
+      LEFT JOIN PORTAL.RADAR_TC_VISTA vd WITH (NOLOCK) ON vd.id_vista = n.IdVistaDestino
+      LEFT JOIN PORTAL.RADAR_TC_SECCION sd WITH (NOLOCK) ON sd.id_seccion = n.IdSeccionDestino
+      LEFT JOIN PORTAL.RADAR_TC_GRUPO_NOTICIA gd WITH (NOLOCK) ON gd.id_gpo_noticia = n.IdGrupoNoticiaDestino
+      LEFT JOIN PORTAL.RADAR_TC_ENCUESTA en WITH (NOLOCK) ON en.id_encuesta = n.IdEncuesta
       JOIN PORTAL.RADAR_TC_GRUPO_NOTICIA g WITH (NOLOCK) ON g.id_gpo_noticia = n.id_grupo_noticia
       LEFT JOIN PORTAL.RADAR_TC_SECCION s WITH (NOLOCK) ON s.id_seccion = g.id_seccion
       LEFT JOIN PORTAL.RADAR_TC_VISTA v WITH (NOLOCK) ON v.id_vista = s.id_vista
@@ -766,7 +810,8 @@ BEGIN
            n.color_icono_mini1, n.color_icono_mini2, n.color_icono_mini3, n.color_border, n.color_background,
            n.accion_persona, n.es_principal, n.posicion, n.registro, n.cve_puesto, n.cencos, n.id_estructura,
            n.fecha_metrica, n.fec_ini, n.fec_fin, n.activo,
-           ISNULL(j.id_noticia_padre, 0) AS id_noticia_padre
+           ISNULL(j.id_noticia_padre, 0) AS id_noticia_padre,
+           n.IdVistaDestino, n.IdSeccionDestino, n.IdGrupoNoticiaDestino, n.IdEncuesta
       FROM PORTAL.RADAR_TC_NOTICIA n WITH (NOLOCK)
       LEFT JOIN PORTAL.RADAR_TC_JERARQUIA_NOTICIA j WITH (NOLOCK) ON j.id_noticia_hijo = n.id_noticia
      WHERE n.id_noticia = @id;
@@ -859,6 +904,10 @@ CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_GUARDAR_NOTICIA]
     @hijas           NVARCHAR(MAX) = NULL,
     @usuario         VARCHAR(50),
     @activo          BIT = 1,          -- solo en el alta: 0 = nace inactiva y se activa al publicar (08)
+    @idVistaDestino        INT = NULL, -- Requisito1: conexión con cualquier vista, sección o grupo
+    @idSeccionDestino      INT = NULL,
+    @idGrupoNoticiaDestino INT = NULL,
+    @idEncuesta            INT = NULL, -- Requisito1: obligatoria si la acción es ENCUESTA DINAMICA
     @soloValidar BIT = 0
 AS
 BEGIN
@@ -938,6 +987,25 @@ BEGIN
     IF @idPadre <> 0 AND EXISTS (SELECT 1 FROM @h h WHERE h.id IN (SELECT id FROM PORTAL.RADAR_FN_ADM_ANCESTROS(@idPadre)))
         THROW 50118, N'La relación formaría un ciclo: una de las hijas es ancestro de esta noticia.', 1;
 
+    -- Requisito1 · punto 1: los destinos pueden ser de cualquier vista / sección / grupo, pero deben existir y estar activos
+    IF @idVistaDestino IS NOT NULL AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_VISTA WHERE id_vista = @idVistaDestino AND activo = 1)
+        THROW 50140, N'La vista destino no existe o está inactiva.', 1;
+    IF @idSeccionDestino IS NOT NULL AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_SECCION WHERE id_seccion = @idSeccionDestino AND activo = 1)
+        THROW 50140, N'La sección destino no existe o está inactiva.', 1;
+    IF @idGrupoNoticiaDestino IS NOT NULL AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_GRUPO_NOTICIA WHERE id_gpo_noticia = @idGrupoNoticiaDestino AND activo = 1)
+        THROW 50140, N'El grupo de noticias destino no existe o está inactivo.', 1;
+
+    -- Requisito1 · punto 2: la encuesta solo aplica (y es obligatoria) con acciones de tipo ENCUESTA DINAMICA
+    IF PORTAL.RADAR_FN_ADM_ES_ENCUESTA(@idObjeto) = 1
+    BEGIN
+        IF @idEncuesta IS NULL
+            THROW 50141, N'Elige la encuesta: la acción es de tipo ENCUESTA DINAMICA.', 1;
+        IF NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_ENCUESTA WHERE id_encuesta = @idEncuesta AND activo = 1
+                         AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE())
+            THROW 50142, N'La encuesta elegida no existe, está inactiva o fuera de vigencia.', 1;
+    END
+    ELSE SET @idEncuesta = NULL;
+
     IF @soloValidar = 1 BEGIN SELECT ISNULL(@id, 0) AS id; RETURN; END;   -- 08: solo revisar las reglas, sin escribir
 
     BEGIN TRAN;
@@ -950,14 +1018,16 @@ BEGIN
                color_icono, color_val1, color_val2, color_val3, color_val4, color_val5,
                color_icono_mini1, color_icono_mini2, color_icono_mini3, color_border, color_background,
                accion_persona, es_principal, posicion, registro, cve_puesto, cencos, id_estructura,
-               fecha_metrica, fec_ini, fec_fin, activo, fec_act, usr_act, fec_crea, usr_crea)
+               fecha_metrica, fec_ini, fec_fin, activo, fec_act, usr_act, fec_crea, usr_crea,
+               IdVistaDestino, IdSeccionDestino, IdGrupoNoticiaDestino, IdEncuesta)
         VALUES (@id, @registro, @idGrupo, @idPlantilla, @idObjeto, @idOrigen, @idConsulta,
                NULLIF(@icono, N''), NULLIF(@val1, N''), NULLIF(@val2, N''), NULLIF(@val3, N''), NULLIF(@val4, N''), NULLIF(@val5, N''),
                NULLIF(@iconoMini1, N''), NULLIF(@iconoMini2, N''), NULLIF(@iconoMini3, N''),
                NULLIF(@colorIcono, ''), NULLIF(@colorVal1, ''), NULLIF(@colorVal2, ''), NULLIF(@colorVal3, ''), NULLIF(@colorVal4, ''), NULLIF(@colorVal5, ''),
                NULLIF(@colorIconoMini1, ''), NULLIF(@colorIconoMini2, ''), NULLIF(@colorIconoMini3, ''), NULLIF(@colorBorder, ''), NULLIF(@colorBackground, ''),
                NULLIF(@accionPersona, ''), ISNULL(@esPrincipal, 0), ISNULL(@posicion, 0), @registro, @cvePuesto, @cencos, @idEstructura,
-               @fechaMetrica, @fecIni, @fecFin, ISNULL(@activo, 1), GETDATE(), @usuario, GETDATE(), @usuario);
+               @fechaMetrica, @fecIni, @fecFin, ISNULL(@activo, 1), GETDATE(), @usuario, GETDATE(), @usuario,
+               @idVistaDestino, @idSeccionDestino, @idGrupoNoticiaDestino, @idEncuesta);
     END
     ELSE
         UPDATE PORTAL.RADAR_TC_NOTICIA
@@ -973,7 +1043,9 @@ BEGIN
                color_background = NULLIF(@colorBackground, ''), accion_persona = NULLIF(@accionPersona, ''),
                es_principal = ISNULL(@esPrincipal, 0), posicion = ISNULL(@posicion, 0),
                registro = @registro, cve_puesto = @cvePuesto, cencos = @cencos, id_estructura = @idEstructura,
-               fecha_metrica = @fechaMetrica, fec_ini = @fecIni, fec_fin = @fecFin, fec_act = GETDATE(), usr_act = @usuario
+               fecha_metrica = @fechaMetrica, fec_ini = @fecIni, fec_fin = @fecFin, fec_act = GETDATE(), usr_act = @usuario,
+               IdVistaDestino = @idVistaDestino, IdSeccionDestino = @idSeccionDestino,
+               IdGrupoNoticiaDestino = @idGrupoNoticiaDestino, IdEncuesta = @idEncuesta
          WHERE id_noticia = @id;
 
     -- Jerarquía de esta noticia (RADAR_SP_GET_NOTICIAS_SECCION la exige: INNER JOIN)

@@ -679,3 +679,13 @@ body.re-arrastre, body.re-arrastre * { cursor: grabbing !important; }
 /* Árbol y editor P2 con la marca */
 .rn-nodo-pend { color: #c27a00; font-size: .75rem; }
 .ra-logo-mini { width: 28px; height: 28px; border-radius: 8px; font-size: .85rem; }
+
+/* ---------- Requisito1 · conexión de noticias con otros elementos y encuestas ---------- */
+.re-svg .re-linea-noticia { stroke: #7c3aed; stroke-width: 2; stroke-dasharray: 6 4; fill: none; pointer-events: stroke; }
+.re-svg .re-etiqueta-noticia { font-size: 11px; font-weight: 600; fill: #7c3aed; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.rn-destino-linea { font-size: .74rem; color: #6d28d9; }
+.rn-destino-linea i { margin-right: .15rem; }
+.rn-caja-destino { border-color: #c4b5fd !important; background: #f5f3ff !important; color: #5b21b6; }
+.rn-flecha-destino { color: #7c3aed; font-size: .75rem; }
+body.re-eligiendo-destino .re-bloque { cursor: crosshair; outline: 2px dashed #7c3aed; outline-offset: 2px; }
+.rn-sel-encuesta option { padding: .2rem .4rem; }

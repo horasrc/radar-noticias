@@ -285,6 +285,44 @@ propios pendientes; las personas por cambio son los destinatarios de las noticia
 elegidos se suman); los conflictos con pendientes se calculan con todos los pendientes, no solo los elegidos;
 mientras se aplica una publicación, una lectura con `NOLOCK` del portal podría ver la transacción a medias por
 milisegundos (es el momento de publicar).
+## Requisito1 · Conexión de noticias y encuestas
+
+**Punto 1 · Conectar un objeto con un elemento superior o inferior.** Una noticia (el objeto que vive dentro de un
+grupo) puede conectarse con **cualquier** vista, sección y/o grupo de noticias, aunque no sean los suyos en la
+jerarquía VISTA-SECCION-GRUPO-NOTICIA. Se guarda en tres columnas nuevas de `RADAR_TC_NOTICIA` (en `SQL\06`):
+`[IdVistaDestino] [int] NULL`, `[IdSeccionDestino] [int] NULL`, `[IdGrupoNoticiaDestino] [int] NULL`; cada una es
+opcional e independiente (ninguna, una o varias).
+
+- **En el editor de páginas:** al elegir un bloque de grupo o sección, cada noticia del panel tiene el botón
+  **Conectar** (ícono de curva). Abre "Conectar noticia #N" con tres listas (vista, sección y grupo destino, con su
+  ruta) y **Elegir en el lienzo**: el siguiente clic en un bloque lo pone como destino (Esc cancela). La conexión se
+  dibuja en el lienzo como flecha **morada punteada** con el número de la noticia, desde el bloque de la noticia hasta
+  el bloque destino (si los dos están en el lienzo abierto).
+- **En el administrador:** paso **5. Relación** del asistente, sección "¿Se conecta con otro elemento?"; la lista
+  de noticias muestra la conexión en la columna Relación.
+- Reglas: el destino debe existir y estar activo (50140). Queda como cambio pendiente y se publica como cualquier
+  otro (P8); si después el destino se inactiva, el resumen de publicación lo marca como aviso.
+- Portal: `RADAR_SP_GET_NOTICIAS_SECCION` regresa las tres columnas y reemplaza los comodines `{id_vista_destino}`,
+  `{id_seccion_destino}` e `{id_grupo_destino}`, para que la plantilla los ponga, por ejemplo, en
+  `data-vista-destino="{id_vista_destino}"`. **Pendiente:** definir con el equipo del portal qué hace el clic
+  (navegar, abrir o resaltar el destino).
+
+**Punto 2 · Encuesta en ENCUESTA DINAMICA.** En el paso **4. Acción**, si la acción elegida es de tipo
+`ENCUESTA DINAMICA`, aparece **Encuesta**: un buscador y la lista de encuestas por nombre; es obligatoria (50141) y
+se guarda su id en `RADAR_TC_NOTICIA.[IdEncuesta] [int] NULL`. Con otra acción no aplica y se borra.
+
+- Las encuestas salen de `RADAR_SP_ADM_ENCUESTAS` (07). Hoy lee la **tabla de ejemplo** `RADAR_TC_ENCUESTA` (06,
+  4 encuestas de prueba). Para el módulo de encuestas real, cambiar **solo ese SP** para que regrese `id`, `nombre`,
+  `descripcion` y `activo` de su tabla (y la validación 50142 en `RADAR_SP_ADM_GUARDAR_NOTICIA`).
+- El tipo `ENCUESTA DINAMICA` viene **inactivo** en EJEMPLO v16 y sin acciones: en el sitio de prueba
+  `semilla-requisito1.sql` lo activa y crea la acción "Responder encuesta"; en producción se hace desde
+  Noticias → Acciones.
+- Portal: el SP regresa `IdEncuesta` y reemplaza `{id_encuesta}`.
+
+Decisiones a revisar: los ids son `int` como pide el requerimiento (las tablas usan `bigint`); el gestor de grupos
+solo ve en las listas de destino su propia rama del árbol; los procesos que generan noticias (`RADAR_STG_NOTICIA`,
+patrones) no copian todavía estas columnas.
+
 ## Contrato JSON de los controladores
 
 Todas las acciones de datos responden `{ Ok, Mensaje, Codigo, Datos }`. `Codigo = 50011`: la página la

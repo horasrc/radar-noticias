@@ -326,6 +326,13 @@
                                 <input type="search" class="form-control form-control-sm mb-2 rn-accion-buscar" placeholder="Buscar acción…" aria-label="Buscar acción">
                                 <div class="rn-acciones-lista rn-acciones-paso"></div>
                                 <div class="small mt-2 rn-accion-elegida"></div>
+                                <!-- Requisito1 · punto 2: encuesta (solo con acciones ENCUESTA DINAMICA) -->
+                                <div class="rn-encuesta-wrap d-none mt-3">
+                                    <label class="form-label small mb-1" for="rnEncuesta"><i class="bi bi-ui-checks me-1"></i>Encuesta <span class="text-radar">*</span></label>
+                                    <input type="search" class="form-control form-control-sm mb-1 rn-encuesta-buscar" placeholder="Buscar encuesta por nombre…" aria-label="Buscar encuesta">
+                                    <select id="rnEncuesta" class="form-select form-select-sm rn-sel-encuesta" size="5" data-campo="IdEncuesta" data-etiqueta="Encuesta"></select>
+                                    <div class="form-text">La acción es de tipo <strong>ENCUESTA DINAMICA</strong>: elige qué encuesta del módulo de encuestas abre esta noticia.</div>
+                                </div>
                                 <div class="mt-3"><label class="form-label small mb-1" for="rnAccionPersona">Parámetro de la acción</label>
                                     <input id="rnAccionPersona" class="form-control form-control-sm" data-campo="AccionPersona" maxlength="100" data-etiqueta="Parámetro de la acción" placeholder="Por ejemplo ../CapturasDinamicas/Captura/7">
                                     <div class="invalid-feedback"></div>
@@ -344,6 +351,18 @@
                                 <div class="rn-candidatos rn-lista-media border rounded p-2"></div>
                                 <div class="rn-diagrama mt-3"></div>
                                 <p class="small text-secondary mt-2 mb-0 rn-relacion-texto"></p>
+
+                                <!-- Requisito1 · punto 1: conexión con otros elementos -->
+                                <h3 class="h6 mt-4"><i class="bi bi-bezier2 me-1"></i>¿Se conecta con otro elemento? <span class="small text-secondary fw-normal">(opcional)</span></h3>
+                                <p class="small text-secondary mb-2">Puedes conectarla con cualquier vista, sección o grupo, aunque no sean los suyos (superior o inferior). Elige uno, varios o ninguno.</p>
+                                <div class="row g-2">
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnDestVista">Vista destino</label>
+                                        <select id="rnDestVista" class="form-select form-select-sm rn-dest" data-campo="IdVistaDestino" data-nivel="vista"></select></div>
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnDestSeccion">Sección destino</label>
+                                        <select id="rnDestSeccion" class="form-select form-select-sm rn-dest" data-campo="IdSeccionDestino" data-nivel="seccion"></select></div>
+                                    <div class="col-md-4"><label class="form-label small mb-1" for="rnDestGrupo">Grupo destino</label>
+                                        <select id="rnDestGrupo" class="form-select form-select-sm rn-dest" data-campo="IdGrupoNoticiaDestino" data-nivel="grupo"></select></div>
+                                </div>
                             </div>
 
                             <!-- 6 · Vigencia -->

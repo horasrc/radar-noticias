@@ -60,7 +60,8 @@ namespace Radar.Data
             var r = new AdmCatalogos
             {
                 Plantillas = new List<AdmPlantilla>(), TiposObjeto = new List<AdmTipoObjeto>(), Objetos = new List<AdmObjeto>(),
-                Iconos = new List<AdmIcono>(), Colores = new List<AdmColor>(), Origenes = new List<AdmOpcion>(), Consultas = new List<AdmOpcion>()
+                Iconos = new List<AdmIcono>(), Colores = new List<AdmColor>(), Origenes = new List<AdmOpcion>(), Consultas = new List<AdmOpcion>(),
+                Encuestas = new List<AdmOpcion>()
             };
             Ejecutar("PORTAL.RADAR_SP_ADM_CATALOGOS", null, dr =>
             {
@@ -106,6 +107,8 @@ namespace Radar.Data
                 while (dr.Read()) r.Origenes.Add(new AdmOpcion { Id = Long(dr, "id"), Nombre = Str(dr, "nombre"), Activo = Bool(dr, "activo") });
                 dr.NextResult();
                 while (dr.Read()) r.Consultas.Add(new AdmOpcion { Id = Long(dr, "id"), Nombre = Str(dr, "nombre"), Activo = Bool(dr, "activo") });
+                if (dr.NextResult())
+                    while (dr.Read()) r.Encuestas.Add(new AdmOpcion { Id = Long(dr, "id"), Nombre = Str(dr, "nombre"), Activo = Bool(dr, "activo") });
             });
             return r;
         }
@@ -141,7 +144,11 @@ namespace Radar.Data
                             IdNoticiaPadre = Long(dr, "id_noticia_padre"), Nivel = Int(dr, "nivel"), Hijas = Int(dr, "hijas"),
                             TieneJerarquia = Bool(dr, "tiene_jerarquia"), EsPrincipal = Bool(dr, "es_principal"), Posicion = Int(dr, "posicion"),
                             FecIni = FechaN(dr, "fec_ini"), FecFin = FechaN(dr, "fec_fin"), Activo = Bool(dr, "activo"),
-                            FecAct = FechaN(dr, "fec_act"), UsrAct = Str(dr, "usr_act")
+                            FecAct = FechaN(dr, "fec_act"), UsrAct = Str(dr, "usr_act"),
+                            IdVistaDestino = IntN(dr, "IdVistaDestino"), NombreVistaDestino = Str(dr, "nombre_vista_destino"),
+                            IdSeccionDestino = IntN(dr, "IdSeccionDestino"), NombreSeccionDestino = Str(dr, "nombre_seccion_destino"),
+                            IdGrupoNoticiaDestino = IntN(dr, "IdGrupoNoticiaDestino"), NombreGrupoDestino = Str(dr, "nombre_grupo_destino"),
+                            IdEncuesta = IntN(dr, "IdEncuesta"), NombreEncuesta = Str(dr, "nombre_encuesta")
                         });
                     dr.NextResult();
                     if (dr.Read()) r.Total = Int(dr, "total");
@@ -172,7 +179,9 @@ namespace Radar.Data
                             ColorBackground = Str(dr, "color_background"), AccionPersona = Str(dr, "accion_persona"),
                             EsPrincipal = Bool(dr, "es_principal"), Posicion = Int(dr, "posicion"),
                             FechaMetrica = FechaN(dr, "fecha_metrica"), FecIni = FechaN(dr, "fec_ini"), FecFin = FechaN(dr, "fec_fin"),
-                            Activo = Bool(dr, "activo"), IdNoticiaPadre = Long(dr, "id_noticia_padre"), Hijas = new List<long>()
+                            Activo = Bool(dr, "activo"), IdNoticiaPadre = Long(dr, "id_noticia_padre"), Hijas = new List<long>(),
+                            IdVistaDestino = IntN(dr, "IdVistaDestino"), IdSeccionDestino = IntN(dr, "IdSeccionDestino"),
+                            IdGrupoNoticiaDestino = IntN(dr, "IdGrupoNoticiaDestino"), IdEncuesta = IntN(dr, "IdEncuesta")
                         };
                     dr.NextResult();
                     while (dr.Read() && n != null) n.Hijas.Add(Long(dr, "id"));
@@ -341,6 +350,10 @@ namespace Radar.Data
                 p.Add(Param("@hijas", SqlDbType.NVarChar, n.Hijas == null ? null : string.Join(",", n.Hijas), -1));
                 p.Add(Param("@usuario", SqlDbType.VarChar, usuario, 50));
                 if (!activo) p.Add(Param("@activo", SqlDbType.Bit, false));
+                p.Add(Param("@idVistaDestino", SqlDbType.Int, n.IdVistaDestino));
+                p.Add(Param("@idSeccionDestino", SqlDbType.Int, n.IdSeccionDestino));
+                p.Add(Param("@idGrupoNoticiaDestino", SqlDbType.Int, n.IdGrupoNoticiaDestino));
+                p.Add(Param("@idEncuesta", SqlDbType.Int, n.IdEncuesta));
             }, soloValidar);
         }
 

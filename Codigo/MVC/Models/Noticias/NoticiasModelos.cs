@@ -136,6 +136,8 @@ namespace Radar.Models.Noticias
         public List<AdmColor> Colores { get; set; }
         public List<AdmOpcion> Origenes { get; set; }
         public List<AdmOpcion> Consultas { get; set; }
+        /// <summary>Requisito1 · punto 2: encuestas para las acciones ENCUESTA DINAMICA.</summary>
+        public List<AdmOpcion> Encuestas { get; set; }
     }
 
     /// <summary>Renglón de la lista de noticias.</summary>
@@ -175,6 +177,15 @@ namespace Radar.Models.Noticias
         public DateTime? FecAct { get; set; }
         public string UsrAct { get; set; }
         public string Pendiente { get; set; }
+        // Requisito1: conexión con otros elementos y encuesta
+        public int? IdVistaDestino { get; set; }
+        public string NombreVistaDestino { get; set; }
+        public int? IdSeccionDestino { get; set; }
+        public string NombreSeccionDestino { get; set; }
+        public int? IdGrupoNoticiaDestino { get; set; }
+        public string NombreGrupoDestino { get; set; }
+        public int? IdEncuesta { get; set; }
+        public string NombreEncuesta { get; set; }
     }
 
     public class AdmNoticiaLista
@@ -228,6 +239,34 @@ namespace Radar.Models.Noticias
         /// <summary>Noticias que quedan como hijas de esta. null = no cambiar las hijas.</summary>
         public List<long> Hijas { get; set; }
         /// <summary>P8: cambios sin publicar (crear, modificar, activar, desactivar).</summary>
+        public string Pendiente { get; set; }
+        /// <summary>Requisito1 · punto 1: vista, sección y grupo con los que se conecta (cualquiera, opcionales).</summary>
+        public int? IdVistaDestino { get; set; }
+        public int? IdSeccionDestino { get; set; }
+        public int? IdGrupoNoticiaDestino { get; set; }
+        /// <summary>Requisito1 · punto 2: encuesta (solo con acciones ENCUESTA DINAMICA).</summary>
+        public int? IdEncuesta { get; set; }
+    }
+
+    /// <summary>Requisito1 · cambiar solo la conexión de una noticia (desde el editor de páginas).</summary>
+    public class DestinoNoticiaPeticion
+    {
+        public long IdNoticia { get; set; }
+        public int? IdVistaDestino { get; set; }
+        public int? IdSeccionDestino { get; set; }
+        public int? IdGrupoNoticiaDestino { get; set; }
+    }
+
+    /// <summary>Noticia con conexión, para dibujarla en el lienzo del editor.</summary>
+    public class ConexionNoticia
+    {
+        public long IdNoticia { get; set; }
+        public string Nombre { get; set; }
+        public long IdGrupo { get; set; }
+        public long? IdSeccion { get; set; }
+        public int? IdVistaDestino { get; set; }
+        public int? IdSeccionDestino { get; set; }
+        public int? IdGrupoNoticiaDestino { get; set; }
         public string Pendiente { get; set; }
     }
 
