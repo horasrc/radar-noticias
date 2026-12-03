@@ -1,0 +1,57 @@
+﻿@*
+    Estructuras y puestos · Nueva estructura / Editar estructura.
+*@
+@{
+    long? id = ViewBag.Id;
+    ViewBag.Title = id.HasValue ? "Editar estructura" : "Nueva estructura";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raEstForm" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Estructuras/")"
+     data-url-lista="@Url.Action("Index", "Estructuras")" data-id="@id">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <nav aria-label="Ruta" class="mb-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a class="text-radar" href="@Url.Action("Index", "Estructuras")">Estructuras y puestos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+        </ol>
+    </nav>
+    <h1 class="h4 mb-3">@ViewBag.Title</h1>
+
+    <section class="ra-tarjeta ra-form-angosto">
+        <div class="row g-3">
+            <div class="col-sm-8">
+                <label class="form-label" for="raEstNombre">Nombre</label>
+                <input type="text" class="form-control" id="raEstNombre" maxlength="100" placeholder="Estructura Sucursales">
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="raEstClave">Clave</label>
+                <input type="text" class="form-control text-uppercase" id="raEstClave" maxlength="30" placeholder="SUCURSALES">
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="raEstOrden">Orden</label>
+                <input type="number" class="form-control" id="raEstOrden" value="10" step="1">
+            </div>
+            <div class="col-sm-7 d-flex align-items-end pb-2">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="raEstActiva" checked>
+                    <label class="form-check-label" for="raEstActiva">Activa</label>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-warning small mt-3 mb-0 d-none" id="raEstAviso"></div>
+        <div class="alert alert-danger small mt-3 mb-0 d-none" id="raEstError"></div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Estructuras")">Cancelar</a>
+            <button type="button" class="btn btn-radar" id="raEstGuardar"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        </div>
+    </section>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-estructuras")
+}

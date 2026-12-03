@@ -36,6 +36,7 @@
         @if (perfil.PuedeAdministrar)
         {
             <a class="@activo("Permisos")" href="@Url.Action("Index", "Permisos")"><i class="bi bi-person-check"></i>Permisos de emulación</a>
+            <a class="@activo("Estructuras")" href="@Url.Action("Index", "Estructuras")"><i class="bi bi-diagram-3"></i>Estructuras y puestos</a>
             <a class="@activo("Cargas")" href="@Url.Action("Index", "Cargas")"><i class="bi bi-upload"></i>Carga de plantilla</a>
             <a class="@activo("Roles")" href="@Url.Action("Index", "Roles")"><i class="bi bi-people"></i>Roles y accesos</a>
         }

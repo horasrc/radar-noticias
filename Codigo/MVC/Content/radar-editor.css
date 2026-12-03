@@ -712,3 +712,18 @@ body.re-eligiendo-destino .re-bloque { cursor: crosshair; outline: 2px dashed #7
 /* Árbol filtrado por uso: padres que solo se muestran como contexto */
 .rn-nodo.rn-contexto { opacity: .5; }
 
+
+/* ---------- Estructuras y puestos ---------- */
+.ra-estructuras { --bs-accordion-border-color: #dee2e6; --bs-accordion-border-radius: var(--radar-radio); --bs-accordion-inner-border-radius: calc(var(--radar-radio) - 1px); background: #fff; box-shadow: var(--radar-sombra); border-radius: var(--radar-radio); }
+.ra-estructuras .accordion-button { gap: .6rem; padding: .95rem 1.25rem; font-weight: 600; color: var(--radar-texto); }
+.ra-estructuras .accordion-button:not(.collapsed) { color: #1a56c4; background: #e8f0fe; box-shadow: inset 0 -1px 0 #c6dafc; }
+.ra-estructuras .accordion-button:focus { box-shadow: 0 0 0 .2rem rgba(26, 86, 196, .18); }
+.ra-est-clave { font-size: .68rem; font-weight: 700; letter-spacing: .02em; color: var(--radar-texto); border: 1px solid #ced4da; border-radius: 6px; padding: .12rem .45rem; background: #fff; }
+.ra-est-cuenta { font-size: .8rem; font-weight: 400; color: var(--radar-texto-2); }
+.ra-est-inactiva .ra-est-nombre { color: var(--radar-texto-2); text-decoration: line-through; }
+.ra-est-acciones { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .75rem; background: #f8f9fa; border-bottom: 1px solid #dee2e6; }
+.ra-est-tabla th { font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.ra-est-tabla td, .ra-est-tabla th { padding: .55rem .75rem; }
+.ra-form-angosto { max-width: 640px; padding: 1.25rem 1.1rem; }
+.ra-form-medio { max-width: 760px; padding: 1.25rem 1.1rem; }
+.re-pagina .breadcrumb-item a { text-decoration: underline; }

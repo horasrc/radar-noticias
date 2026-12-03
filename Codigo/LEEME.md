@@ -23,6 +23,7 @@ Codigo/
     08_RADAR_publicacion_roles.sql    P8 · cambios pendientes, publicación de contenido, población, conflictos y roles
     09_RADAR_pruebas_editor.sql       36 pruebas del editor (solo ambiente de prueba)
     10_RADAR_pruebas_plantilla.sql    54 pruebas de la sección 10 (solo ambiente de prueba; ver aviso)
+    11_RADAR_estructuras_puestos.sql  alcance (tramo de control) del puesto + SP de la pantalla Estructuras y puestos
   MVC/
     App_Start/RadarEditorBundles.cs
     Content/radar-editor.css          pantallas de administración (P1–P6)
@@ -59,7 +60,7 @@ Codigo/
 
 ## Instalación
 
-1. Ejecutar en orden `01` → `08` sobre `INT_COMER` (descomentar el `USE`).
+1. Ejecutar en orden `01` → `08` y luego `11` sobre `INT_COMER` (descomentar el `USE`).
    Si se usa `sqlcmd`, agregar `-I` (QUOTED_IDENTIFIER ON); los índices filtrados lo exigen.
    SSMS ya lo trae encendido. `03` trae los puestos por estructura leídos de la foto de la plantilla:
    **validarlos contra la fuente oficial** (faltan las claves de Director General y Ej Jr de Seguros BDM).
@@ -198,6 +199,23 @@ por fila (descargable), contadores y tabla de altas, bajas y cambios contra la p
 "Aplicar" no se permite con errores; si las bajas pasan del 10 % pide escribir CONFIRMAR (RN-25).
 Al aplicar se cierran las emulaciones de personas dadas de baja y se refresca la caché (RN-26).
 Solo una carga en proceso a la vez (RN-24). Historial con origen (ETL, CSV, XLSX), usuario, fecha y conteos.
+
+**Estructuras y puestos** (`/Estructuras`, solo Administrador RADAR). Lista en acordeón: cada estructura
+con su clave, número de puestos y de empleados de la plantilla vigente; al abrirla, sus puestos con clave,
+nivel, alcance (tramo) y empleados. "Nueva estructura" y "Editar estructura" piden nombre, clave
+(mayúsculas, números y `_`), orden y si está activa. "Agregar puesto" y el lápiz de cada fila piden
+estructura, nombre, clave de puesto, nivel, orden, alcance y si está activo (puede entrar a Radar).
+El **alcance** se guarda en la columna nueva `RADAR_TC_ESTRUCTURA_PUESTO.alcance`: `ESTRUCTURA` (toda la
+estructura), `DIVISIONAL`, `SUBDIRECCION`, `SUCURSAL` o `PROPIO` (solo su información; los niveles
+superiores consolidan sus indicadores con los valores de estos puestos). Validaciones (50150–50159): clave
+de estructura única, clave de puesto única entre los activos de la estructura, el alcance no puede ser
+más amplio que el nivel del puesto (un puesto de sucursal no ve "Toda la estructura"), y no se puede
+cambiar la clave ni la estructura de un puesto que tiene empleados en la plantilla vigente (se da de
+alta el puesto nuevo y se cambia la plantilla). Al desactivar una estructura o un puesto con empleados
+se avisa que esas personas ya no entrarán a Radar con él. Al ejecutar `11_RADAR_estructuras_puestos.sql`
+el alcance inicial se toma del nivel (en sucursal: gerentes → su sucursal, los demás → propio).
+"Plantilla de empleados" lleva a la carga de plantilla (P6). **Pendiente:** que los indicadores y
+oportunidades del portal lean `alcance` (hoy se guarda y se regresa en `RADAR_SP_PLANTILLA_CATALOGOS`; si se vuelve a ejecutar `05`, ejecutar después `11`).
 
 **ETL semanal.** Mismo camino que la carga manual:
 `EXEC RADAR_SP_CARGA_CREAR 'PLANTILLA', 'ETL', NULL, 'etl'` → insertar en
@@ -351,7 +369,7 @@ barra gris de arriba cambia entre administrador, staff, subdirector, gerente sin
 
 ```powershell
 cd Codigo\Pruebas\sitio
-.\preparar-base.ps1      # borra y vuelve a crear RADAR_PRUEBA con los EJEMPLO v16, 01-06 y datos de prueba
+.\preparar-base.ps1      # borra y vuelve a crear RADAR_PRUEBA con los EJEMPLO v16, 01-08, 11 y datos de prueba
 .\iniciar-sitio.ps1      # compila y levanta http://localhost:5080 (Q para detener)
 ```
 
@@ -398,7 +416,7 @@ cd $HOME\Documents
 git clone https://github.com/horasrc/radar-noticias.git     # pide iniciar sesión en GitHub (repo privado)
 cd radar-noticias\Codigo\Pruebas\sitio
 Set-ExecutionPolicy -Scope Process Bypass                     # solo para esta ventana
-.\preparar-base.ps1      # crea RADAR_PRUEBA: EJEMPLO v16, SQL 01-08, plantilla, página publicada y roles
+.\preparar-base.ps1      # crea RADAR_PRUEBA: EJEMPLO v16, SQL 01-08 y 11, plantilla, página publicada y roles
 .\iniciar-sitio.ps1      # compila y abre http://localhost:5080 (Q para detener)
 ```
 

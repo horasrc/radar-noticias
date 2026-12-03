@@ -1,0 +1,72 @@
+﻿@*
+    Estructuras y puestos · Nuevo puesto / Editar puesto.
+    El alcance (tramo de control) no puede ser más amplio que el nivel del puesto.
+*@
+@{
+    long? id = ViewBag.Id;
+    long? idEstructura = ViewBag.IdEstructura;
+    ViewBag.Title = id.HasValue ? "Editar puesto" : "Nuevo puesto";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raPuestoForm" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Estructuras/")"
+     data-url-lista="@Url.Action("Index", "Estructuras")" data-id="@id" data-estructura="@idEstructura">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <nav aria-label="Ruta" class="mb-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a class="text-radar" href="@Url.Action("Index", "Estructuras")">Estructuras y puestos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+        </ol>
+    </nav>
+    <h1 class="h4 mb-3">@ViewBag.Title</h1>
+
+    <section class="ra-tarjeta ra-form-medio">
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="raPueEstructura">Estructura</label>
+                <select class="form-select" id="raPueEstructura"></select>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="raPueNombre">Nombre del puesto</label>
+                <input type="text" class="form-control" id="raPueNombre" maxlength="150" placeholder="Gerente">
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="raPueClave">Clave de puesto</label>
+                <input type="number" class="form-control" id="raPueClave" min="1" step="1" placeholder="200103">
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="raPueNivel">Nivel</label>
+                <select class="form-select" id="raPueNivel"></select>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="raPueOrden">Orden</label>
+                <input type="number" class="form-control" id="raPueOrden" value="10" step="1">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="raPueAlcance">Alcance / tramo de control</label>
+                <select class="form-select" id="raPueAlcance"></select>
+                <div class="form-text">Los indicadores de los niveles superiores se consolidan con los valores de los puestos con alcance «Propio».</div>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="raPueActivo" checked>
+                    <label class="form-check-label" for="raPueActivo">Activo (puede entrar a Radar)</label>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-warning small mt-3 mb-0 d-none" id="raPueAviso"></div>
+        <div class="alert alert-danger small mt-3 mb-0 d-none" id="raPueError"></div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Estructuras")">Cancelar</a>
+            <button type="button" class="btn btn-radar" id="raPueGuardar"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        </div>
+    </section>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-estructuras")
+}

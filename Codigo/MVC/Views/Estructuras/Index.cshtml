@@ -1,0 +1,41 @@
+﻿@*
+    Estructuras y puestos: lista de estructuras (acordeón) con sus puestos, nivel,
+    alcance (tramo de control) y empleados de la plantilla vigente.
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Estructuras y puestos";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raEstructuras" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Estructuras/")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="me-auto">
+            <h1 class="h4 mb-0">Estructuras y puestos</h1>
+            <div class="small text-secondary">El <strong>alcance</strong> de cada puesto define su tramo de control: qué información ve en indicadores y oportunidades.</div>
+        </div>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Cargas")"><i class="bi bi-people me-1"></i>Plantilla de empleados</a>
+        <a class="btn btn-sm btn-radar" href="@Url.Action("Estructura", "Estructuras")"><i class="bi bi-plus-lg me-1"></i>Nueva estructura</a>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <input type="search" class="form-control form-control-sm" id="raEstBuscar" style="max-width:260px" placeholder="Buscar estructura, puesto o clave…" aria-label="Buscar">
+        <div class="form-check small mb-0">
+            <input class="form-check-input" type="checkbox" id="raEstInactivos">
+            <label class="form-check-label" for="raEstInactivos">Ver inactivos</label>
+        </div>
+    </div>
+
+    <div class="accordion ra-estructuras" id="raEstLista">
+        <div class="ra-tarjeta text-secondary"><span class="spinner-border spinner-border-sm me-2"></span>Cargando…</div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-estructuras")
+}

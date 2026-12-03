@@ -250,4 +250,55 @@ namespace Radar.Models.Plantilla
         public int EmulacionesCerradas { get; set; }
         public string Mensaje { get; set; }
     }
+
+    // ------------------------------------------------------------------
+    // Administración de estructuras y puestos (alcance / tramo de control)
+    // ------------------------------------------------------------------
+
+    public class EstructuraAdm
+    {
+        public long? IdEstructura { get; set; }
+        public string ClaveEstructura { get; set; }
+        public string NombreEstructura { get; set; }
+        public int Posicion { get; set; }
+        public bool EsStaff { get; set; }
+        public bool Activo { get; set; }
+        public int Puestos { get; set; }
+        public int Empleados { get; set; }
+        public DateTime? FecAct { get; set; }
+        public string UsrAct { get; set; }
+    }
+
+    public class PuestoAdm
+    {
+        public long? IdEstructuraPuesto { get; set; }
+        public long IdEstructura { get; set; }
+        public int? ClavePuesto { get; set; }
+        public string NombrePuesto { get; set; }
+        public long? IdNivel { get; set; }
+        public string ClaveNivel { get; set; }
+        public string NombreNivel { get; set; }
+        public int Posicion { get; set; }
+        /// <summary>ESTRUCTURA, DIVISIONAL, SUBDIRECCION, SUCURSAL o PROPIO.</summary>
+        public string Alcance { get; set; }
+        public bool Activo { get; set; }
+        public int Empleados { get; set; }
+        public DateTime? FecAct { get; set; }
+        public string UsrAct { get; set; }
+    }
+
+    public class NivelAdm
+    {
+        public long IdNivel { get; set; }
+        public string ClaveNivel { get; set; }
+        public string NombreNivel { get; set; }
+        public int Orden { get; set; }
+    }
+
+    public class EstructurasAdm
+    {
+        public List<EstructuraAdm> Estructuras { get; set; }
+        public List<PuestoAdm> Puestos { get; set; }
+        public List<NivelAdm> Niveles { get; set; }
+    }
 }

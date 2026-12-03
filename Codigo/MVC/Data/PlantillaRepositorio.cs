@@ -540,6 +540,77 @@ namespace Radar.Data
             return r;
         }
 
+        // ==============================================================
+        // Administración de estructuras y puestos
+        // ==============================================================
+
+        public EstructurasAdm EstructurasAdm()
+        {
+            var r = new EstructurasAdm { Estructuras = new List<EstructuraAdm>(), Puestos = new List<PuestoAdm>(), Niveles = new List<NivelAdm>() };
+            Ejecutar("PORTAL.RADAR_SP_ESTRUCTURA_ADM_LISTA", null, dr =>
+            {
+                while (dr.Read())
+                    r.Estructuras.Add(new EstructuraAdm
+                    {
+                        IdEstructura = Long(dr, "id_estructura"), ClaveEstructura = Str(dr, "clave_estructura"),
+                        NombreEstructura = Str(dr, "nombre_estructura"), Posicion = Int(dr, "posicion"), EsStaff = Bool(dr, "es_staff"),
+                        Activo = Bool(dr, "activo"), Puestos = Int(dr, "puestos"), Empleados = Int(dr, "empleados"),
+                        FecAct = FechaN(dr, "fec_act"), UsrAct = Str(dr, "usr_act")
+                    });
+                dr.NextResult();
+                while (dr.Read())
+                    r.Puestos.Add(new PuestoAdm
+                    {
+                        IdEstructuraPuesto = Long(dr, "id_estructura_puesto"), IdEstructura = Long(dr, "id_estructura"),
+                        ClavePuesto = Int(dr, "clave_puesto"), NombrePuesto = Str(dr, "nombre_puesto"), IdNivel = LongN(dr, "id_nivel"),
+                        ClaveNivel = Str(dr, "clave_nivel"), NombreNivel = Str(dr, "nombre_nivel"), Posicion = Int(dr, "posicion"),
+                        Alcance = Str(dr, "alcance"), Activo = Bool(dr, "activo"), Empleados = Int(dr, "empleados"),
+                        FecAct = FechaN(dr, "fec_act"), UsrAct = Str(dr, "usr_act")
+                    });
+                dr.NextResult();
+                while (dr.Read())
+                    r.Niveles.Add(new NivelAdm { IdNivel = Long(dr, "id_nivel"), ClaveNivel = Str(dr, "clave_nivel"), NombreNivel = Str(dr, "nombre_nivel"), Orden = Int(dr, "orden") });
+            });
+            return r;
+        }
+
+        public long GuardarEstructura(EstructuraAdm e, string usuario)
+        {
+            long id = 0;
+            Ejecutar("PORTAL.RADAR_SP_ESTRUCTURA_ADM_GUARDAR",
+                p =>
+                {
+                    p.Add(Param("@id", SqlDbType.BigInt, e.IdEstructura));
+                    p.Add(Param("@nombre", SqlDbType.NVarChar, e.NombreEstructura, 100));
+                    p.Add(Param("@clave", SqlDbType.VarChar, e.ClaveEstructura, 30));
+                    p.Add(Param("@posicion", SqlDbType.Int, e.Posicion));
+                    p.Add(Param("@activo", SqlDbType.Bit, e.Activo));
+                    p.Add(Param("@usuario", SqlDbType.VarChar, usuario, 50));
+                },
+                dr => { if (dr.Read()) id = Long(dr, "id"); });
+            return id;
+        }
+
+        public long GuardarPuesto(PuestoAdm x, string usuario)
+        {
+            long id = 0;
+            Ejecutar("PORTAL.RADAR_SP_ESTRUCTURA_PUESTO_GUARDAR",
+                p =>
+                {
+                    p.Add(Param("@id", SqlDbType.BigInt, x.IdEstructuraPuesto));
+                    p.Add(Param("@idEstructura", SqlDbType.BigInt, x.IdEstructura));
+                    p.Add(Param("@nombre", SqlDbType.NVarChar, x.NombrePuesto, 150));
+                    p.Add(Param("@clavePuesto", SqlDbType.Int, x.ClavePuesto));
+                    p.Add(Param("@idNivel", SqlDbType.BigInt, x.IdNivel));
+                    p.Add(Param("@posicion", SqlDbType.Int, x.Posicion));
+                    p.Add(Param("@alcance", SqlDbType.VarChar, x.Alcance, 20));
+                    p.Add(Param("@activo", SqlDbType.Bit, x.Activo));
+                    p.Add(Param("@usuario", SqlDbType.VarChar, usuario, 50));
+                },
+                dr => { if (dr.Read()) id = Long(dr, "id"); });
+            return id;
+        }
+
         private static CargaError LeerError(SqlDataReader dr)
         {
             return new CargaError { NumFila = Int(dr, "num_fila"), Columna = Str(dr, "columna"), Valor = Str(dr, "valor"), Mensaje = Str(dr, "mensaje") };

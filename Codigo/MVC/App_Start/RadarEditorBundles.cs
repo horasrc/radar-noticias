@@ -49,6 +49,12 @@ namespace Radar
                 "~/Scripts/radar-editor/19-shell.js",
                 "~/Scripts/radar-editor/20-roles.js"));
 
+            bundles.Add(new ScriptBundle("~/bundles/radar-estructuras").Include(
+                "~/Scripts/radar-editor/01-nucleo.js",
+                "~/Scripts/radar-editor/02-api.js",
+                "~/Scripts/radar-editor/19-shell.js",
+                "~/Scripts/radar-editor/21-estructuras.js"));
+
             bundles.Add(new ScriptBundle("~/bundles/radar-paginas").Include(
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
