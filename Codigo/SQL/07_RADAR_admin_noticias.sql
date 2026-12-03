@@ -78,6 +78,25 @@ GO
 -- Árbol Vista -> Sección -> Grupo (activos e inactivos)
 --   RS1 vistas · RS2 secciones · RS3 grupos
 --=============================================================================
+-- Páginas (activas, borrador del editor) en las que se ve el elemento: ids separados por coma.
+-- Un grupo también se ve en las páginas donde está colocada su sección (la sección pinta sus grupos).
+CREATE OR ALTER FUNCTION [PORTAL].[RADAR_FN_ADM_PAGINAS] (@nivel VARCHAR(10), @id BIGINT)
+RETURNS VARCHAR(1000)
+AS
+BEGIN
+    RETURN (
+        SELECT STRING_AGG(CONVERT(VARCHAR(20), x.id_pagina), ',')
+          FROM (SELECT DISTINCT b.id_pagina
+                  FROM PORTAL.RADAR_TC_DISENO_BLOQUE b WITH (NOLOCK)
+                  JOIN PORTAL.RADAR_TC_PAGINA p WITH (NOLOCK) ON p.id_pagina = b.id_pagina AND p.activo = 1
+                 WHERE b.activo = 1
+                   AND ((@nivel = 'vista'   AND b.id_vista = @id)
+                     OR (@nivel = 'seccion' AND b.id_seccion = @id)
+                     OR (@nivel = 'grupo'   AND (b.id_gpo_noticia = @id
+                          OR b.id_seccion = (SELECT g.id_seccion FROM PORTAL.RADAR_TC_GRUPO_NOTICIA g WHERE g.id_gpo_noticia = @id))))) x);
+END;
+GO
+
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_ARBOL]
 AS
 BEGIN
@@ -86,23 +105,32 @@ BEGIN
     SELECT v.id_vista, v.nombre_vista, v.desc_vista, v.comentario_vista, v.es_principal, v.posicion,
            v.fec_ini, v.fec_fin, v.activo, v.fec_act, v.usr_act,
            (SELECT COUNT(*) FROM PORTAL.RADAR_TC_SECCION s WITH (NOLOCK) WHERE s.id_vista = v.id_vista AND s.activo = 1) AS hijos_activos,
-           PORTAL.RADAR_FN_ADM_USOS('vista', v.id_vista) AS usos
+           PORTAL.RADAR_FN_ADM_USOS('vista', v.id_vista) AS usos,
+           PORTAL.RADAR_FN_ADM_PAGINAS('vista', v.id_vista) AS paginas
       FROM PORTAL.RADAR_TC_VISTA v WITH (NOLOCK)
      ORDER BY v.activo DESC, v.posicion, v.nombre_vista;
 
     SELECT s.id_seccion, s.id_vista, s.nombre_seccion, s.desc_seccion, s.comentario, s.color_border, s.color_background,
            s.es_principal, s.posicion, s.fec_ini, s.fec_fin, s.activo, s.fec_act, s.usr_act,
            (SELECT COUNT(*) FROM PORTAL.RADAR_TC_GRUPO_NOTICIA g WITH (NOLOCK) WHERE g.id_seccion = s.id_seccion AND g.activo = 1) AS hijos_activos,
-           PORTAL.RADAR_FN_ADM_USOS('seccion', s.id_seccion) AS usos
+           PORTAL.RADAR_FN_ADM_USOS('seccion', s.id_seccion) AS usos,
+           PORTAL.RADAR_FN_ADM_PAGINAS('seccion', s.id_seccion) AS paginas
       FROM PORTAL.RADAR_TC_SECCION s WITH (NOLOCK)
      ORDER BY s.activo DESC, s.posicion, s.nombre_seccion;
 
     SELECT g.id_gpo_noticia, g.id_seccion, g.nombre_gpo_noticia, g.desc_gpo_noticia, g.es_principal, g.posicion,
            g.fec_ini, g.fec_fin, g.activo, g.fec_act, g.usr_act,
            (SELECT COUNT(*) FROM PORTAL.RADAR_TC_NOTICIA n WITH (NOLOCK) WHERE n.id_grupo_noticia = g.id_gpo_noticia AND n.activo = 1) AS hijos_activos,
-           PORTAL.RADAR_FN_ADM_USOS('grupo', g.id_gpo_noticia) AS usos
+           PORTAL.RADAR_FN_ADM_USOS('grupo', g.id_gpo_noticia) AS usos,
+           PORTAL.RADAR_FN_ADM_PAGINAS('grupo', g.id_gpo_noticia) AS paginas
       FROM PORTAL.RADAR_TC_GRUPO_NOTICIA g WITH (NOLOCK)
      ORDER BY g.activo DESC, g.posicion, g.nombre_gpo_noticia;
+
+    -- Páginas activas del editor (para filtrar el árbol por uso)
+    SELECT p.id_pagina, p.nombre_pagina, CAST(CASE WHEN p.id_version_publicada IS NULL THEN 0 ELSE 1 END AS BIT) AS publicada
+      FROM PORTAL.RADAR_TC_PAGINA p WITH (NOLOCK)
+     WHERE p.activo = 1
+     ORDER BY p.nombre_pagina;
 END;
 GO
 

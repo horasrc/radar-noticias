@@ -443,7 +443,7 @@ namespace Radar.Servicios
         }
 
         private static readonly HashSet<string> NoCopiar = new HashSet<string>
-            { "HijosActivos", "Usos", "Activo", "FecAct", "UsrAct", "Pendiente" };
+            { "HijosActivos", "Usos", "Activo", "FecAct", "UsrAct", "Pendiente", "Paginas" };
 
         private static void CopiarDatos<T>(T origen, T destino)
         {

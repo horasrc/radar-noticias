@@ -221,6 +221,7 @@ sin tablas nuevas), `Controllers\NoticiasController.cs`, `Data\NoticiasRepositor
 - **Plantillas:** editor HTML con menú de comodines, esqueletos iniciales y las mismas tres vistas previas.
 - **Acciones:** tipos de objeto (clase Modal, Modal_Popup, Vista, Link, Vacio) y objetos, con campos según la clase.
 - **Iconos y colores:** catálogos `RADAR_TC_ICONO` / `RADAR_TC_COLOR` que alimentan los selectores.
+- **Filtro por uso en páginas** (árbol de Estructura): *Todas*, *Sin usar en ninguna página*, *Usadas en alguna página* o *Usadas en la página…* (cada página activa del editor; las no publicadas dicen "borrador"). Sale de `RADAR_FN_ADM_PAGINAS` (07): un grupo cuenta como usado también donde está colocada su sección. Los padres que no cumplen el filtro se ven atenuados como contexto; al pasar el mouse sobre un elemento se ven las páginas donde aparece.
 - **Reglas:** pestaña con las reglas de validación (campos, longitudes y errores 50100–50119).
 - **Integración con P2:** la paleta trae lo nuevo (botón "Recargar"); el panel de propiedades de un bloque de grupo
   o de sección lista sus noticias y permite cambiarles la acción.

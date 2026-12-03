@@ -27,7 +27,7 @@ namespace Radar.Data
 
         public AdmArbol Arbol()
         {
-            var r = new AdmArbol { Vistas = new List<AdmVista>(), Secciones = new List<AdmSeccion>(), Grupos = new List<AdmGrupo>() };
+            var r = new AdmArbol { Vistas = new List<AdmVista>(), Secciones = new List<AdmSeccion>(), Grupos = new List<AdmGrupo>(), Paginas = new List<AdmOpcion>() };
             Ejecutar("PORTAL.RADAR_SP_ADM_ARBOL", null, dr =>
             {
                 while (dr.Read())
@@ -51,6 +51,9 @@ namespace Radar.Data
                         IdGrupo = Long(dr, "id_gpo_noticia"), IdSeccion = Long(dr, "id_seccion"),
                         Nombre = Str(dr, "nombre_gpo_noticia"), Descripcion = Str(dr, "desc_gpo_noticia")
                     }, true));
+                if (dr.NextResult())
+                    while (dr.Read())
+                        r.Paginas.Add(new AdmOpcion { Id = Long(dr, "id_pagina"), Nombre = Str(dr, "nombre_pagina"), Activo = Bool(dr, "publicada") });
             });
             return r;
         }
@@ -433,6 +436,7 @@ namespace Radar.Data
             e.UsrAct = Str(dr, "usr_act");
             if (conHijos) e.HijosActivos = Int(dr, "hijos_activos");
             e.Usos = Int(dr, "usos");
+            if (conHijos) e.Paginas = Str(dr, "paginas");
             return e;
         }
     }

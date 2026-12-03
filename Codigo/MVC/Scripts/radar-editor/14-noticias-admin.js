@@ -43,6 +43,7 @@
             var $arbol = $('#rnArbol'), $det = $('#rnDetalle');
             $('#rnArbolBuscar').on('input', function () { A.filtro = $.trim($(this).val()).toLowerCase(); A.pintarArbol(); });
             $('#rnArbolInactivos').on('change', function () { A.inactivos = $(this).is(':checked'); A.pintarArbol(); });
+            $('#rnArbolUso').on('change', function () { A.uso = $(this).val(); A.pintarArbol(); });
             $('#rnNuevaVista').on('click', function () { A.seleccionar({ tipo: 'vista', nuevo: true }); });
 
             $arbol.on('click', '.rn-nodo', function (e) {
@@ -126,6 +127,7 @@
                 pendientes--;
                 if (pendientes === 0) {
                     RN.ui.catalogos(A.cat.Iconos, A.cat.Colores);
+                    A.pintarFiltroUso();
                     A.pintarArbol();
                     if (RN.catalogos) { RN.catalogos.refrescar(); }
                     if (RE.shell) { RE.shell.refrescar(); }
@@ -157,31 +159,67 @@
         // ------------------------------------------------------------------
         // Árbol
         // ------------------------------------------------------------------
+        /** Opciones del filtro por uso: todas, sin usar, en alguna página o en una página en particular. */
+        pintarFiltroUso: function () {
+            var $s = $('#rnArbolUso'), actual = A.uso || '', pags = A.arbol.Paginas || [];
+            var h = '<option value="">Todas (usadas y sin usar)</option>' +
+                '<option value="sin">Sin usar en ninguna página</option>' +
+                '<option value="con">Usadas en alguna página</option>';
+            if (pags.length) {
+                h += '<optgroup label="Usadas en la página…">';
+                for (var i = 0; i < pags.length; i++) {
+                    h += '<option value="p' + pags[i].Id + '">' + U.escapar(pags[i].Nombre) + (pags[i].Activo ? '' : ' (borrador)') + '</option>';
+                }
+                h += '</optgroup>';
+            }
+            $s.html(h).val(actual);
+            if ($s.val() !== actual) { A.uso = ''; $s.val(''); }
+        },
+
+        /** ¿El elemento cumple el filtro de uso en páginas? */
+        cumpleUso: function (x) {
+            var u = A.uso || '', ps = x.Paginas ? String(x.Paginas).split(',') : [];
+            if (!u) { return true; }
+            if (u === 'sin') { return ps.length === 0; }
+            if (u === 'con') { return ps.length > 0; }
+            return ps.indexOf(u.substring(1)) >= 0;
+        },
+
+        /** Nombres de las páginas donde se ve un elemento (para el título del nodo). */
+        nombresPaginas: function (x) {
+            var ps = x.Paginas ? String(x.Paginas).split(',') : [], r = [];
+            for (var i = 0; i < ps.length; i++) {
+                var p = U.buscar(A.arbol.Paginas || [], function (y) { return String(y.Id) === ps[i]; });
+                r.push(p ? p.Nombre : '#' + ps[i]);
+            }
+            return r;
+        },
+
         pintarArbol: function () {
             if (!A.arbol) { return; }
-            var f = A.filtro, html = '', i, j, k, total = 0;
+            var f = A.filtro, html = '', i, j, k, total = 0, conUso = !!A.uso;
             var ve = function (x) { return A.inactivos || x.Activo; };
             var coincide = function (x) { return !f || (x.Nombre + ' ' + (x.Descripcion || '')).toLowerCase().indexOf(f) >= 0; };
-
+            // Un elemento se muestra si cumple el texto Y el uso; sus padres aparecen atenuados como contexto.
             for (i = 0; i < A.arbol.Vistas.length; i++) {
-                var v = A.arbol.Vistas[i], hs = '', vOk = coincide(v);
+                var v = A.arbol.Vistas[i], hs = '', vT = coincide(v), vOk = vT && A.cumpleUso(v);
                 if (!ve(v)) { continue; }
                 for (j = 0; j < A.arbol.Secciones.length; j++) {
-                    var s = A.arbol.Secciones[j], hg = '', sOk = vOk || coincide(s);
+                    var s = A.arbol.Secciones[j], hg = '', sT = vT || coincide(s), sOk = sT && A.cumpleUso(s);
                     if (s.IdVista !== v.IdVista || !ve(s)) { continue; }
                     for (k = 0; k < A.arbol.Grupos.length; k++) {
                         var g = A.arbol.Grupos[k];
                         if (g.IdSeccion !== s.IdSeccion || !ve(g)) { continue; }
-                        if (!sOk && !coincide(g)) { continue; }
+                        if (!(sT || coincide(g)) || !A.cumpleUso(g)) { continue; }
                         hg += '<li>' + A.nodo('grupo', g.IdGrupo, g, g.HijosActivos + ' noticias') + '</li>';
                     }
                     if (!sOk && !hg) { continue; }
-                    hs += '<li>' + A.nodo('seccion', s.IdSeccion, s, s.HijosActivos + ' grupos') +
+                    hs += '<li>' + A.nodo('seccion', s.IdSeccion, s, s.HijosActivos + ' grupos', conUso && !sOk) +
                         (hg ? '<ul>' + hg + '</ul>' : '') + '</li>';
                 }
                 if (!vOk && !hs) { continue; }
                 total++;
-                html += '<li>' + A.nodo('vista', v.IdVista, v, v.HijosActivos + ' secciones') + (hs ? '<ul>' + hs + '</ul>' : '') + '</li>';
+                html += '<li>' + A.nodo('vista', v.IdVista, v, v.HijosActivos + ' secciones', conUso && !vOk) + (hs ? '<ul>' + hs + '</ul>' : '') + '</li>';
             }
             // Secciones cuya vista no existe (datos viejos)
             var huerfanas = '';
@@ -195,12 +233,14 @@
                 : '<div class="small text-secondary p-2">Sin resultados</div>');
         },
 
-        nodo: function (tipo, id, x, cuenta) {
+        nodo: function (tipo, id, x, cuenta, soloContexto) {
             var sel = A.sel && !A.sel.nuevo && A.sel.tipo === tipo && A.sel.id === id;
             var color = tipo === 'seccion' && (x.ColorBorder || x.ColorBackground)
                 ? '<span class="rn-muestra" style="border-color:' + U.escapar(x.ColorBorder || '#c6c6c6') + ';background:' + U.escapar(x.ColorBackground || '#fff') + '"></span>' : '';
             var mas = { vista: 'Agregar sección', seccion: 'Agregar grupo', grupo: 'Agregar noticia' }[tipo];
-            return '<div class="rn-nodo' + (sel ? ' rn-sel' : '') + (x.Activo ? '' : ' rn-inactivo') + '" role="treeitem" tabindex="0"' +
+            var pags = A.nombresPaginas(x);
+            return '<div class="rn-nodo' + (sel ? ' rn-sel' : '') + (x.Activo ? '' : ' rn-inactivo') + (soloContexto ? ' rn-contexto' : '') + '" role="treeitem" tabindex="0"' +
+                ' title="' + U.escapar(pags.length ? 'Se ve en: ' + pags.join(', ') : 'No se usa en ninguna página') + '"' +
                 ' data-tipo="' + tipo + '" data-id="' + id + '" aria-selected="' + sel + '">' +
                 '<i class="bi ' + ICONOS[tipo] + ' rn-nodo-ico"></i>' + color +
                 '<span class="rn-nodo-nombre">' + U.escapar(x.Nombre) + '</span>' +

@@ -23,6 +23,8 @@ namespace Radar.Models.Noticias
         public int HijosActivos { get; set; }
         /// <summary>Bloques de páginas del editor que apuntan a él, o noticias que lo usan.</summary>
         public int Usos { get; set; }
+        /// <summary>Páginas del editor donde se ve (ids separados por coma); vacío = en ninguna.</summary>
+        public string Paginas { get; set; }
         /// <summary>P8: cambios sin publicar (nuevo, modificar, activar, desactivar), separados por coma.</summary>
         public string Pendiente { get; set; }
     }
@@ -59,6 +61,8 @@ namespace Radar.Models.Noticias
         public List<AdmVista> Vistas { get; set; }
         public List<AdmSeccion> Secciones { get; set; }
         public List<AdmGrupo> Grupos { get; set; }
+        /// <summary>Páginas activas del editor (Activo = publicada), para filtrar el árbol por uso.</summary>
+        public List<AdmOpcion> Paginas { get; set; }
     }
 
     public class AdmPlantilla : AdmElemento

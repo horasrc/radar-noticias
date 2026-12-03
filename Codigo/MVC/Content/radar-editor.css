@@ -708,3 +708,7 @@ body.re-eligiendo-destino .re-bloque { cursor: crosshair; outline: 2px dashed #7
 .ra-ico-verde i { color: #1e7b34; }
 .ra-ico-rojo i { color: var(--radar-accion); }
 .ra-ico-morado i { color: #7c3aed; }
+
+/* Árbol filtrado por uso: padres que solo se muestran como contexto */
+.rn-nodo.rn-contexto { opacity: .5; }
+
