@@ -443,11 +443,11 @@
                     '<td class="small">' + U.escapar(n.NombreObjeto) + '<div class="text-secondary">' + U.escapar(n.TipoObjeto) + '</div>' +
                     (n.IdEncuesta ? '<div class="rn-destino-linea"><i class="bi bi-ui-checks"></i> ' + U.escapar(n.NombreEncuesta || 'Encuesta #' + n.IdEncuesta) + '</div>' : '') + '</td>' +
                     '<td class="small">' + rel + '</td>' +
-                    '<td class="text-end text-nowrap">' +
-                    '<button type="button" class="btn btn-sm btn-link rn-not-editar" data-id="' + n.IdNoticia + '" title="Editar"><i class="bi bi-pencil"></i></button>' +
-                    '<button type="button" class="btn btn-sm btn-link rn-not-duplicar" data-id="' + n.IdNoticia + '" title="Duplicar (por ejemplo, para otra persona)"><i class="bi bi-files"></i></button>' +
-                    '<button type="button" class="btn btn-sm btn-link rn-not-activar" data-id="' + n.IdNoticia + '" data-activo="' + (n.Activo ? '0' : '1') + '" title="' + (n.Activo ? 'Desactivar' : 'Activar') + '">' +
-                    '<i class="bi ' + (n.Activo ? 'bi-eye-slash' : 'bi-eye') + '"></i></button></td></tr>';
+                    '<td class="text-end"><div class="ra-iconos">' +
+                    '<button type="button" class="ra-ico rn-not-editar" data-id="' + n.IdNoticia + '" title="Editar" aria-label="Editar la noticia ' + n.IdNoticia + '"><i class="bi bi-pencil"></i></button>' +
+                    '<button type="button" class="ra-ico ra-ico-azul rn-not-duplicar" data-id="' + n.IdNoticia + '" title="Duplicar (por ejemplo, para otra persona)" aria-label="Duplicar la noticia ' + n.IdNoticia + '"><i class="bi bi-files"></i></button>' +
+                    '<button type="button" class="ra-ico ' + (n.Activo ? 'ra-ico-rojo' : 'ra-ico-verde') + ' rn-not-activar" data-id="' + n.IdNoticia + '" data-activo="' + (n.Activo ? '0' : '1') + '" title="' + (n.Activo ? 'Desactivar' : 'Activar') + '" aria-label="' + (n.Activo ? 'Desactivar' : 'Activar') + ' la noticia ' + n.IdNoticia + '">' +
+                    '<i class="bi ' + (n.Activo ? 'bi-eye-slash' : 'bi-eye') + '"></i></button></div></td></tr>';
             }
             var $t = $('#rnDetalle .rn-tabla-noticias tbody');
             $t.html(html || '<tr><td colspan="7" class="text-secondary small">Este grupo aún no tiene noticias. Usa "Nueva noticia".</td></tr>');

@@ -166,7 +166,7 @@
                     $tr.append($('<td class="text-end"></td>').text(h.Total + (esPagina ? ' bloques' : '')));
                     $tr.append($('<td class="text-end"></td>').text(h.Personas == null ? '–' : h.Personas));
                     $tr.append($('<td class="text-end"></td>').append(esPagina ? '' :
-                        $('<button type="button" class="btn btn-sm btn-outline-secondary ra-ver-pub"><i class="bi bi-list-ul me-1"></i>Ver</button>')
+                        $('<button type="button" class="ra-ico ra-ico-azul ra-ver-pub" title="Ver los cambios de esta publicación" aria-label="Ver los cambios de esta publicación"><i class="bi bi-list-ul"></i></button>')
                             .attr('data-id', h.Id).attr('data-texto', U.formatoFecha(h.FecCrea) + ' · ' + h.Comentario)));
                     $tb.append($tr);
                 }

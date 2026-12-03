@@ -689,3 +689,22 @@ body.re-arrastre, body.re-arrastre * { cursor: grabbing !important; }
 .rn-flecha-destino { color: #7c3aed; font-size: .75rem; }
 body.re-eligiendo-destino .re-bloque { cursor: crosshair; outline: 2px dashed #7c3aed; outline-offset: 2px; }
 .rn-sel-encuesta option { padding: .2rem .4rem; }
+
+/* ---------- Íconos de acción de las tablas: botones cuadrados con borde ---------- */
+.ra-iconos { display: inline-flex; gap: .3rem; justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
+.ra-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0;
+    border: 1px solid #3a3a3c; border-radius: 6px; background: #fff;
+    color: #1d1d1f; font-size: .95rem; line-height: 1;
+    transition: background-color .12s, box-shadow .12s;
+}
+.ra-ico:hover { background: #f4f4f5; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.ra-ico:focus-visible { outline: 2px solid var(--radar-accion); outline-offset: 1px; }
+.ra-ico:disabled { opacity: .45; cursor: not-allowed; }
+.ra-ico-sm { width: 26px; height: 26px; font-size: .82rem; }
+.ra-ico-azul i { color: #1a56c4; }
+.ra-ico-naranja i { color: #e07b00; }
+.ra-ico-verde i { color: #1e7b34; }
+.ra-ico-rojo i { color: var(--radar-accion); }
+.ra-ico-morado i { color: #7c3aed; }

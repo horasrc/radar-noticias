@@ -84,10 +84,14 @@
                 $tr.append($('<td class="small text-nowrap"></td>').text(U.formatoFecha(u.FecIni).substring(0, 10) + ' – ' +
                     (u.FecFin && U.formatoFecha(u.FecFin).indexOf('2999') < 0 ? U.formatoFecha(u.FecFin).substring(0, 10) : 'sin fin')));
                 $tr.append('<td>' + (u.Activo ? '<span class="badge text-bg-success">Activo</span>' : '<span class="badge text-bg-secondary">Inactivo</span>') + '</td>');
-                $tr.append($('<td class="text-end text-nowrap"></td>')
-                    .append($('<button type="button" class="btn btn-sm btn-outline-secondary ra-rol-editar me-1">Editar</button>').attr('data-id', u.IdUsuarioRol))
-                    .append($('<button type="button" class="btn btn-sm btn-outline-secondary ra-rol-activar"></button>')
-                        .attr('data-id', u.IdUsuarioRol).attr('data-activo', u.Activo ? '0' : '1').text(u.Activo ? 'Desactivar' : 'Activar')));
+                $tr.append($('<td class="text-end"></td>').append($('<div class="ra-iconos"></div>')
+                    .append($('<button type="button" class="ra-ico ra-rol-editar" title="Editar"><i class="bi bi-pencil"></i></button>')
+                        .attr('data-id', u.IdUsuarioRol).attr('aria-label', 'Editar el rol de ' + u.Usuario))
+                    .append($('<button type="button" class="ra-ico ra-rol-activar"></button>')
+                        .addClass(u.Activo ? 'ra-ico-rojo' : 'ra-ico-verde')
+                        .attr('data-id', u.IdUsuarioRol).attr('data-activo', u.Activo ? '0' : '1')
+                        .attr('title', u.Activo ? 'Desactivar' : 'Activar').attr('aria-label', (u.Activo ? 'Desactivar' : 'Activar') + ' el rol de ' + u.Usuario)
+                        .html('<i class="bi ' + (u.Activo ? 'bi-person-dash' : 'bi-person-check') + '"></i>'))));
                 $tb.append($tr);
             }
             if (!$tb.children().length) { $tb.append('<tr><td colspan="6" class="text-center text-secondary py-3">Sin personas con rol.</td></tr>'); }

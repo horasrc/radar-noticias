@@ -110,10 +110,10 @@
                         (esGrupo ? '' : ' · ' + U.escapar(n.NombreGrupo)) + '</span>' +
                         (RN.textoDestino(n) ? '<span class="d-block rn-destino-linea text-truncate" title="Se conecta con"><i class="bi bi-bezier2"></i> ' + U.escapar(RN.textoDestino(n)) + '</span>' : '') +
                         RN.marcaPendiente(n.Pendiente) + '</span>' +
-                        '<button type="button" class="btn btn-sm btn-link p-0 re-prop-conectar" data-noticia="' + n.IdNoticia + '" data-nombre="' + U.escapar(n.Val1 || n.Val2 || '') + '" title="Conectar con una vista, sección o grupo" aria-label="Conectar la noticia ' + n.IdNoticia + '">' +
+                        '<span class="ra-iconos"><button type="button" class="ra-ico ra-ico-sm ra-ico-morado re-prop-conectar" data-noticia="' + n.IdNoticia + '" data-nombre="' + U.escapar(n.Val1 || n.Val2 || '') + '" title="Conectar con una vista, sección o grupo" aria-label="Conectar la noticia ' + n.IdNoticia + '">' +
                         '<i class="bi bi-bezier2"></i></button>' +
-                        '<button type="button" class="btn btn-sm btn-link p-0 re-prop-asignar" data-noticia="' + n.IdNoticia + '" title="Cambiar la acción de esta noticia" aria-label="Cambiar la acción de la noticia ' + n.IdNoticia + '">' +
-                        '<i class="bi bi-pencil-square"></i></button></li>';
+                        '<button type="button" class="ra-ico ra-ico-sm ra-ico-naranja re-prop-asignar" data-noticia="' + n.IdNoticia + '" title="Cambiar la acción de esta noticia" aria-label="Cambiar la acción de la noticia ' + n.IdNoticia + '">' +
+                        '<i class="bi bi-lightning-charge"></i></button></span></li>';
                 }
                 if (!html) { html = '<li class="text-secondary">Sin noticias activas. Créalas en el administrador.</li>'; }
                 else if (d.Total > d.Filas.length) { html += '<li class="text-secondary pt-1">… y ' + (d.Total - d.Filas.length) + ' más (de todas las personas).</li>'; }
