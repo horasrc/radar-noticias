@@ -25,10 +25,13 @@ GO
 IF COL_LENGTH(N'PORTAL.RADAR_TC_NOTICIA', N'id_estructura') IS NULL
     ALTER TABLE [PORTAL].[RADAR_TC_NOTICIA] ADD [id_estructura] BIGINT NULL;
 GO
-IF COL_LENGTH(N'PORTAL.RADAR_TC_PATRON_NOTICIA', N'id_estructura') IS NULL
+-- Las tablas de los procesos (patrón y paso) pueden no existir en algunos ambientes: si no están, se omiten.
+IF OBJECT_ID(N'PORTAL.RADAR_TC_PATRON_NOTICIA', N'U') IS NOT NULL
+   AND COL_LENGTH(N'PORTAL.RADAR_TC_PATRON_NOTICIA', N'id_estructura') IS NULL
     ALTER TABLE [PORTAL].[RADAR_TC_PATRON_NOTICIA] ADD [id_estructura] BIGINT NULL;
 GO
-IF COL_LENGTH(N'PORTAL.RADAR_STG_NOTICIA', N'id_estructura') IS NULL
+IF OBJECT_ID(N'PORTAL.RADAR_STG_NOTICIA', N'U') IS NOT NULL
+   AND COL_LENGTH(N'PORTAL.RADAR_STG_NOTICIA', N'id_estructura') IS NULL
     ALTER TABLE [PORTAL].[RADAR_STG_NOTICIA] ADD [id_estructura] BIGINT NULL;
 GO
 
@@ -78,6 +81,19 @@ BEGIN
         (N'Clima laboral trimestral', N'Ejemplo: encuesta interna para colaboradores'),
         (N'Evaluación de la campaña Navidad', N'Ejemplo: qué tan útil fue la campaña'),
         (N'Necesidades de capacitación', N'Ejemplo: temas que el equipo quiere reforzar');
+END;
+GO
+
+--=============================================================================
+-- Requisito del SP del portal: la función PORTAL.fn_obtieneOnclic de la versión v16 (7 parámetros).
+-- Si la base tiene otra versión, NO se toca el SP del portal (se salta hasta el final del script)
+-- y se avisa: hay que alinear primero la base con los scripts v16 de noticias.
+--=============================================================================
+IF (SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID(N'PORTAL.fn_obtieneOnclic') AND parameter_id > 0) <> 7
+BEGIN
+    DECLARE @n INT = (SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID(N'PORTAL.fn_obtieneOnclic') AND parameter_id > 0);
+    RAISERROR(N'AVISO: PORTAL.fn_obtieneOnclic tiene %d parámetro(s) y el SP v16 espera 7. No se modificó RADAR_SP_GET_NOTICIAS_SECCION. Las columnas y la tabla de encuestas sí quedaron. Revisa la versión de los scripts de noticias de esta base antes de cambiar el SP del portal.', 10, 1, @n) WITH NOWAIT;
+    SET NOEXEC ON;
 END;
 GO
 
@@ -194,4 +210,7 @@ WHERE
 	AND a.id_origen = @origenID
 	AND (@estructuraID IS NULL OR a.id_estructura IS NULL OR a.id_estructura = @estructuraID)
 END;
+GO
+
+SET NOEXEC OFF;
 GO
