@@ -68,7 +68,8 @@ BEGIN
           WHERE b.id_pagina = p.id_pagina AND b.activo = 1) AS total_bloques
     FROM PORTAL.RADAR_TC_PAGINA p WITH (NOLOCK)
     LEFT JOIN PORTAL.RADAR_TC_ORIGEN o WITH (NOLOCK) ON o.id_origen = p.id_origen
-    LEFT JOIN PORTAL.RADAR_TC_PUESTO pu WITH (NOLOCK) ON pu.clave_puesto = p.cve_puesto
+    OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = p.cve_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) pu
     LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA e WITH (NOLOCK) ON e.id_estructura = p.id_estructura
     LEFT JOIN PORTAL.RADAR_TC_NIVEL n WITH (NOLOCK) ON n.id_nivel = p.id_nivel
     LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA_PUESTO ep WITH (NOLOCK)
@@ -1155,10 +1156,12 @@ BEGIN
      WHERE activo = 1
      ORDER BY nombre_origen;
 
-    SELECT clave_puesto, nombre_puesto
-      FROM PORTAL.RADAR_TC_PUESTO WITH (NOLOCK)
+    -- Puestos de la sección 10 (no depende del catálogo RADAR_TC_PUESTO de los ejemplos v16)
+    SELECT clave_puesto, MIN(nombre_puesto) AS nombre_puesto
+      FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO WITH (NOLOCK)
      WHERE activo = 1
-     ORDER BY nombre_puesto;
+     GROUP BY clave_puesto
+     ORDER BY MIN(nombre_puesto);
 
     -- Sección 10: variantes por estructura + nivel + puesto
     SELECT id_estructura, nombre_estructura FROM PORTAL.RADAR_TC_ESTRUCTURA WITH (NOLOCK)
@@ -1242,7 +1245,8 @@ BEGIN
           JOIN PORTAL.RADAR_TC_ESTRUCTURA e WITH (NOLOCK) ON e.id_estructura = p.id_estructura
           LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA_PUESTO ep WITH (NOLOCK)
                  ON ep.id_estructura = p.id_estructura AND ep.clave_puesto = p.clave_puesto AND ep.activo = 1
-          LEFT JOIN PORTAL.RADAR_TC_PUESTO pu WITH (NOLOCK) ON pu.clave_puesto = p.clave_puesto
+          OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = p.clave_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) pu
          WHERE p.activo = 1
            AND (
                 (@registro IS NOT NULL AND p.registro = @registro AND (@idEstructura IS NULL OR p.id_estructura = @idEstructura))
@@ -1259,7 +1263,8 @@ BEGIN
         INSERT INTO @r
         SELECT TOP (20) u.registro, NULL, NULL, NULL, NULL, u.cve_puesto, p.nombre_puesto, u.cencos, NULL, 0
           FROM PORTAL.RADAR_TC_USUARIO u WITH (NOLOCK)
-          LEFT JOIN PORTAL.RADAR_TC_PUESTO p WITH (NOLOCK) ON p.clave_puesto = u.cve_puesto
+          OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = u.cve_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) p
          WHERE u.activo = 1
            AND u.registro IS NOT NULL
            AND (u.fec_fin IS NULL OR u.fec_fin >= GETDATE())

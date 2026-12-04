@@ -146,7 +146,8 @@ BEGIN
       LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA_PUESTO ep WITH (NOLOCK)
              ON ep.id_estructura = p.id_estructura AND ep.clave_puesto = p.clave_puesto AND ep.activo = 1
       LEFT JOIN PORTAL.RADAR_TC_NIVEL n WITH (NOLOCK) ON n.id_nivel = ep.id_nivel
-      LEFT JOIN PORTAL.RADAR_TC_PUESTO pu WITH (NOLOCK) ON pu.clave_puesto = p.clave_puesto
+      OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = p.clave_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) pu
      WHERE p.activo = 1 AND p.registro = @registro
      ORDER BY e.posicion, e.nombre_estructura;
 
@@ -182,7 +183,8 @@ BEGIN
       LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA_PUESTO ep WITH (NOLOCK)
              ON ep.id_estructura = p.id_estructura AND ep.clave_puesto = p.clave_puesto AND ep.activo = 1
       LEFT JOIN PORTAL.RADAR_TC_NIVEL n WITH (NOLOCK) ON n.id_nivel = ep.id_nivel
-      LEFT JOIN PORTAL.RADAR_TC_PUESTO pu WITH (NOLOCK) ON pu.clave_puesto = p.clave_puesto
+      OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = p.clave_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) pu
      WHERE p.activo = 1
        AND LEN(@texto) >= 3
        AND p.registro <> ISNULL(@registroReal, -1)
@@ -311,7 +313,8 @@ BEGIN
       JOIN PORTAL.RADAR_TC_ESTRUCTURA e ON e.id_estructura = p.id_estructura
       LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA_PUESTO ep
              ON ep.id_estructura = p.id_estructura AND ep.clave_puesto = p.clave_puesto AND ep.activo = 1
-      LEFT JOIN PORTAL.RADAR_TC_PUESTO pu ON pu.clave_puesto = p.clave_puesto
+      OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE cp.clave_puesto = p.clave_puesto ORDER BY cp.activo DESC, cp.id_estructura_puesto) pu
      WHERE p.activo = 1 AND p.registro = @registroEmulado AND p.id_estructura = @idEst;
 END;
 GO
@@ -406,7 +409,8 @@ BEGIN
            r.motivo, r.autorizado_por, r.fec_ini, r.fec_fin, r.activo, r.estado, r.fec_crea
       FROM r
       LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA qe WITH (NOLOCK) ON r.quien_tipo = 'estructura' AND qe.clave_estructura = r.quien_valor
-      LEFT JOIN PORTAL.RADAR_TC_PUESTO qpu WITH (NOLOCK) ON r.quien_tipo = 'puesto' AND CONVERT(VARCHAR(30), qpu.clave_puesto) = r.quien_valor
+      OUTER APPLY (SELECT TOP (1) cp.nombre_puesto FROM PORTAL.RADAR_TC_ESTRUCTURA_PUESTO cp WITH (NOLOCK)
+                    WHERE r.quien_tipo = 'puesto' AND CONVERT(VARCHAR(30), cp.clave_puesto) = r.quien_valor ORDER BY cp.activo DESC, cp.id_estructura_puesto) qpu
       OUTER APPLY (SELECT TOP (1) x.nombre FROM PORTAL.RADAR_TC_EMPLEADO_PLANTILLA x WITH (NOLOCK)
                     WHERE r.quien_tipo = 'registro' AND CONVERT(VARCHAR(30), x.registro) = r.quien_valor AND x.activo = 1) qp
       LEFT JOIN PORTAL.RADAR_TC_ESTRUCTURA oe WITH (NOLOCK) ON oe.id_estructura = r.obj_id_estructura
