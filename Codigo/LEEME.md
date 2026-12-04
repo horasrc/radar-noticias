@@ -158,8 +158,19 @@ Si falta una, al compilar sale "El tipo o el nombre del espacio de nombres 'Cach
 **Comprobar:** compilar (Ctrl+Shift+B) sin errores, hacer los pasos 4 a 7 y abrir `~/Diseno` con un
 Administrador RADAR: si se ve la barra lateral con sus enlaces, quedó listo.
 
-Pantallas de administración (rol Administrador RADAR): `~/Diseno` (P1), `~/Diseno/Editor?idPagina=N` (P2),
-`~/Permisos` (P5) y `~/Cargas` (P6); las tres primeras comparten una barra de navegación.
+Pantallas de administración. Todas comparten el encabezado y la barra lateral; cada quien ve en la barra
+solo las que su rol permite:
+
+| Pantalla | Dirección | Quién entra |
+|---|---|---|
+| Páginas (P1) | `~/Diseno` | Administrador RADAR y Staff de contenidos |
+| Editor de una página (P2) | `~/Diseno/Editor?idPagina=N` | Administrador RADAR y Staff (solo el administrador publica) |
+| Noticias (P7) | `~/Noticias` | Administrador, Staff y Gestor de grupos (el gestor solo ve sus grupos) |
+| Publicación de contenido (P8) | `~/Publicacion` | Administrador, Staff y Gestor (solo el administrador publica) |
+| Permisos de emulación (P5) | `~/Permisos` | Administrador RADAR |
+| Estructuras y puestos | `~/Estructuras` | Administrador RADAR |
+| Carga de plantilla (P6) | `~/Cargas` | Administrador RADAR |
+| Roles y accesos (P8) | `~/Roles` | Administrador RADAR |
 
 Las vistas `.cshtml` van en UTF-8 **con BOM**. Sin BOM, ASP.NET las leyó con la página de códigos
 de Windows y los acentos salieron dobles ("PÃ¡ginas"); si se editan, conservar la codificación.
