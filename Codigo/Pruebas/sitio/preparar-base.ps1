@@ -68,8 +68,8 @@ foreach ($n in 'noticias', 'procesos', 'noticias_d', 'procesos_d') {
     Invoke-Sql $destino
 }
 
-"== Editor, sección 10 y administrador de noticias (Codigo\SQL 01-08 y 11)"
-foreach ($f in '01_RADAR_editor_tablas', '02_RADAR_editor_datos', '03_RADAR_plantilla_tablas',
+"== Editor, sección 10 y administrador de noticias (Codigo\SQL 00-08 y 11)"
+foreach ($f in '00_RADAR_catalogos_iconos_colores', '01_RADAR_editor_tablas', '02_RADAR_editor_datos', '03_RADAR_plantilla_tablas',
                '04_RADAR_editor_sp', '05_RADAR_plantilla_sp', '06_RADAR_noticias_estructura',
                '07_RADAR_admin_noticias', '08_RADAR_publicacion_roles', '11_RADAR_estructuras_puestos') {
     "   $f"

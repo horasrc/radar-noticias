@@ -13,6 +13,7 @@ Implementa todo el diseño funcional v1:
 ```
 Codigo/
   SQL/                                (ejecutar en este orden)
+    00_RADAR_catalogos_iconos_colores.sql  solo si faltan: RADAR_TC_ICONO y RADAR_TC_COLOR (de los ejemplos v16 procesos)
     01_RADAR_editor_tablas.sql        5 tablas del editor + índices
     02_RADAR_editor_datos.sql         catálogo de la paleta (RADAR_TC_TIPO_BLOQUE)
     03_RADAR_plantilla_tablas.sql     11 tablas de la sección 10 + catálogos de estructura, nivel y puesto
@@ -60,7 +61,10 @@ Codigo/
 
 ## Instalación
 
-1. Ejecutar en orden `01` → `08` y luego `11` sobre `INT_COMER` (descomentar el `USE`).
+1. Ejecutar en orden `00`, `01` → `08` y luego `11` sobre `INT_COMER` (descomentar el `USE`).
+   `00` crea y llena los catálogos de iconos y colores (`RADAR_TC_ICONO`, `RADAR_TC_COLOR`) solo si la base
+   no los tiene; vienen de los ejemplos v16 de procesos y los usa el Administrador de noticias. RADAR ya no
+   necesita `RADAR_TC_PUESTO` (también de procesos): los nombres de puesto salen de `RADAR_TC_ESTRUCTURA_PUESTO`.
    Si se usa `sqlcmd`, agregar `-I` (QUOTED_IDENTIFIER ON); los índices filtrados lo exigen.
    SSMS ya lo trae encendido. `03` trae los puestos por estructura leídos de la foto de la plantilla:
    **validarlos contra la fuente oficial** (faltan las claves de Director General y Ej Jr de Seguros BDM).
