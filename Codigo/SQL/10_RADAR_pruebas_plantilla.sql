@@ -305,7 +305,8 @@ DELETE FROM PORTAL.RADAR_TC_PAGINA         WHERE id_pagina IN (@p1, @p2);
 PRINT '--- 13. Noticias por estructura (compatibilidad)';
 DECLARE @not TABLE (id_seccion BIGINT, nombre_seccion NVARCHAR(150), desc_seccion NVARCHAR(150), id_grupo_noticia BIGINT, id_noticia BIGINT,
                     id_tipo_objeto BIGINT, nombre_objeto NVARCHAR(250), desc_objeto NVARCHAR(500), detalle_plantilla NVARCHAR(MAX),
-                    noticia_padre BIGINT, brd_seccion NVARCHAR(20), bkg_seccion VARCHAR(20));
+                    noticia_padre BIGINT, brd_seccion NVARCHAR(20), bkg_seccion VARCHAR(20),
+                    id_vista_destino INT, id_seccion_destino INT, id_grupo_destino INT, id_encuesta INT);   -- Requisito1
 DECLARE @n1 INT, @n2 INT;
 INSERT INTO @not EXEC PORTAL.RADAR_SP_GET_NOTICIAS_SECCION @numEmpleadoReal = 99999999, @cvePuesto = 200100, @cencos = 99, @seccionID = 2, @origenID = 1;
 SELECT @n1 = COUNT(*) FROM @not; DELETE FROM @not;

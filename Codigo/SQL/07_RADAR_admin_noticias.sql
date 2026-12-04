@@ -135,6 +135,36 @@ END;
 GO
 
 --=============================================================================
+-- Requisito1 · punto 2: encuestas
+--   ¿La acción es de tipo ENCUESTA DINAMICA? (por nombre del tipo de objeto;
+--   acepta "ENCUESTA DINAMICA", "ENCUESTA_DINAMICA" y con acento).
+--=============================================================================
+CREATE OR ALTER FUNCTION [PORTAL].[RADAR_FN_ADM_ES_ENCUESTA] (@idObjeto BIGINT)
+RETURNS BIT
+AS
+BEGIN
+    RETURN (SELECT CAST(CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END AS BIT)
+              FROM PORTAL.RADAR_TC_OBJETO o
+              JOIN PORTAL.RADAR_TC_TIPO_OBJETO t ON t.id_tipo_objeto = o.id_tipo_objeto
+             WHERE o.id_objeto = @idObjeto
+               AND REPLACE(REPLACE(UPPER(t.nombre_tipo_objeto), N'_', N' '), N'Á', N'A') = N'ENCUESTA DINAMICA');
+END;
+GO
+
+-- Encuestas que se pueden elegir. Hoy lee la tabla de ejemplo RADAR_TC_ENCUESTA (06);
+-- para el módulo de encuestas real, cambiar SOLO este SELECT (mismas columnas id, nombre, descripcion, activo).
+CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_ENCUESTAS]
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT id_encuesta AS id, nombre_encuesta AS nombre, desc_encuesta AS descripcion,
+           CAST(CASE WHEN activo = 1 AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE() THEN 1 ELSE 0 END AS BIT) AS activo
+      FROM PORTAL.RADAR_TC_ENCUESTA WITH (NOLOCK)
+     ORDER BY activo DESC, nombre_encuesta;
+END;
+GO
+
+--=============================================================================
 -- Catálogos para armar noticias
 --   RS1 plantillas · RS2 tipos de objeto · RS3 objetos · RS4 iconos · RS5 colores
 --   RS6 orígenes · RS7 consultas
@@ -182,36 +212,6 @@ BEGIN
 
     -- Requisito1 · punto 2: encuestas para el selector de ENCUESTA DINAMICA
     EXEC PORTAL.RADAR_SP_ADM_ENCUESTAS;
-END;
-GO
-
---=============================================================================
--- Requisito1 · punto 2: encuestas
---   ¿La acción es de tipo ENCUESTA DINAMICA? (por nombre del tipo de objeto;
---   acepta "ENCUESTA DINAMICA", "ENCUESTA_DINAMICA" y con acento).
---=============================================================================
-CREATE OR ALTER FUNCTION [PORTAL].[RADAR_FN_ADM_ES_ENCUESTA] (@idObjeto BIGINT)
-RETURNS BIT
-AS
-BEGIN
-    RETURN (SELECT CAST(CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END AS BIT)
-              FROM PORTAL.RADAR_TC_OBJETO o
-              JOIN PORTAL.RADAR_TC_TIPO_OBJETO t ON t.id_tipo_objeto = o.id_tipo_objeto
-             WHERE o.id_objeto = @idObjeto
-               AND REPLACE(REPLACE(UPPER(t.nombre_tipo_objeto), N'_', N' '), N'Á', N'A') = N'ENCUESTA DINAMICA');
-END;
-GO
-
--- Encuestas que se pueden elegir. Hoy lee la tabla de ejemplo RADAR_TC_ENCUESTA (06);
--- para el módulo de encuestas real, cambiar SOLO este SELECT (mismas columnas id, nombre, descripcion, activo).
-CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_ENCUESTAS]
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SELECT id_encuesta AS id, nombre_encuesta AS nombre, desc_encuesta AS descripcion,
-           CAST(CASE WHEN activo = 1 AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE() THEN 1 ELSE 0 END AS BIT) AS activo
-      FROM PORTAL.RADAR_TC_ENCUESTA WITH (NOLOCK)
-     ORDER BY activo DESC, nombre_encuesta;
 END;
 GO
 

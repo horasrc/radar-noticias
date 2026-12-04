@@ -86,9 +86,7 @@ BEGIN
             CHECK ([operacion] IN ('nuevo','crear','modificar','activar','desactivar','accion')),
         CONSTRAINT [CK_RADAR_TC_CAMBIO_CONTENIDO_estado]
             CHECK ([estado] IN ('pendiente','publicado','descartado')),
-        CONSTRAINT [CK_RADAR_TC_CAMBIO_CONTENIDO_json] CHECK ([datos_json] IS NULL OR ISJSON([datos_json]) = 1),
-        CONSTRAINT [FK_RADAR_TC_CAMBIO_CONTENIDO_publicacion] FOREIGN KEY ([id_publicacion])
-            REFERENCES [PORTAL].[RADAR_TC_PUBLICACION_CONTENIDO] ([id_publicacion])
+        CONSTRAINT [CK_RADAR_TC_CAMBIO_CONTENIDO_json] CHECK ([datos_json] IS NULL OR ISJSON([datos_json]) = 1)
     );
 END;
 GO
@@ -159,7 +157,6 @@ BEGIN
         [fec_crea]       DATETIME2(7)   NOT NULL CONSTRAINT [DF_RADAR_TC_USUARIO_ROL_fec_crea] DEFAULT (GETDATE()),
         [usr_crea]       VARCHAR(50)    NOT NULL,
         CONSTRAINT [PK_RADAR_TC_USUARIO_ROL] PRIMARY KEY CLUSTERED ([id_usuario_rol] ASC),
-        CONSTRAINT [FK_RADAR_TC_USUARIO_ROL_rol] FOREIGN KEY ([id_rol]) REFERENCES [PORTAL].[RADAR_TC_ROL] ([id_rol]),
         CONSTRAINT [CK_RADAR_TC_USUARIO_ROL_fechas] CHECK ([fec_fin] >= [fec_ini]),
         CONSTRAINT [CK_RADAR_TC_USUARIO_ROL_usuario] CHECK (LEN(LTRIM(RTRIM([usuario]))) > 0)
     );
@@ -180,9 +177,7 @@ BEGIN
         [id_gpo_noticia] BIGINT        NOT NULL,
         [fec_crea]       DATETIME2(7)  NOT NULL CONSTRAINT [DF_RADAR_TC_USUARIO_ROL_GRUPO_fec_crea] DEFAULT (GETDATE()),
         [usr_crea]       VARCHAR(50)   NOT NULL,
-        CONSTRAINT [PK_RADAR_TC_USUARIO_ROL_GRUPO] PRIMARY KEY CLUSTERED ([id_usuario_rol], [id_gpo_noticia]),
-        CONSTRAINT [FK_RADAR_TC_USUARIO_ROL_GRUPO_rol] FOREIGN KEY ([id_usuario_rol])
-            REFERENCES [PORTAL].[RADAR_TC_USUARIO_ROL] ([id_usuario_rol])
+        CONSTRAINT [PK_RADAR_TC_USUARIO_ROL_GRUPO] PRIMARY KEY CLUSTERED ([id_usuario_rol], [id_gpo_noticia])
     );
 END;
 GO
