@@ -85,23 +85,31 @@ END;
 GO
 
 --=============================================================================
--- Requisito del SP del portal: la función PORTAL.fn_obtieneOnclic de la versión v16 (7 parámetros).
--- Si la base tiene otra versión, NO se toca el SP del portal (se salta hasta el final del script)
--- y se avisa: hay que alinear primero la base con los scripts v16 de noticias.
---=============================================================================
-IF (SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID(N'PORTAL.fn_obtieneOnclic') AND parameter_id > 0) <> 7
-BEGIN
-    DECLARE @n INT = (SELECT COUNT(*) FROM sys.parameters WHERE object_id = OBJECT_ID(N'PORTAL.fn_obtieneOnclic') AND parameter_id > 0);
-    RAISERROR(N'AVISO: PORTAL.fn_obtieneOnclic tiene %d parámetro(s) y el SP v16 espera 7. No se modificó RADAR_SP_GET_NOTICIAS_SECCION. Las columnas y la tabla de encuestas sí quedaron. Revisa la versión de los scripts de noticias de esta base antes de cambiar el SP del portal.', 10, 1, @n) WITH NOWAIT;
-    SET NOEXEC ON;
-END;
-GO
-
---=============================================================================
--- RADAR_SP_GET_NOTICIAS_SECCION (v16 + @estructuraID)
+-- RADAR_SP_GET_NOTICIAS_SECCION (v16 + @estructuraID + Requisito1)
 --   @estructuraID NULL           -> igual que antes (todas las noticias del usuario).
 --   @estructuraID con valor      -> noticias de esa estructura y las que no tienen estructura.
+--
+-- El SP llama a PORTAL.fn_obtieneOnclic y esa función cambia según la base:
+--   7 parámetros  -> versión v16 de los scripts de ejemplo (Requisitos_Final).
+--   8 parámetros  -> versión de INT_COMER: + id_vista de la sección y MostrarEnIDSeccion del grupo.
+-- Por eso el SP se crea con SQL dinámico: el texto es uno solo y __ONCLIC__ se cambia por la
+-- llamada que corresponde. Con otra firma NO se toca el SP del portal y se avisa.
+-- (Dentro del texto las comillas van dobles: '' = ').
 --=============================================================================
+DECLARE @nOnclic INT = (SELECT COUNT(*) FROM sys.parameters
+                         WHERE object_id = OBJECT_ID(N'PORTAL.fn_obtieneOnclic') AND parameter_id > 0);
+IF @nOnclic NOT IN (7, 8)
+BEGIN
+    RAISERROR(N'AVISO: PORTAL.fn_obtieneOnclic tiene %d parámetro(s) (se esperan 7 u 8). No se modificó RADAR_SP_GET_NOTICIAS_SECCION. Las columnas y la tabla de encuestas sí quedaron.', 10, 1, @nOnclic) WITH NOWAIT;
+    RETURN;
+END;
+
+DECLARE @onclic NVARCHAR(400) = CASE @nOnclic
+    WHEN 7 THEN N'PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,1,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona)'
+    ELSE        N'PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,b.id_vista,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona,e.MostrarEnIDSeccion)'
+END;
+
+DECLARE @sql NVARCHAR(MAX) = N'
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_GET_NOTICIAS_SECCION]
 @numEmpleadoReal int = null,
 @numEmpleadoEmulado int= null,
@@ -151,38 +159,38 @@ SELECT DISTINCT
 	 													  REPLACE(
 														  REPLACE(
 														  REPLACE( 
-														         REPLACE(c.detalle_plantilla, '{noticia_nom}', isnull(c.nombre_plantilla,'')), 
-														  '{fila}', row_number() over (order by a.id_noticia)), 
-														  '{target_objeto}', isnull(d.target_objeto,'')), 
-														  '{href-target}', isnull(d.vinculo_objeto,'')), 
-														  '{clases}', isnull(d.clase_objeto,'')), 
-														  '{onClic}', isnull(PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,1,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona),'')), 
-														  '{elementoModal}', isnull(PORTAL.fn_obtieneModal(d.data_target_objeto, f.popup_tipo_objeto, d.vinculo_objeto, f.clase_tipo_objeto),'')), 
-                								  '{ico}', isnull(a.icono,'')), 
-        								  '{ico_mini1}', isnull(a.icono_mini1,'')),
-       									  '{ico_mini2}', isnull(a.icono_mini2,'')), 
-										  '{ico_mini3}', isnull(a.icono_mini3,'')), 
-								  '{txt1}', isnull(a.val1,'')),
-								  '{txt2}', isnull(a.val2,'')),
-								  '{txt3}', isnull(a.val3,'')),
-								  '{txt4}', isnull(a.val4,'')),
-								  '{txt5}', isnull(a.val5,'')),
-						 '{clr_ico}', isnull(a.color_icono,'')), 
-				 '{clr_ico_mini1}', isnull(a.color_icono_mini1,'')), 
-				 '{clr_ico_mini2}', isnull(a.color_icono_mini2,'')), 
-				 '{clr_ico_mini3}', isnull(a.color_icono_mini3,'')), 
-		  '{clr_txt1}', isnull(a.color_val1,'')), 
-		  '{clr_txt2}', isnull(a.color_val2,'')), 
-		  '{clr_txt3}', isnull(a.color_val3,'')), 
-		  '{clr_txt4}', isnull(a.color_val4,'')), 
-		  '{clr_txt5}', isnull(a.color_val5,'')),
-  '{clr_brd}', isnull(a.color_border,'')), 
-  '{clr_bkg}', isnull(a.color_background,'')),
+														         REPLACE(c.detalle_plantilla, ''{noticia_nom}'', isnull(c.nombre_plantilla,'''')), 
+														  ''{fila}'', row_number() over (order by a.id_noticia)), 
+														  ''{target_objeto}'', isnull(d.target_objeto,'''')), 
+														  ''{href-target}'', isnull(d.vinculo_objeto,'''')), 
+														  ''{clases}'', isnull(d.clase_objeto,'''')), 
+														  ''{onClic}'', isnull(__ONCLIC__,'''')), 
+														  ''{elementoModal}'', isnull(PORTAL.fn_obtieneModal(d.data_target_objeto, f.popup_tipo_objeto, d.vinculo_objeto, f.clase_tipo_objeto),'''')), 
+                								  ''{ico}'', isnull(a.icono,'''')), 
+        								  ''{ico_mini1}'', isnull(a.icono_mini1,'''')),
+       									  ''{ico_mini2}'', isnull(a.icono_mini2,'''')), 
+										  ''{ico_mini3}'', isnull(a.icono_mini3,'''')), 
+								  ''{txt1}'', isnull(a.val1,'''')),
+								  ''{txt2}'', isnull(a.val2,'''')),
+								  ''{txt3}'', isnull(a.val3,'''')),
+								  ''{txt4}'', isnull(a.val4,'''')),
+								  ''{txt5}'', isnull(a.val5,'''')),
+						 ''{clr_ico}'', isnull(a.color_icono,'''')), 
+				 ''{clr_ico_mini1}'', isnull(a.color_icono_mini1,'''')), 
+				 ''{clr_ico_mini2}'', isnull(a.color_icono_mini2,'''')), 
+				 ''{clr_ico_mini3}'', isnull(a.color_icono_mini3,'''')), 
+		  ''{clr_txt1}'', isnull(a.color_val1,'''')), 
+		  ''{clr_txt2}'', isnull(a.color_val2,'''')), 
+		  ''{clr_txt3}'', isnull(a.color_val3,'''')), 
+		  ''{clr_txt4}'', isnull(a.color_val4,'''')), 
+		  ''{clr_txt5}'', isnull(a.color_val5,'''')),
+  ''{clr_brd}'', isnull(a.color_border,'''')), 
+  ''{clr_bkg}'', isnull(a.color_background,'''')),
   -- Requisito1: conexión con otros elementos y encuesta (para data-atributos de la plantilla)
-  '{id_vista_destino}', isnull(CAST(a.IdVistaDestino AS varchar(20)),'')),
-  '{id_seccion_destino}', isnull(CAST(a.IdSeccionDestino AS varchar(20)),'')),
-  '{id_grupo_destino}', isnull(CAST(a.IdGrupoNoticiaDestino AS varchar(20)),'')),
-  '{id_encuesta}', isnull(CAST(a.IdEncuesta AS varchar(20)),'')) AS detalle_plantilla,
+  ''{id_vista_destino}'', isnull(CAST(a.IdVistaDestino AS varchar(20)),'''')),
+  ''{id_seccion_destino}'', isnull(CAST(a.IdSeccionDestino AS varchar(20)),'''')),
+  ''{id_grupo_destino}'', isnull(CAST(a.IdGrupoNoticiaDestino AS varchar(20)),'''')),
+  ''{id_encuesta}'', isnull(CAST(a.IdEncuesta AS varchar(20)),'''')) AS detalle_plantilla,
    g.id_noticia_padre as noticia_padre,
    b.color_border as brd_seccion,
    b.color_background as bkg_seccion,
@@ -209,8 +217,9 @@ WHERE
 	AND e.activo = 1
 	AND a.id_origen = @origenID
 	AND (@estructuraID IS NULL OR a.id_estructura IS NULL OR a.id_estructura = @estructuraID)
-END;
-GO
+END;';
 
-SET NOEXEC OFF;
+SET @sql = REPLACE(@sql, N'__ONCLIC__', @onclic);
+EXEC (@sql);
+PRINT N'RADAR_SP_GET_NOTICIAS_SECCION creado para fn_obtieneOnclic de ' + CAST(@nOnclic AS NVARCHAR(2)) + N' parámetros.';
 GO

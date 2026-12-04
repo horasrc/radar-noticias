@@ -64,11 +64,11 @@ Codigo/
    Si se usa `sqlcmd`, agregar `-I` (QUOTED_IDENTIFIER ON); los índices filtrados lo exigen.
    SSMS ya lo trae encendido. `03` trae los puestos por estructura leídos de la foto de la plantilla:
    **validarlos contra la fuente oficial** (faltan las claves de Director General y Ej Jr de Seguros BDM).
-   `06` reemplaza el SP del portal `RADAR_SP_GET_NOTICIAS_SECCION` con la versión v16 + cambios: necesita
-   `PORTAL.fn_obtieneOnclic` de v16 (7 parámetros). Si la base tiene otra versión, `06` avisa y **no toca
-   el SP** (las columnas y la tabla de encuestas sí se crean); en ese caso hay que adaptar el SP a la versión
-   de esa base antes de usar el render de páginas, porque el C# le manda `@estructuraID`. Las tablas de
-   procesos `RADAR_TC_PATRON_NOTICIA` y `RADAR_STG_NOTICIA` son opcionales: si no existen, se omiten.
+   `06` reemplaza el SP del portal `RADAR_SP_GET_NOTICIAS_SECCION` (v16 + estructura + Requisito1). Se adapta
+   a la versión de `PORTAL.fn_obtieneOnclic` de la base: con 7 parámetros usa la llamada de los scripts v16;
+   con 8 (INT_COMER) le pasa además `b.id_vista` y `e.MostrarEnIDSeccion`. Con otra firma avisa y **no toca
+   el SP** (las columnas y la tabla de encuestas sí se crean). Las tablas de procesos
+   `RADAR_TC_PATRON_NOTICIA` y `RADAR_STG_NOTICIA` son opcionales: si no existen, se omiten.
 2. Opcional, en el ambiente de prueba: `09` y `10`. Cada línea dice `OK` o `FALLO`.
    **`10` borra la plantilla, la cartera, los permisos y la bitácora** antes de empezar y deja cargada una
    plantilla de ejemplo; nunca correrlo en producción.
