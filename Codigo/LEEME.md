@@ -67,9 +67,9 @@ Codigo/
 2. Opcional, en el ambiente de prueba: `09` y `10`. Cada línea dice `OK` o `FALLO`.
    **`10` borra la plantilla, la cartera, los permisos y la bitácora** antes de empezar y deja cargada una
    plantilla de ejemplo; nunca correrlo en producción.
-3. Copiar el contenido de `MVC/` a las mismas carpetas del proyecto (namespaces `Radar.*`; ajustarlos al
-   del portal) e incluir los archivos en el `.csproj`. Referencias: `System.Runtime.Caching`
-   (caché del render) y `System.IO.Compression` (lectura de .xlsx).
+3. Copiar el código de `MVC/` al proyecto del portal e incluirlo en el `.csproj` (detalle abajo, en
+   **Paso 3 en detalle**). Referencias: `System.Runtime.Caching` (caché del render) y
+   `System.IO.Compression` (lectura de .xlsx).
 4. En `App_Start/BundleConfig.cs`: `RadarEditorBundles.Registrar(bundles);`
 5. En `App_Start/FilterConfig.cs` (RN-17, una vez para todo el portal):
    `filters.Add(new Radar.Filters.RadarSoloLecturaEnEmulacionAttribute());`
@@ -99,6 +99,64 @@ Codigo/
   <security><requestFiltering><requestLimits maxAllowedContentLength="11534336" /></requestFiltering></security>
 </system.webServer>
 ```
+
+### Paso 3 en detalle: copiar `MVC/` al proyecto del portal
+
+Se hace en Visual Studio con la solución del portal abierta. Son cuatro partes.
+
+**3.1 Copiar las carpetas.** `Codigo\MVC` tiene la misma estructura que un proyecto ASP.NET MVC 5: cada
+carpeta se copia dentro de la carpeta del mismo nombre del portal (se agregan archivos, no se borra nada).
+
+| Carpeta en `Codigo\MVC` | Qué tiene | A dónde va en el portal |
+|---|---|---|
+| `App_Start\RadarEditorBundles.cs` | Paquetes de JS y CSS de RADAR | `App_Start\` |
+| `Content\` (3 CSS) | Estilos de administración, página final y portal | `Content\` |
+| `Controllers\` (9) | Diseno, Noticias, Publicacion, Roles, Estructuras, Permisos, Cargas, Emulacion y la base RadarJsonController | `Controllers\` |
+| `Data\` (6) | Repositorios que llaman a los SP | `Data\` (carpeta nueva) |
+| `Filters\` (2) | Autorización por rol y solo lectura al emular | `Filters\` |
+| `Models\` (4 subcarpetas) | Diseno, Noticias, Plantilla, Publicacion | `Models\` |
+| `Render\` (2) | Arma la página final del portal y su caché | `Render\` (carpeta nueva) |
+| `Servicios\` (6) | Roles, emulación, publicación, lector de Excel, validador | `Servicios\` (carpeta nueva) |
+| `Scripts\radar-editor\`, `Scripts\radar-portal\` | JavaScript | `Scripts\` |
+| `Views\` (7 carpetas + `Shared\_RadarEncabezadoUsuario.cshtml`) | Pantallas `.cshtml` | `Views\` (el de `Shared` junto a lo que ya existe) |
+
+Si el portal ya tiene un archivo con el mismo nombre (por ejemplo otro `DisenoController.cs`), no
+reemplazarlo: hay que combinarlos.
+
+**3.2 Incluir los archivos en el `.csproj`.** Los proyectos MVC 5 (.NET Framework) solo compilan y publican
+lo que está en el `.csproj`; copiarlos a la carpeta no basta.
+
+1. En el Explorador de soluciones, activar **Mostrar todos los archivos**.
+2. Los archivos copiados salen en gris: seleccionarlos → clic derecho → **Incluir en el proyecto**.
+3. Revisar que los `.cs` queden como *Compilar* y los `.cshtml`, `.js` y `.css` como *Contenido*. Un
+   `.cshtml` en "Ninguno" no se publica y la pantalla da 404 o "vista no encontrada" en el servidor.
+
+**3.3 Namespaces `Radar.*`.** Todo usa el namespace raíz `Radar` (`Radar.Controllers`, `Radar.Data`,
+`Radar.Filters`, `Radar.Models.*`, `Radar.Render`, `Radar.Servicios`).
+
+- **Dejarlo como `Radar` (recomendado).** Funciona tal cual: MVC encuentra los controladores por nombre.
+  Solo cuidar que el portal no tenga ya un controlador con el mismo nombre, y escribir los pasos 4 y 5
+  con ese namespace.
+- **Cambiarlo al del portal** (p. ej. `MiPortal.Radar`): Buscar y reemplazar (Ctrl+Shift+H)
+  `namespace Radar` y `Radar.` en los `.cs` **y en los `.cshtml`**, que también lo mencionan:
+  `@model Radar.Models.Diseno.ResultadoRender`, `@model Radar.Models.Diseno.VistaPreviaModelo`,
+  `Radar.Models.Diseno.PaginaResumen`, `Radar.Servicios.ServicioRoles.Perfil` (barra lateral) y
+  `Radar.Servicios.PerfilRadar`, `Radar.Servicios.ServicioEmulacion`, `@model Radar.Servicios.ContextoRadar`
+  (encabezado del portal). Si falta uno, compila pero la pantalla falla al abrir con "El tipo o el nombre
+  del espacio de nombres no existe".
+
+**3.4 Referencias.** Vienen con .NET Framework 4.8; no son NuGet. Clic derecho en **Referencias** →
+**Agregar referencia…** → **Ensamblados** → **Framework**:
+
+| Referencia | La usa | Para qué |
+|---|---|---|
+| `System.Runtime.Caching` | `Render\RadarPaginaServicio.cs` (`MemoryCache`) | Guarda la página armada en memoria unos minutos (`RadarRender:CacheMinutos`) para no ir a la base en cada visita |
+| `System.IO.Compression` | `Servicios\LectorArchivoCarga.cs` (`ZipArchive`) | Lee los `.xlsx` de la carga de plantilla (un `.xlsx` es un ZIP con XML): no hace falta Excel ni EPPlus en el servidor |
+
+Si falta una, al compilar sale "El tipo o el nombre del espacio de nombres 'Caching' (o 'Compression') no existe…".
+
+**Comprobar:** compilar (Ctrl+Shift+B) sin errores, hacer los pasos 4 a 7 y abrir `~/Diseno` con un
+Administrador RADAR: si se ve la barra lateral con sus enlaces, quedó listo.
 
 Pantallas de administración (rol Administrador RADAR): `~/Diseno` (P1), `~/Diseno/Editor?idPagina=N` (P2),
 `~/Permisos` (P5) y `~/Cargas` (P6); las tres primeras comparten una barra de navegación.
