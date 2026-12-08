@@ -182,6 +182,7 @@ solo las que su rol permite:
 | Páginas (P1) | `~/Diseno` | Administrador RADAR y Staff de contenidos |
 | Editor de una página (P2) | `~/Diseno/Editor?idPagina=N` | Administrador RADAR y Staff (solo el administrador publica) |
 | Noticias (P7) | `~/Noticias` | Administrador, Staff y Gestor de grupos (el gestor solo ve sus grupos) |
+| Encuestas (módulo Captura Dinámica) | `~/CapturasDinamicas/Administrador` | El enlace lo ven Administrador RADAR y Staff; el módulo no tiene roles propios (los maneja el portal) |
 | Publicación de contenido (P8) | `~/Publicacion` | Administrador, Staff y Gestor (solo el administrador publica) |
 | Permisos de emulación (P5) | `~/Permisos` | Administrador RADAR |
 | Estructuras y puestos | `~/Estructuras` | Administrador RADAR |

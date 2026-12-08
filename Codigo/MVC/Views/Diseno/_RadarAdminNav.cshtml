@@ -32,6 +32,11 @@
             <a class="@activo("Diseno")" href="@Url.Action("Index", "Diseno")"><i class="bi bi-grid-1x2"></i>Páginas</a>
         }
         <a class="@activo("Noticias")" href="@Url.Action("Index", "Noticias")"><i class="bi bi-card-text"></i>@(perfil.SoloSusGrupos ? "Mis noticias" : "Noticias")</a>
+        @if (perfil.PuedeEditarContenido)
+        {
+            @* Módulo Captura Dinámica: encuestas que se ligan a las noticias ENCUESTA DINAMICA *@
+            <a class="@activo("CapturasDinamicas")" href="@Url.Action("Administrador", "CapturasDinamicas")" title="Crear, publicar y ver resultados de las encuestas (Captura Dinámica)"><i class="bi bi-ui-checks"></i>Encuestas</a>
+        }
         <a class="@activo("Publicacion")" href="@Url.Action("Index", "Publicacion")"><i class="bi bi-send-check"></i>Publicación<span class="ra-nav-badge d-none" data-ra-pendientes></span></a>
         @if (perfil.PuedeAdministrar)
         {
