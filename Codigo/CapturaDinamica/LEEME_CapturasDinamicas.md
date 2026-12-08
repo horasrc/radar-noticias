@@ -210,11 +210,27 @@ Reglas importantes:
   las opciones de la lista son filas `TipoOpcion = 'D'` con `ClavePadre` = clave de la opción.
 - Resultados y Excel: desglose por sub-opción debajo de cada opción; textos y comentarios en "Respuestas escritas".
 
+### Id interno de las opciones
+- En el Constructor, cada opción (opción única, selección múltiple, Sí/No, desplegable), cada fila y columna de
+  matriz y cada opción de la lista del dato adicional tiene a su izquierda un cuadro **Id** opcional (máx. 50).
+  No aplica a "Otro" ni a la multiselección dependiente.
+- Se guarda en `tp_preguntaopcion.IdInterno` (`Script_CapturaDinamica.sql` agrega la columna si falta). Vacío = `NULL`.
+- Es para ligar las respuestas con otras aplicaciones: sale en la consulta SQL del listado y en el Excel.
+- **No viaja a quien contesta**: `ObtenerCaptura` y `ObtenerMiRespuesta` lo quitan con
+  `EncuestaEditor.SinIdsInternos()`. El editor y el Excel sí lo reciben.
+- Las respuestas guardan la `Clave` de la opción (no el `IdOpcion`, que cambia al guardar); el Id interno se
+  obtiene uniendo `tp_preguntaopcion` por `IdPregunta` + `Clave`.
+
 ### Listado de encuestas (administrador)
 - La primera columna es el **Id** de la encuesta: es el número que se usa en `Captura/{id}`,
   `CapturaParcial/{id}` y `EditorParcial/{id}`.
 - El buscador encuentra por nombre o por Id exacto.
 - La columna **Vigencia** muestra las fechas o "Sin vigencia".
+- Botón **base de datos** (cilindro): modal con la consulta SQL de las respuestas, ya armada con el Id de la
+  encuesta, en tres formas: **detalle** (una fila por valor contestado), **una fila por persona y pregunta**
+  (`STRING_AGG`, SQL Server 2017+) y **resumen por opción**. Incluye textos de pregunta, opción, fila de matriz,
+  sub-opción e Id interno. Las preguntas se leen de la versión que contestó cada persona. **Copiar consulta**
+  usa el portapapeles; sin HTTPS deja el texto seleccionado para Ctrl+C. Se genera en `cd.listado.js`.
 
 ### Exportar a Excel
 - **Resultados → Exportar a Excel** descarga la versión seleccionada; en el **listado**, el ícono de Excel
@@ -226,6 +242,9 @@ Reglas importantes:
   En encuestas **anónimas** no se incluyen número de empleado ni nombre. Con **campo llave** se exportan todas
   las capturas y la columna "Última captura del registro" indica cuál cuenta en resultados.
 - Hoja **Resumen**: datos generales y conteo / porcentaje por opción (igual que la pestaña Resultados).
+- **Id interno**: si una pregunta tiene opciones con Id, la hoja Respuestas agrega a su lado la columna
+  "· Id interno" (opción·sub-opción, o fila·columna en matriz; varias separadas por "; ") y la hoja Resumen
+  agrega al final la columna "Id interno". Sin Id en la encuesta, el archivo no cambia.
 - `CapturaDinamicaExcel.cs` escribe el `.xlsx` directamente (Office Open XML en un ZIP); no usa NuGet.
   Requiere la referencia **System.IO.Compression**.
 
@@ -351,6 +370,13 @@ del modelo están en `DataAccess/CapturasDinamicas/ModeloEntidadRelacion.md`.
    ```
 3. `CapturaDinamica:CargarDatosPrueba = true` siembra encuestas de ejemplo en una base vacía.
    **Solo para pruebas**: no usarlo en el portal.
+
+### Uso desde RADAR (noticias)
+
+En RADAR una noticia con acción de tipo `ENCUESTA DINAMICA` guarda `IdEncuesta`; al dar clic,
+`radar-encuesta.js` abre un modal y carga `CapturaParcial/{id}`. Las encuestas que se pueden elegir salen de
+`PORTAL.RADAR_VW_ENCUESTA` (última versión publicada y vigente). Detalle en `Codigo/LEEME.md`, sección
+"Encuestas · módulo Captura Dinámica".
 
 ### Pendientes marcados con `TODO BD`
 

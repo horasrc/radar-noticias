@@ -1,0 +1,522 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · Captura Dinámica</title>
+<style>
+  @page {
+    size: letter;
+    margin: 18mm 17mm 18mm 17mm;
+    @bottom-left { content: "Captura Dinámica · Manual de usuario"; font: 8pt "Segoe UI", Arial, sans-serif; color: #8a8d91; }
+    @bottom-right { content: counter(page); font: 8pt "Segoe UI", Arial, sans-serif; color: #8a8d91; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  :root { --rojo: #db0011; --negro: #1d1d1f; --gris: #5f6368; --linea: #e3e5e8; --fondo: #f4f5f6; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: var(--negro); background: #fff; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--rojo); break-after: avoid; }
+  h2 .n { color: var(--rojo); margin-right: 2mm; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  strong { font-weight: 600; }
+  .capitulo { break-before: page; }
+  .parte { break-before: page; padding-top: 70mm; }
+  .parte .etq { color: var(--rojo); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 10pt; }
+  .parte h1 { font-size: 30pt; margin: 3mm 0 4mm; }
+  .parte p { font-size: 12pt; color: var(--gris); max-width: 130mm; }
+
+  /* Portada */
+  .portada { height: 240mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .portada .barra { height: 3mm; background: var(--rojo); width: 40mm; }
+  .portada .titulo { margin-top: 55mm; }
+  .portada .sup { color: var(--gris); font-size: 12pt; letter-spacing: .08em; text-transform: uppercase; }
+  .portada h1 { font-size: 40pt; margin: 4mm 0 3mm; }
+  .portada .sub { font-size: 15pt; color: var(--gris); }
+  .portada .pie { border-top: 1px solid var(--linea); padding-top: 4mm; color: var(--gris); font-size: 9.5pt; display: flex; justify-content: space-between; }
+
+  /* Índice */
+  .indice ol { list-style: none; padding: 0; columns: 1; }
+  .indice li { display: flex; gap: 3mm; padding: 1.6mm 0; border-bottom: 1px dotted #cfd2d6; margin: 0; }
+  .indice li .n { color: var(--rojo); font-weight: 700; width: 8mm; }
+  .indice .grupo { font-weight: 700; margin: 5mm 0 1mm; font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+
+  figure { margin: 3mm 0 5mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid var(--linea); border-radius: 2mm; }
+  figure.media img { width: 78%; margin: 0 auto; }
+  figcaption { font-size: 8.5pt; color: var(--gris); margin-top: 1.5mm; }
+  figcaption b { color: var(--negro); }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; break-inside: auto; }
+  th { text-align: left; background: var(--negro); color: #fff; font-weight: 600; padding: 1.8mm 2.5mm; }
+  td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .nota, .importante { border-left: 3px solid var(--negro); background: var(--fondo); padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; border-radius: 0 1.5mm 1.5mm 0; break-inside: avoid; }
+  .importante { border-left-color: var(--rojo); }
+  code { font-family: Consolas, "Courier New", monospace; font-size: .9em; background: var(--fondo); padding: 0 1mm; border-radius: 1mm; }
+  .nota b:first-child, .importante b:first-child { display: block; margin-bottom: .5mm; }
+  .pasos { counter-reset: paso; list-style: none; padding-left: 0; }
+  .pasos > li { counter-increment: paso; position: relative; padding-left: 8mm; margin-bottom: 1.8mm; }
+  .pasos > li::before { content: counter(paso); position: absolute; left: 0; top: .2mm; width: 5mm; height: 5mm; border-radius: 50%; background: var(--rojo); color: #fff; font-size: 8pt; font-weight: 700; text-align: center; line-height: 5mm; }
+  .k { display: inline-block; border: 1px solid #c9ccd0; border-radius: 1mm; padding: 0 1.5mm; font-size: 8.5pt; background: #fff; white-space: nowrap; }
+  .ejemplo { font-family: Consolas, monospace; font-size: 9pt; background: var(--fondo); border-radius: 1.5mm; padding: 2.5mm 3.5mm; margin: 1mm 0 4mm; white-space: pre; break-inside: avoid; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<section class="portada">
+  <div class="barra"></div>
+  <div class="titulo">
+    <div class="sup">Portal Radar</div>
+    <h1>Captura Dinámica</h1>
+    <div class="sub">Manual de usuario</div>
+    <p style="margin-top:10mm;max-width:120mm;color:#5f6368;font-size:11pt">Cómo crear, publicar y analizar encuestas y formularios de captura, y cómo contestarlos.</p>
+  </div>
+  <div class="pie"><span>Versión 1.6 · Diciembre 2026</span><span>Administradores y usuarios</span></div>
+</section>
+
+<!-- ÍNDICE -->
+<section class="capitulo indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li><span class="n">1</span>Qué es Captura Dinámica</li>
+    <div class="grupo">Parte A · Administrar encuestas</div>
+    <li><span class="n">2</span>Lista de encuestas</li>
+    <li><span class="n">3</span>Constructor: armar la encuesta</li>
+    <li><span class="n">4</span>Secciones con subnumeración</li>
+    <li><span class="n">5</span>Dato adicional por opción y comentario</li>
+    <li><span class="n">6</span>Lógica condicional</li>
+    <li><span class="n">7</span>Campo llave y calendario de Outlook</li>
+    <li><span class="n">8</span>Configuración: vigencia, privacidad y segmentación</li>
+    <li><span class="n">9</span>Vista previa, publicación y versiones</li>
+    <li><span class="n">10</span>Resultados y exportación a Excel</li>
+    <li><span class="n">11</span>Grid y datos sensibles</li>
+    <div class="grupo">Parte B · Contestar encuestas</div>
+    <li><span class="n">12</span>Contestar una encuesta</li>
+    <li><span class="n">13</span>Mis respuestas</li>
+    <div class="grupo">Apéndice</div>
+    <li><span class="n">14</span>Preguntas frecuentes</li>
+  </ol>
+  <div class="nota" style="margin-top:8mm"><b>Sobre las imágenes</b>Las pantallas de este manual se tomaron en el ambiente de prueba con encuestas de ejemplo. En el portal, el encabezado y el menú pueden verse distintos; el módulo funciona igual.</div>
+</section>
+
+<!-- 1 -->
+<section class="capitulo">
+  <h2><span class="n">1</span>Qué es Captura Dinámica</h2>
+  <p>Captura Dinámica permite crear encuestas y formularios de captura <strong>sin programar</strong>: el administrador arma las preguntas, define quién puede contestar y cuándo, publica, y consulta los resultados en pantalla o en Excel.</p>
+  <h3>Para qué sirve</h3>
+  <ul>
+    <li><strong>Encuestas</strong>: clima laboral, satisfacción, detección de necesidades.</li>
+    <li><strong>Formularios de captura</strong>: seguimiento de visitas a clientes, oferta aceptada, registro de contactos. Con el <em>campo llave</em> se puede retomar la última captura de un cliente.</li>
+  </ul>
+  <h3>Quién lo usa</h3>
+  <table>
+    <tr><th>Perfil</th><th>Qué hace</th><th>Dónde</th></tr>
+    <tr><td>Administrador</td><td>Crea y edita encuestas, las publica, consulta resultados, exporta a Excel y define qué se muestra en otros módulos.</td><td>Parte A (capítulos 2 a 11)</td></tr>
+    <tr><td>Usuario</td><td>Contesta las encuestas que tiene disponibles y consulta lo que respondió.</td><td>Parte B (capítulos 12 y 13)</td></tr>
+  </table>
+  <h3>Ciclo de vida de una encuesta</h3>
+  <table>
+    <tr><th>Estatus</th><th>Significado</th></tr>
+    <tr><td>Borrador</td><td>En edición. Nadie puede contestarla.</td></tr>
+    <tr><td>Publicada</td><td>Disponible para contestar (dentro de su vigencia, si tiene).</td></tr>
+    <tr><td>Cerrada</td><td>Ya no recibe respuestas. Se puede reabrir.</td></tr>
+    <tr><td>Archivada</td><td>Histórico: se conserva con sus resultados.</td></tr>
+  </table>
+  <div class="nota"><b>Las respuestas nunca se pierden</b>Si cambias una encuesta que ya tiene respuestas, el sistema crea una <strong>nueva versión</strong> y conserva la anterior con sus resultados.</div>
+</section>
+
+<!-- PARTE A -->
+<section class="parte">
+  <div class="etq">Parte A</div>
+  <h1>Administrar encuestas</h1>
+  <p>Crear, configurar, publicar y analizar encuestas y formularios de captura.</p>
+</section>
+
+<!-- 2 -->
+<section class="capitulo">
+  <h2><span class="n">2</span>Lista de encuestas</h2>
+  <p>Es la pantalla de inicio del administrador. Muestra todas las encuestas con su estatus, versión, número de preguntas y respuestas, vigencia y última modificación.</p>
+  <figure><img src="img/01-admin.png"><figcaption><b>Figura 1.</b> Lista de encuestas. A la derecha de cada una, sus botones.</figcaption></figure>
+  <ul>
+    <li><strong>Filtros</strong> (Todas, Publicadas, Borradores, Cerradas, Archivadas): muestran solo ese estatus; el número indica cuántas hay.</li>
+    <li><strong>Buscar</strong>: por nombre o por Id.</li>
+    <li><strong>Id</strong>: número de la encuesta; sirve para ligarla desde el portal o pedir soporte.</li>
+    <li><strong>Nueva encuesta</strong>: crea una encuesta en borrador y abre el Constructor.</li>
+  </ul>
+  <h3>Botones de cada encuesta</h3>
+  <table>
+    <tr><th>Botón</th><th>Acción</th></tr>
+    <tr><td>Lápiz · Editar</td><td>Abre el Constructor.</td></tr>
+    <tr><td>Barras · Resultados</td><td>Abre los resultados de la encuesta.</td></tr>
+    <tr><td>Tabla · Grid y datos sensibles</td><td>Elige qué preguntas se muestran en el grid de otro módulo y cuáles se enmascaran (capítulo 11).</td></tr>
+    <tr><td>Hoja · Excel</td><td>Descarga las respuestas en Excel (solo si tiene respuestas).</td></tr>
+    <tr><td>Cilindro · Consulta SQL</td><td>Muestra la consulta para obtener las respuestas directo de la base de datos (capítulo 10).</td></tr>
+    <tr><td>Flecha · Abrir captura</td><td>Abre la pantalla para contestar (solo si está publicada).</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="capitulo">
+  <h2><span class="n">3</span>Constructor: armar la encuesta</h2>
+  <p>El Constructor tiene cuatro pestañas: <strong>Constructor</strong>, <strong>Configuración</strong>, <strong>Vista previa</strong> y <strong>Resultados</strong>. Arriba están el nombre (clic en el lápiz para cambiarlo), el estatus, la versión y los botones <span class="k">Guardar borrador</span> y <span class="k">Publicar encuesta</span>.</p>
+  <figure><img src="img/02-constructor.png"><figcaption><b>Figura 2.</b> Constructor: lista de preguntas (izquierda), edición de la pregunta (centro) y vista previa (derecha).</figcaption></figure>
+  <h3>Agregar preguntas</h3>
+  <ol class="pasos">
+    <li>Clic en <span class="k">+ Agregar pregunta</span> y elige el tipo, o clic directo en un tipo del recuadro <em>Tipos de pregunta</em>.</li>
+    <li>La pregunta se inserta debajo de la que tienes seleccionada.</li>
+    <li>Escribe el texto en <strong>Pregunta</strong> y, si quieres, una <strong>Descripción</strong> con instrucciones.</li>
+    <li>Configura opciones, interruptores y validaciones en el panel central. La vista previa se actualiza al momento.</li>
+  </ol>
+</section>
+
+<section class="capitulo">
+  <h3 style="margin-top:0">Tipos de pregunta</h3>
+  <table>
+    <tr><th>Tipo</th><th>Para qué</th><th>Se configura</th></tr>
+    <tr><td>Opción única</td><td>Elegir una respuesta.</td><td>Opciones, «Otro», orden aleatorio, dato adicional, comentario.</td></tr>
+    <tr><td>Selección múltiple</td><td>Elegir varias respuestas.</td><td>Igual que opción única + mínimo y máximo de selecciones.</td></tr>
+    <tr><td>Desplegable</td><td>Una respuesta de una lista larga.</td><td>Opciones, dato adicional, comentario.</td></tr>
+    <tr><td>Texto libre</td><td>Respuesta abierta.</td><td>Texto corto o largo, mínimo y máximo de caracteres, campo llave.</td></tr>
+    <tr><td>Sí / No</td><td>Respuesta binaria.</td><td>Dato adicional y comentario.</td></tr>
+    <tr><td>Escala</td><td>Valorar de 1 a 5, de 1 a 10, etc.</td><td>Rango y etiquetas de los extremos.</td></tr>
+    <tr><td>Matriz</td><td>Varias filas evaluadas con la misma escala.</td><td>Filas y columnas.</td></tr>
+    <tr><td>Multiselección dependiente</td><td>Listas encadenadas (Banca → Producto → Recurso).</td><td>Niveles y opciones de cada nivel.</td></tr>
+    <tr><td>Fecha</td><td>Elegir una fecha.</td><td>Rango permitido, envío al calendario de Outlook.</td></tr>
+    <tr><td>Número</td><td>Solo valores numéricos.</td><td>Mínimo, máximo, decimales, campo llave.</td></tr>
+    <tr><td>Sección</td><td>Título que agrupa las preguntas siguientes.</td><td>Título y descripción (capítulo 4).</td></tr>
+  </table>
+  <h3>Organizar las preguntas</h3>
+  <ul>
+    <li><strong>Reordenar</strong>: arrastra la pregunta desde el ícono de puntos, o usa las flechas ↑ ↓ del panel.</li>
+    <li><strong>Menú ⋮ de cada pregunta</strong>: Editar, Duplicar, Subir, Bajar, Marcar o quitar obligatoria, Eliminar.</li>
+    <li><strong>Etiquetas en la lista</strong>: <em>Obligatoria</em>, <em>Llave</em>, <em>Outlook</em>, número de reglas de lógica y <em>Depende de P…</em> (la pregunta aparece según otra respuesta).</li>
+  </ul>
+  <h3>Interruptores y validaciones</h3>
+  <ul>
+    <li><strong>Obligatoria</strong>: no se puede enviar la encuesta sin contestarla.</li>
+    <li><strong>Orden aleatorio de opciones</strong>: cada persona ve las opciones en distinto orden.</li>
+    <li><strong>Permitir «Otro»</strong>: agrega la opción «Otro» con un campo para escribir.</li>
+    <li><strong>Validaciones</strong> (sección desplegable): mínimo y máximo de caracteres, de selecciones, de valor o de fecha, según el tipo.</li>
+  </ul>
+  <div class="importante"><b>Guarda tus cambios</b>Cuando hay cambios sin guardar aparece un aviso arriba. Usa <span class="k">Guardar borrador</span> antes de salir. Si la encuesta ya tiene respuestas, guardar crea una nueva versión en borrador (capítulo 9).</div>
+</section>
+
+<section class="capitulo">
+  <h3 style="margin-top:0">Id interno de las opciones</h3>
+  <p>A la izquierda de cada opción hay un cuadro <strong>Id</strong>. Es opcional: escribe ahí un identificador tuyo (hasta 50 caracteres, por ejemplo <code>CAP-CRED</code>) para ligar las respuestas con otras aplicaciones o catálogos.</p>
+  <figure class="media"><img src="img/19-id-interno.png"><figcaption><b>Figura 3.</b> Opciones de una pregunta de selección múltiple con su Id interno.</figcaption></figure>
+  <ul>
+    <li><strong>Dónde está</strong>: en las opciones de opción única, selección múltiple, Sí / No y desplegable; en las filas y columnas de una matriz, y en las opciones de un dato adicional tipo lista. No aplica a «Otro» ni a la multiselección dependiente.</li>
+    <li><strong>Quién lo ve</strong>: solo el administrador. Quien contesta no lo ve, ni en la pantalla ni en la vista previa.</li>
+    <li><strong>Dónde sale</strong>: en la consulta SQL de las respuestas y en el Excel (capítulo 10).</li>
+    <li><strong>Versiones</strong>: al editar una encuesta publicada, la versión nueva conserva los Id.</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section class="capitulo">
+  <h2><span class="n">4</span>Secciones con subnumeración</h2>
+  <p>Una <strong>Sección</strong> es un título que agrupa las preguntas que le siguen, hasta la siguiente sección. La sección toma un número y sus preguntas se numeran con subnúmero:</p>
+  <div class="ejemplo">13.   ¿Cuál es el mejor medio para ponerse en contacto con usted?
+14.   Oferta al cliente                 ← sección
+      14.1  Oferta aceptada
+      14.2  ¿Dónde recibe su nómina?
+15.   Seguimiento                       ← sección
+      15.1  ¿Cuenta con algún crédito en otra institución?</div>
+  <figure><img src="img/04-seccion.png"><figcaption><b>Figura 4.</b> Sección seleccionada: solo pide título y descripción. En la lista, las secciones se resaltan y sus preguntas aparecen sangradas.</figcaption></figure>
+  <ul>
+    <li><strong>Agregar</strong>: elige el tipo <em>Sección</em>; se inserta debajo de la pregunta seleccionada y todo se renumera.</li>
+    <li><strong>Mover preguntas entre secciones</strong>: arrástralas en la lista.</li>
+    <li>Las preguntas antes de la primera sección se numeran normal (1, 2, 3…).</li>
+    <li>La sección <strong>no se contesta</strong>: no cuenta en el progreso ni en el total de preguntas.</li>
+    <li>En la lógica puedes <strong>mostrar, ocultar o ir a</strong> una sección completa (capítulo 6).</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section class="capitulo">
+  <h2><span class="n">5</span>Dato adicional por opción y comentario</h2>
+  <p>En preguntas de <strong>opción única, selección múltiple, Sí/No y desplegable</strong>, cada opción puede pedir un dato extra cuando alguien la elige. Sirve, por ejemplo, para:</p>
+  <ul>
+    <li>Elegir el <strong>producto</strong> de cada KPI marcado.</li>
+    <li>Elegir el banco cuando se responde «Otro banco».</li>
+    <li>Capturar el correo o el teléfono del medio de contacto elegido.</li>
+  </ul>
+  <figure><img src="img/05-detalle.png"><figcaption><b>Figura 5.</b> Dato adicional tipo lista en «Créditos sin garantía». Debajo de las demás opciones se ve el resumen de su configuración.</figcaption></figure>
+</section>
+<section class="capitulo">
+  <h3 style="margin-top:0">Configurar el dato adicional</h3>
+  <ol class="pasos">
+    <li>En <strong>Opciones de respuesta</strong>, clic en el botón <span class="k">⊞</span> a la derecha de la opción.</li>
+    <li>En <strong>Dato adicional</strong> elige <em>Texto</em> o <em>Lista (elige uno)</em>.</li>
+    <li>Escribe la <strong>Etiqueta</strong> (ej. «Producto», «Banco», «Correo»).</li>
+    <li>Para <em>Texto</em>, elige el <strong>Formato</strong>: libre, correo, teléfono (10 dígitos) o número.</li>
+    <li>Para <em>Lista</em>, escribe sus opciones con <span class="k">+ Agregar a la lista</span>. Quien responde elige <strong>una</strong>.</li>
+    <li>Activa <strong>Obligatorio cuando se elige esta opción</strong> si el dato es necesario.</li>
+  </ol>
+  <h3>Ejemplos</h3>
+  <table>
+    <tr><th>Necesidad</th><th>Configuración</th></tr>
+    <tr><td>Un producto por KPI</td><td>Selección múltiple; en cada KPI, Lista «Producto» obligatoria con sus productos.</td></tr>
+    <tr><td>«Otro banco» → cuál</td><td>Opción única; en «Otro banco», Lista «Banco» con los bancos.</td></tr>
+    <tr><td>Medio de contacto</td><td>Opción única; en «Correo», Texto con formato correo; en «Vía telefónica», Texto con formato teléfono.</td></tr>
+    <tr><td>Sí / No + comentario</td><td>Sí/No con el interruptor <strong>Permitir comentario</strong>.</td></tr>
+  </table>
+  <h3>Comentario de la pregunta</h3>
+  <p>El interruptor <strong>Permitir comentario</strong> agrega un campo opcional debajo de las opciones para escribir observaciones.</p>
+  <div class="nota"><b>Validación de formatos</b>Si el formato es correo o teléfono, al enviar se revisa que sea válido. El teléfono se guarda solo con los 10 dígitos, aunque se escriba con espacios o guiones.</div>
+</section>
+
+<!-- 6 -->
+<section class="capitulo">
+  <h2><span class="n">6</span>Lógica condicional</h2>
+  <p>La lógica cambia la encuesta según lo que se responde. Cada regla dice: <strong>SI la respuesta</strong> &lt;es / no es / contiene / es mayor / es menor&gt; &lt;valor&gt; <strong>ENTONCES</strong> &lt;acción&gt; &lt;destino&gt;.</p>
+  <figure><img src="img/06-logica.png"><figcaption><b>Figura 6.</b> Tres reglas en la pregunta 5 y su resumen en «Lógica de la encuesta».</figcaption></figure>
+</section>
+<section class="capitulo">
+  <table>
+    <tr><th>Acción</th><th>Qué hace</th></tr>
+    <tr><td>Mostrar pregunta</td><td>La pregunta destino inicia oculta y aparece solo si se cumple la condición.</td></tr>
+    <tr><td>Ocultar pregunta</td><td>Oculta la pregunta destino cuando se cumple la condición.</td></tr>
+    <tr><td>Ir a pregunta</td><td>Salta hasta la pregunta destino; las intermedias se ocultan.</td></tr>
+    <tr><td>Finalizar encuesta</td><td>Oculta todo lo que sigue; se puede enviar.</td></tr>
+  </table>
+  <ol class="pasos">
+    <li>Selecciona la pregunta que decide (la de origen) y abre <strong>Lógica condicional</strong>.</li>
+    <li>Clic en <span class="k">+ Agregar regla</span>.</li>
+    <li>Elige la condición y el valor, la acción y la pregunta o sección destino.</li>
+  </ol>
+  <ul>
+    <li>El destino siempre es una pregunta o sección <strong>posterior</strong>.</li>
+    <li>Si el destino es una <strong>sección</strong>, la acción aplica a todas sus preguntas.</li>
+    <li>Las preguntas ocultas <strong>no se validan ni se guardan</strong>, aunque sean obligatorias.</li>
+    <li>Si eliminas una pregunta, también se eliminan las reglas que apuntan a ella (el sistema avisa antes).</li>
+    <li>Las reglas con problema (opción borrada, destino faltante) se marcan en rojo y no dejan publicar.</li>
+  </ul>
+  <p>Pruébala en <strong>Vista previa</strong>: contesta y verás aparecer y desaparecer las preguntas.</p>
+</section>
+
+<!-- 7 -->
+<section class="capitulo">
+  <h2><span class="n">7</span>Campo llave y calendario de Outlook</h2>
+  <h3>Campo llave</h3>
+  <p>Sirve para formularios de captura por registro, por ejemplo por número de cliente. Al capturar ese dato (o con el botón <span class="k">Buscar</span>), el sistema <strong>busca la última captura</strong> con el mismo valor y carga sus respuestas para actualizarlas.</p>
+  <ul>
+    <li>Se activa con el interruptor <strong>Campo llave</strong> en preguntas de <em>Texto libre</em> o <em>Número</em>. Solo puede haber uno por encuesta y queda obligatorio.</li>
+    <li>Cada envío se guarda como una <strong>nueva captura</strong>; la anterior queda en el historial.</li>
+    <li>En resultados se cuenta solo la <strong>última captura de cada valor</strong>. En Excel salen todas, con la columna «Última captura del registro».</li>
+    <li>Conviene usar <strong>Múltiples respuestas</strong> en la configuración.</li>
+  </ul>
+  <figure class="media"><img src="img/13-llave.png"><figcaption><b>Figura 7.</b> Encuesta con campo llave «Número de cliente».</figcaption></figure>
+  <h3>Enviar una fecha al calendario de Outlook</h3>
+  <p>En preguntas de <em>Fecha</em>, el interruptor <strong>Permitir enviar al calendario de Outlook</strong> permite que quien responde descargue un evento (.ics) al enviar. Puedes configurar si pide hora, el título del evento y su duración.</p>
+</section>
+
+<!-- 8 -->
+<section class="capitulo">
+  <h2><span class="n">8</span>Configuración: vigencia, privacidad y segmentación</h2>
+  <figure><img src="img/07-config.png"><figcaption><b>Figura 8.</b> Pestaña Configuración.</figcaption></figure>
+  <table>
+    <tr><th>Opción</th><th>Descripción</th></tr>
+    <tr><td>Vigencia</td><td><strong>Con fechas</strong>: se puede contestar entre la fecha de inicio y la de cierre. <strong>Sin vigencia</strong>: se puede contestar en cualquier momento mientras esté publicada; para terminarla usa <em>Cerrar encuesta</em>.</td></tr>
+    <tr><td>Respuestas por usuario</td><td><strong>Una respuesta</strong> por persona, o <strong>Múltiples respuestas</strong> (formularios de captura).</td></tr>
+    <tr><td>Encuesta anónima</td><td>Los resultados y el Excel no muestran quién respondió.</td></tr>
+    <tr><td>Requiere usuario autenticado</td><td>Necesario para controlar una respuesta por usuario.</td></tr>
+    <tr><td>Mensaje inicial / final</td><td>Texto al abrir la encuesta y al enviarla.</td></tr>
+    <tr><td>Segmentación</td><td>Quién puede responder: por puesto, región, sucursal, segmento o número de empleado. Sin reglas, está disponible para todos.</td></tr>
+    <tr><td>Población objetivo</td><td>Número de personas esperadas; con él se calcula la tasa de respuesta.</td></tr>
+    <tr><td>Descripción interna</td><td>Nota visible solo en la lista de encuestas.</td></tr>
+  </table>
+</section>
+
+<!-- 9 -->
+<section class="capitulo">
+  <h2><span class="n">9</span>Vista previa, publicación y versiones</h2>
+  <h3>Vista previa</h3>
+  <p>Muestra la encuesta como la verá quien responde, en formato de escritorio, tableta o celular. Puedes contestar para probar la lógica y las validaciones; <strong>nada se guarda</strong>.</p>
+  <figure><img src="img/08-preview.png"><figcaption><b>Figura 9.</b> Vista previa.</figcaption></figure>
+</section>
+<section class="capitulo">
+  <h3 style="margin-top:0">Publicar</h3>
+  <ol class="pasos">
+    <li>Clic en <span class="k">Publicar encuesta</span>.</li>
+    <li>El sistema revisa que todo esté completo: preguntas con texto, al menos 2 opciones, listas de dato adicional con opciones, reglas correctas y vigencia configurada.</li>
+    <li>Si falta algo, muestra la lista de pendientes; clic en uno para ir a corregirlo.</li>
+    <li>Al publicar, la encuesta queda disponible para contestar.</li>
+  </ol>
+  <h3>Versiones</h3>
+  <ul>
+    <li>Si la versión publicada <strong>no tiene respuestas</strong>, los cambios se guardan sobre ella.</li>
+    <li>Si <strong>ya tiene respuestas</strong>, guardar crea una <strong>nueva versión en borrador</strong>; la publicada sigue funcionando hasta que publiques la nueva.</li>
+    <li>Cada versión conserva sus resultados. En Resultados puedes elegir qué versión ver.</li>
+  </ul>
+  <h3>Menú ⋮ del encabezado</h3>
+  <table>
+    <tr><th>Opción</th><th>Acción</th></tr>
+    <tr><td>Historial de versiones</td><td>Lista de versiones con su estatus y número de respuestas.</td></tr>
+    <tr><td>Abrir pantalla de captura</td><td>Abre la encuesta para contestarla.</td></tr>
+    <tr><td>Cerrar encuesta</td><td>Deja de recibir respuestas.</td></tr>
+    <tr><td>Reabrir encuesta</td><td>Vuelve a recibir respuestas.</td></tr>
+    <tr><td>Archivar encuesta</td><td>La guarda como histórico.</td></tr>
+  </table>
+</section>
+
+<!-- 10 -->
+<section class="capitulo">
+  <h2><span class="n">10</span>Resultados y exportación a Excel</h2>
+  <p>La pestaña <strong>Resultados</strong> muestra los indicadores generales (total de respuestas, tasa de respuesta, pendientes y vigencia) y el resultado de cada pregunta, agrupado por secciones.</p>
+  <figure><img src="img/10-desglose.png"><figcaption><b>Figura 10.</b> Resultados. Debajo de cada opción con dato adicional tipo lista aparece el desglose (ej. productos de cada KPI).</figcaption></figure>
+</section>
+<section class="capitulo">
+  <table>
+    <tr><th>Tipo</th><th>Cómo se muestra</th></tr>
+    <tr><td>Opciones</td><td>Barras con conteo y porcentaje. En selección múltiple el porcentaje es sobre quienes respondieron.</td></tr>
+    <tr><td>Dato adicional (lista)</td><td>Desglose debajo de la opción; el porcentaje es sobre quienes eligieron esa opción.</td></tr>
+    <tr><td>Textos, comentarios, «Otro»</td><td>Lista «Respuestas escritas» con buscador; cada respuesta indica a qué opción pertenece.</td></tr>
+    <tr><td>Número, escala</td><td>Promedio, mínimo y máximo, y distribución.</td></tr>
+    <tr><td>Matriz</td><td>Tabla de filas por columnas.</td></tr>
+  </table>
+  <ul>
+    <li><strong>Versión</strong>: elige qué versión consultar; <span class="k">Actualizar</span> recarga los datos.</li>
+    <li>En encuestas <strong>anónimas</strong> no aparece quién respondió.</li>
+  </ul>
+  <h3>Exportar a Excel</h3>
+  <p>Con <span class="k">Exportar a Excel</span> (en Resultados o en la lista de encuestas) se descarga un archivo con dos hojas:</p>
+  <ul>
+    <li><strong>Respuestas</strong>: una fila por respuesta, con fecha, empleado (si no es anónima) y una columna por pregunta. Los datos adicionales aparecen junto a la opción, por ejemplo «Créditos sin garantía: Personales», y el comentario va en su propia columna.</li>
+    <li><strong>Resumen</strong>: conteos y porcentajes por pregunta, con filas de sección y el desglose por sub-opción.</li>
+  </ul>
+  <p><strong>Id interno.</strong> Si las opciones tienen Id (capítulo 3), la hoja <em>Respuestas</em> agrega junto a cada pregunta la columna <em>· Id interno</em> con el Id de lo elegido (opción·sub-opción, o fila·columna en una matriz; varias opciones separadas por «;»), y la hoja <em>Resumen</em> agrega al final la columna <em>Id interno</em>. Si la encuesta no tiene Id, el archivo queda igual.</p>
+</section>
+
+<section class="capitulo">
+  <h3 style="margin-top:0">Consulta SQL de las respuestas</h3>
+  <p>Para llevar las respuestas a otro sistema, en la lista de encuestas usa el botón del cilindro (base de datos). Se abre la consulta ya armada con el Id de la encuesta.</p>
+  <figure><img src="img/20-consulta-sql.png"><figcaption><b>Figura 11.</b> Consulta de respuestas en base de datos.</figcaption></figure>
+  <ol class="pasos">
+    <li>Elige la forma de la consulta.</li>
+    <li>Clic en <span class="k">Copiar consulta</span>. Si el navegador no deja copiar, el texto queda seleccionado: usa Ctrl+C.</li>
+    <li>Pégala y ejecútala en SQL Server Management Studio sobre la base del portal.</li>
+  </ol>
+  <table>
+    <tr><th>Forma</th><th>Qué devuelve</th></tr>
+    <tr><td>Detalle</td><td>Una fila por cada valor contestado: persona, fecha, pregunta, opción, valor y su Id interno. La selección múltiple deja una fila por opción.</td></tr>
+    <tr><td>Una fila por persona y pregunta</td><td>Los valores de cada pregunta juntos en una celda, por ejemplo «Tarjeta de crédito | Inversiones», y sus Id.</td></tr>
+    <tr><td>Resumen por opción</td><td>Cuántas personas eligieron cada opción, con su Id interno.</td></tr>
+  </table>
+  <div class="nota"><b>Claves e Id</b>Las respuestas guardan la <strong>clave</strong> de la pregunta y de la opción (por ejemplo <code>d2</code> y <code>d2o2</code>), no su texto, y la clave no cambia al editar la encuesta. Para ligar datos usa la clave o tu Id interno; no uses el número de opción de la base (<code>IdOpcion</code>), porque cambia cada vez que se guarda la encuesta.</div>
+</section>
+
+<!-- 11 -->
+<section class="capitulo">
+  <h2><span class="n">11</span>Grid y datos sensibles</h2>
+  <p>Las respuestas de una encuesta se pueden mostrar como columnas en el grid de otro módulo del portal (por ejemplo <strong>Oportunidades</strong>). Esta pantalla se usa <strong>después</strong> de crear y probar la encuesta, para no complicar el Constructor. Se abre con el botón <strong>Tabla</strong> de la lista de encuestas.</p>
+  <figure><img src="img/16-grid.png"><figcaption><b>Figura 12.</b> Grid y datos sensibles: qué preguntas van al grid y cuáles se enmascaran.</figcaption></figure>
+  <table>
+    <tr><th>Columna</th><th>Para qué sirve</th></tr>
+    <tr><td>Orden</td><td>Las flechas suben o bajan la pregunta; es el orden de las columnas en el grid.</td></tr>
+    <tr><td>Mostrar en grid</td><td>La pregunta aparece como columna. No siempre conviene mostrar todas.</td></tr>
+    <tr><td>Encabezado de columna</td><td>Título corto para la columna (ej. «Cliente»). Si lo dejas vacío se usa el texto de la pregunta.</td></tr>
+    <tr><td>Sensible</td><td>El dato (ej. nombre del cliente, saldo) se muestra <strong>enmascarado</strong> a los perfiles sin acceso completo.</td></tr>
+    <tr><td>Enmascarado</td><td><strong>Total</strong>: <span class="k">••••••</span>, no deja ver nada. <strong>Parcial</strong>: la inicial de cada palabra (<span class="k">J••• P••••</span>) o, en números, los últimos dígitos (<span class="k">••••5678</span>).</td></tr>
+  </table>
+</section>
+<section class="capitulo">
+  <h3 style="margin-top:0">Perfiles con acceso completo</h3>
+  <p>Escribe el perfil (puesto) y clic en <span class="k">Agregar</span>. Esos perfiles ven los datos sensibles completos; <strong>cualquier otro perfil los ve enmascarados</strong>, así que un perfil nuevo queda protegido sin hacer nada. Para quitar un perfil, clic en su ✕.</p>
+  <h3>Vista previa del grid</h3>
+  <p>Escribe un perfil en <strong>Ver como perfil</strong> para ver el grid como lo vería esa persona, con los cambios aún sin guardar. Por ejemplo, el gerente ve los datos enmascarados y el ejecutivo los ve completos:</p>
+  <figure><img src="img/17-grid-gerente.png"><figcaption><b>Figura 13.</b> Vista como Gerente: Cliente y Comentarios enmascarados (candado rojo).</figcaption></figure>
+  <figure><img src="img/18-grid-ejecutivo.png"><figcaption><b>Figura 14.</b> Vista como Ejecutivo (perfil con acceso completo): datos completos.</figcaption></figure>
+  <ul>
+    <li>Clic en <span class="k">Guardar</span> para aplicar los cambios; mientras no guardes aparece «Cambios sin guardar».</li>
+    <li>La configuración aplica a <strong>todas las versiones</strong>. Las preguntas nuevas de una versión posterior aparecen sin marcar.</li>
+    <li>Si la encuesta tiene <strong>campo llave</strong>, el grid muestra la última captura de cada valor (ej. un renglón por cliente).</li>
+  </ul>
+  <div class="nota"><b>Para saldos usa Total</b>El enmascarado parcial deja ver los últimos dígitos; en un saldo eso puede revelar parte del monto.</div>
+  <div class="importante"><b>Dónde aplica</b>El enmascarado aplica al grid de los otros módulos. La pestaña Resultados y el Excel siguen siendo para el administrador y muestran los datos completos.</div>
+</section>
+
+<!-- PARTE B -->
+<section class="parte">
+  <div class="etq">Parte B</div>
+  <h1>Contestar encuestas</h1>
+  <p>Cómo responder una encuesta o formulario y consultar lo que ya respondiste.</p>
+</section>
+
+<!-- 12 -->
+<section class="capitulo">
+  <h2><span class="n">12</span>Contestar una encuesta</h2>
+  <ol class="pasos">
+    <li>Abre la encuesta desde el enlace o la opción del portal. Si la encuesta está ligada a una noticia de RADAR, al dar clic en la noticia se abre en una ventana sobre el portal.</li>
+    <li>Contesta las preguntas. Las marcadas con <strong style="color:#db0011">*</strong> son obligatorias. La barra superior muestra tu avance.</li>
+    <li>Si una opción pide un dato adicional, aparece a su lado al elegirla (ej. el producto de cada KPI o el banco).</li>
+    <li>Algunas preguntas aparecen o desaparecen según tus respuestas.</li>
+    <li>Clic en <span class="k">Enviar respuestas</span>.</li>
+  </ol>
+  <figure><img src="img/11-captura.png"><figcaption><b>Figura 15.</b> Encuesta con secciones (1, 1.1, 1.2…) y datos adicionales: producto por KPI y banco.</figcaption></figure>
+</section>
+<section class="capitulo">
+  <h3 style="margin-top:0">Si falta algo</h3>
+  <p>Al enviar, el sistema marca en rojo lo que falta o está mal y te lleva a la primera pregunta con error. El mensaje se quita en cuanto lo corriges.</p>
+  <figure class="media"><img src="img/12-errores.png"><figcaption><b>Figura 16.</b> Mensajes de validación: producto sin elegir, pregunta obligatoria y teléfono incompleto.</figcaption></figure>
+</section>
+<section class="capitulo">
+  <h3 style="margin-top:0">Formularios con campo llave</h3>
+  <p>Si el formulario tiene un campo llave (ej. número de cliente), al capturarlo el sistema busca la última captura con ese valor:</p>
+  <ul>
+    <li>Si existe, <strong>carga sus respuestas</strong> para que las revises y actualices. Al enviar se guarda como una captura nueva; la anterior queda en el historial.</li>
+    <li>Con <span class="k">Empezar en blanco</span> descartas lo cargado.</li>
+  </ul>
+  <h3>Fechas en Outlook</h3>
+  <p>Si una pregunta de fecha lo permite, aparece la casilla <strong>Agregar a mi calendario de Outlook al enviar</strong>. Al enviar se descarga un archivo de evento; ábrelo para agregarlo a tu calendario. Si no se descargó, usa <span class="k">Descargar evento de nuevo</span>.</p>
+  <h3>Al terminar</h3>
+  <p>Aparece el mensaje final. Según la encuesta, puedes <span class="k">Capturar otro registro</span> o <span class="k">Ver mis respuestas</span>.</p>
+</section>
+
+<!-- 13 -->
+<section class="capitulo">
+  <h2><span class="n">13</span>Mis respuestas</h2>
+  <p>En <strong>Mis respuestas</strong> ves las encuestas que contestaste, con fecha, versión y número de preguntas respondidas.</p>
+  <figure><img src="img/14-mis.png"><figcaption><b>Figura 17.</b> Lista de mis respuestas.</figcaption></figure>
+  <ul>
+    <li>Con <strong>Ver</strong> abres tu respuesta en modo <strong>solo lectura</strong>: muestra lo que elegiste, incluidos datos adicionales y comentarios. Lo que quedó oculto por la lógica no aparece.</li>
+    <li>Si la encuesta sigue abierta y lo permite, puedes <span class="k">Responder de nuevo</span>.</li>
+    <li>Las encuestas anónimas también aparecen, con el aviso «solo tú ves esta respuesta»: el administrador no ve quién respondió.</li>
+  </ul>
+  <figure class="media"><img src="img/15-misdetalle.png"><figcaption><b>Figura 18.</b> Detalle de una respuesta en solo lectura.</figcaption></figure>
+</section>
+
+<!-- 14 -->
+<section class="capitulo">
+  <h2><span class="n">14</span>Preguntas frecuentes</h2>
+  <h3>¿Puedo cambiar una encuesta que ya tiene respuestas?</h3>
+  <p>Sí. Al guardar se crea una versión nueva en borrador; la publicada sigue recibiendo respuestas hasta que publiques la nueva. Las respuestas anteriores se conservan con su versión.</p>
+  <h3>¿Por qué no puedo publicar?</h3>
+  <p>El sistema muestra qué falta: preguntas sin texto, preguntas con menos de 2 opciones, listas de dato adicional vacías, reglas con problema o vigencia sin fechas. Clic en cada pendiente para ir a corregirlo.</p>
+  <h3>¿Cómo hago que una encuesta no tenga fecha de cierre?</h3>
+  <p>En Configuración → Vigencia, elige <strong>Sin vigencia</strong>. Para terminarla, usa <em>Cerrar encuesta</em> en el menú ⋮.</p>
+  <h3>Una pregunta obligatoria no se pidió, ¿es un error?</h3>
+  <p>No. Si la lógica la ocultó (o ocultó su sección), no se valida ni se guarda.</p>
+  <h3>¿Cómo pido el producto de cada KPI?</h3>
+  <p>Usa selección múltiple con un dato adicional tipo <strong>Lista</strong> en cada KPI (capítulo 5).</p>
+  <h3>¿Por qué los resultados cuentan menos respuestas que el Excel?</h3>
+  <p>En formularios con campo llave, los resultados cuentan solo la última captura de cada registro; el Excel incluye todas las capturas e indica cuál es la última.</p>
+  <h3>¿Por qué un gerente ve puntos (••••••) en lugar del dato?</h3>
+  <p>Porque la pregunta está marcada como <strong>sensible</strong> y su perfil no está en «Perfiles con acceso completo» (capítulo 11). Si debe verlo, agrega su perfil y guarda.</p>
+  <h3>¿Cómo ligo las respuestas con otra aplicación?</h3>
+  <p>Ponle a cada opción su <strong>Id interno</strong> (capítulo 3) y obtén las respuestas con la consulta SQL o el Excel (capítulo 10): ambos traen el Id de lo que eligió cada persona.</p>
+  <h3>No aparece la encuesta para contestar</h3>
+  <p>Revisa que esté <strong>publicada</strong>, dentro de su <strong>vigencia</strong> y que tu perfil esté incluido en la <strong>segmentación</strong>. Si es de una sola respuesta y ya contestaste, consúltala en Mis respuestas.</p>
+</section>
+
+</body>
+</html>

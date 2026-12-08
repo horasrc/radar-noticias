@@ -91,6 +91,7 @@ erDiagram
         nvarchar DetalleEtiqueta
         varchar DetalleFormato "correo telefono numero"
         bit DetalleObligatorio
+        nvarchar IdInterno "id del administrador para otras aplicaciones"
     }
     tp_niveldependiente {
         int IdNivel PK
@@ -191,6 +192,11 @@ que **no cambia** al copiar la pregunta a una versión nueva. Reglas, opciones d
 apuntan a la `Clave`. Así una versión nueva copia sus preguntas sin romper la lógica, y las respuestas
 de distintas versiones se pueden comparar o recuperar con el campo llave. Por eso esas relaciones son
 lógicas (punteadas) y no llaves foráneas: la `Clave` es única solo dentro de una versión.
+
+El `IdOpcion` cambia también cada vez que se guarda un borrador (se borran y se vuelven a insertar las
+preguntas de la versión). Para ligar respuestas con otras aplicaciones se usa la `Clave` o el `IdInterno`
+de `tp_preguntaopcion`: un texto opcional (hasta 50) que captura el administrador en el Constructor, se copia a
+las versiones nuevas y no se envía a quien contesta.
 
 ### Versionado
 1. Crear encuesta → `tp_encuesta` + versión 1 en Borrador.

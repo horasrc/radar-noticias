@@ -60,6 +60,8 @@ Codigo/
     Controllers/ Models/ DataAccess/ Views/ CSS/ Scripts/   se copian al portal tal cual (namespace Solution_Radar)
     DataAccess/CapturasDinamicas/Script_CapturaDinamica.sql   tablas portal.capturadinamica_*
     LEEME_CapturasDinamicas.md        referencia técnica del módulo · Manual_Usuario_CapturaDinamica.pdf
+    Documentacion/ManualUsuario/     fuente del manual de usuario (manual.html + img/; regenerar el PDF con Edge, ver su LEEME)
+  Manual_usuario_RADAR.pdf            manual de usuario de RADAR (exportado del documento en Claude Docs; sección 15 = encuestas)
   Pruebas/editor/
     probar-editor.ps1                 banco de pruebas del editor en Edge sin ventana (59 pruebas + capturas)
 ```
@@ -432,7 +434,9 @@ patrones) no copian todavía estas columnas.
 
 `Codigo/CapturaDinamica/` es el módulo de encuestas (constructor, captura, resultados, Excel, Mis respuestas, grid).
 Es copia del repositorio `ModuloCapturaDinamico` (commit `da427c4`); su manual técnico está en
-`CapturaDinamica/LEEME_CapturasDinamicas.md` y el de usuario en `Manual_Usuario_CapturaDinamica.pdf`.
+`CapturaDinamica/LEEME_CapturasDinamicas.md` y el de usuario en `Manual_Usuario_CapturaDinamica.pdf`
+(fuente en `CapturaDinamica/Documentacion/ManualUsuario`). Desde la copia se le agregó: Id interno de las opciones,
+consulta SQL de las respuestas, Id en el Excel y apertura desde una noticia; el manual de RADAR lo explica en su sección 15.
 Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: solo hacer los pasos de base de datos.
 
 **Cómo se conecta con las noticias**
