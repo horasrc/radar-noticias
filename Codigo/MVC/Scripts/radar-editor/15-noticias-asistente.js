@@ -83,6 +83,13 @@
             // Requisito1 · punto 2: encuesta
             $m.on('change', '.rn-sel-encuesta', function () { W.n.IdEncuesta = U.entero($(this).val(), 0) || null; W.previa(); });
             $m.on('input', '.rn-encuesta-buscar', function () { W.pintarEncuestas(); });
+            // Modal_Popup: la encuesta elegida llena el parámetro con la vista parcial del módulo Captura Dinámica
+            $m.on('change', '.rn-param-encuesta', function () {
+                var id = U.entero($(this).val(), 0);
+                if (!id) { return; }
+                $m.find('#rnAccionPersona').val(W.RUTA_ENCUESTA + id).trigger('change');
+            });
+            $m.on('input', '#rnAccionPersona', function () { W.pintarParamEncuesta(); });
 
             // Requisito1 · punto 1: conexión con otros elementos
             $m.on('change', '.rn-dest', function () {
@@ -402,11 +409,32 @@
             W.$m.find('.rn-accion-elegida').html(o
                 ? 'Acción elegida: <strong>' + U.escapar(o.Nombre) + '</strong> · ' + U.escapar(RN.acciones.resumen(o, t))
                 : 'Aún no eliges acción.');
-            W.$m.find('.rn-ayuda-param').toggleClass('text-radar', !!(t && t.Clase === 'Modal_Popup'));
+            var popup = !!(t && t.Clase === 'Modal_Popup');
+            W.$m.find('.rn-ayuda-param').toggleClass('text-radar', popup);
             // Requisito1 · punto 2: con ENCUESTA DINAMICA se elige la encuesta; con otra acción no aplica
             var enc = RN.esEncuesta(t);
             W.$m.find('.rn-encuesta-wrap').toggleClass('d-none', !enc);
             if (!enc && W.n.IdEncuesta) { W.n.IdEncuesta = null; W.$m.find('.rn-sel-encuesta').val(''); }
+            // Con ENCUESTA DINAMICA el clic abre la encuesta elegida arriba: el parámetro no se usa
+            W.$m.find('.rn-param-wrap').toggleClass('d-none', enc);
+            // Con Modal_Popup se puede elegir una encuesta del módulo para llenar el parámetro
+            W.$m.find('.rn-param-encuesta-wrap').toggleClass('d-none', !popup);
+            if (popup) { W.pintarParamEncuesta(); }
+        },
+
+        /** Vista parcial del módulo Captura Dinámica que abre una acción Modal_Popup (+ id de la encuesta). */
+        RUTA_ENCUESTA: '../CapturasDinamicas/CapturaParcial/',
+
+        /** Lista de encuestas del módulo para el parámetro de Modal_Popup; marca la que ya trae el parámetro. */
+        pintarParamEncuesta: function () {
+            var lista = RN.adm.cat.Encuestas || [], i, h = '<option value="">Elegir encuesta del módulo para el parámetro…</option>';
+            var m = /CapturasDinamicas\/Captura(?:Parcial)?\/(\d+)/i.exec(W.$m.find('#rnAccionPersona').val() || '');
+            var sel = m ? U.entero(m[1], 0) : 0;
+            for (i = 0; i < lista.length; i++) {
+                if (!lista[i].Activo && lista[i].Id !== sel) { continue; }
+                h += '<option value="' + lista[i].Id + '">' + U.escapar(lista[i].Nombre + (lista[i].Activo ? '' : ' (no publicada o fuera de vigencia)')) + '</option>';
+            }
+            W.$m.find('.rn-param-encuesta').html(h).val(sel ? String(sel) : '');
         },
 
         esEncuesta: function () {
@@ -590,6 +618,11 @@
             if (RN.esEncuesta(t)) {
                 var en = U.buscar(c.Encuestas || [], function (x) { return x.Id === U.entero(W.n.IdEncuesta, 0); });
                 resumen.push('<li><span>Encuesta</span>' + (en ? U.escapar(en.Nombre) : '<span class="text-radar">falta elegirla</span>') + '</li>');
+            } else if (t && t.Clase === 'Modal_Popup') {
+                // Parámetro que apunta a una encuesta del módulo Captura Dinámica
+                var mp = /CapturasDinamicas\/Captura(?:Parcial)?\/(\d+)/i.exec(W.n.AccionPersona || '');
+                var ep = mp ? U.buscar(c.Encuestas || [], function (x) { return x.Id === U.entero(mp[1], 0); }) : null;
+                if (mp) { resumen.push('<li><span>Encuesta</span>' + (ep ? U.escapar(ep.Nombre) : 'Encuesta #' + mp[1]) + '</li>'); }
             }
             var dest = W.textoDestino();
             if (dest) { resumen.push('<li><span>Conexión</span>' + U.escapar(dest) + '</li>'); }

@@ -336,8 +336,13 @@
                                     <select id="rnEncuesta" class="form-select form-select-sm rn-sel-encuesta" size="5" data-campo="IdEncuesta" data-etiqueta="Encuesta"></select>
                                     <div class="form-text">La acción es de tipo <strong>ENCUESTA DINAMICA</strong>: elige qué encuesta del módulo de encuestas abre esta noticia.</div>
                                 </div>
-                                <div class="mt-3"><label class="form-label small mb-1" for="rnAccionPersona">Parámetro de la acción</label>
-                                    <input id="rnAccionPersona" class="form-control form-control-sm" data-campo="AccionPersona" maxlength="100" data-etiqueta="Parámetro de la acción" placeholder="Por ejemplo ../CapturasDinamicas/Captura/7">
+                                <div class="mt-3 rn-param-wrap"><label class="form-label small mb-1" for="rnAccionPersona">Parámetro de la acción</label>
+                                    <!-- Modal_Popup: elegir una encuesta del módulo Captura Dinámica llena el parámetro con su vista parcial -->
+                                    <div class="rn-param-encuesta-wrap d-none mb-1">
+                                        <select class="form-select form-select-sm rn-param-encuesta" aria-label="Encuesta del módulo para el parámetro">
+                                        </select>
+                                    </div>
+                                    <input id="rnAccionPersona" class="form-control form-control-sm" data-campo="AccionPersona" maxlength="100" data-etiqueta="Parámetro de la acción" placeholder="Por ejemplo ../CapturasDinamicas/CapturaParcial/7">
                                     <div class="invalid-feedback"></div>
                                     <div class="form-text rn-ayuda-param">Se usa con acciones Modal_Popup: es la vista parcial que se abre para esta noticia.</div></div>
                             </div>
