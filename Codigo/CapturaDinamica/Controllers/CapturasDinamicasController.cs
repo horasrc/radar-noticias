@@ -267,7 +267,10 @@ namespace Solution_Radar.Controllers
         {
             return Ejecutar(delegate
             {
-                return ResultadoOperacion.Ok(_repositorio.ObtenerCaptura(id, LeerUsuario(usuario)), null);
+                var cap = _repositorio.ObtenerCaptura(id, LeerUsuario(usuario));
+                // Los Id internos de las opciones son para otras aplicaciones: no viajan a quien contesta
+                if (cap != null && cap.Encuesta != null) { cap.Encuesta.SinIdsInternos(); }
+                return ResultadoOperacion.Ok(cap, null);
             });
         }
 
@@ -304,6 +307,7 @@ namespace Solution_Radar.Controllers
             return Ejecutar(delegate
             {
                 var det = _repositorio.ObtenerMiRespuesta(id, LeerUsuario(usuario));
+                if (det != null && det.Encuesta != null) { det.Encuesta.SinIdsInternos(); }
                 return det == null
                     ? ResultadoOperacion.Error("No se encontró la respuesta.")
                     : ResultadoOperacion.Ok(det, null);

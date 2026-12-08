@@ -855,6 +855,14 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
             }
         }
 
+        /// <summary>Id interno de una opción: sin espacios a los lados, máximo 50 caracteres, vacío = NULL.</summary>
+        private static string IdInterno(string valor)
+        {
+            if (string.IsNullOrWhiteSpace(valor)) { return null; }
+            valor = valor.Trim();
+            return valor.Length > 50 ? valor.Substring(0, 50) : valor;
+        }
+
         private void InsertarOpciones(SqlConnection cn, SqlTransaction tx, int idPregunta, string tipoOpcion, List<OpcionPregunta> opciones)
         {
             if (opciones == null) { return; }
@@ -865,9 +873,10 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                 string detalle = tipoOpcion == "O" && (o.Detalle == CatalogoCapturaDinamica.DetalleTexto || o.Detalle == CatalogoCapturaDinamica.DetalleLista)
                     ? o.Detalle : null;
                 Ejecutar(cn, tx, @"INSERT INTO portal.capturadinamica_tp_preguntaopcion
-                                       (IdPregunta, Clave, TipoOpcion, Texto, Orden, ClavePadre, Detalle, DetalleEtiqueta, DetalleFormato, DetalleObligatorio)
-                                   VALUES (@Id, @Clave, @Tipo, @Texto, @Orden, NULL, @Det, @DetEt, @DetFmt, @DetObl)",
+                                       (IdPregunta, Clave, TipoOpcion, Texto, Orden, ClavePadre, Detalle, DetalleEtiqueta, DetalleFormato, DetalleObligatorio, IdInterno)
+                                   VALUES (@Id, @Clave, @Tipo, @Texto, @Orden, NULL, @Det, @DetEt, @DetFmt, @DetObl, @IdInt)",
                     P("@Id", idPregunta), P("@Clave", o.Clave), P("@Tipo", tipoOpcion), P("@Texto", o.Texto ?? ""), P("@Orden", ++orden),
+                    P("@IdInt", IdInterno(o.IdInterno)),
                     P("@Det", detalle), P("@DetEt", detalle == null ? null : o.DetalleEtiqueta),
                     P("@DetFmt", detalle == CatalogoCapturaDinamica.DetalleTexto ? o.DetalleFormato : null),
                     P("@DetObl", detalle != null && o.DetalleObligatorio));
@@ -878,9 +887,10 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                     int ordenSub = 0;
                     foreach (var s in o.DetalleOpciones)
                     {
-                        Ejecutar(cn, tx, @"INSERT INTO portal.capturadinamica_tp_preguntaopcion (IdPregunta, Clave, TipoOpcion, Texto, Orden, ClavePadre)
-                                           VALUES (@Id, @Clave, 'D', @Texto, @Orden, @Padre)",
-                            P("@Id", idPregunta), P("@Clave", s.Clave), P("@Texto", s.Texto ?? ""), P("@Orden", ++ordenSub), P("@Padre", o.Clave));
+                        Ejecutar(cn, tx, @"INSERT INTO portal.capturadinamica_tp_preguntaopcion (IdPregunta, Clave, TipoOpcion, Texto, Orden, ClavePadre, IdInterno)
+                                           VALUES (@Id, @Clave, 'D', @Texto, @Orden, @Padre, @IdInt)",
+                            P("@Id", idPregunta), P("@Clave", s.Clave), P("@Texto", s.Texto ?? ""), P("@Orden", ++ordenSub), P("@Padre", o.Clave),
+                            P("@IdInt", IdInterno(s.IdInterno)));
                     }
                 }
             }
@@ -973,7 +983,7 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                 JOIN portal.capturadinamica_tc_tipopregunta t ON t.IdTipoPregunta = p.IdTipoPregunta
                 WHERE p.IdVersion = @Id ORDER BY p.Orden;
 
-                SELECT o.IdPregunta, o.Clave, o.TipoOpcion, o.Texto, o.ClavePadre, o.Detalle, o.DetalleEtiqueta, o.DetalleFormato, o.DetalleObligatorio
+                SELECT o.IdPregunta, o.Clave, o.TipoOpcion, o.Texto, o.ClavePadre, o.Detalle, o.DetalleEtiqueta, o.DetalleFormato, o.DetalleObligatorio, o.IdInterno
                 FROM portal.capturadinamica_tp_preguntaopcion o
                 JOIN portal.capturadinamica_tp_pregunta p ON p.IdPregunta = o.IdPregunta
                 WHERE p.IdVersion = @Id ORDER BY o.IdPregunta, o.Orden;
@@ -1076,7 +1086,7 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                 while (r.Read())
                 {
                     var p = porId[r.GetInt32(0)];
-                    var o = new OpcionPregunta { Clave = Txt(r, 1), Texto = Txt(r, 3) };
+                    var o = new OpcionPregunta { Clave = Txt(r, 1), Texto = Txt(r, 3), IdInterno = Txt(r, 9) };
                     string tipo = Txt(r, 2);
                     if (tipo == "F") { p.Filas.Add(o); }
                     else if (tipo == "C") { p.Columnas.Add(o); }

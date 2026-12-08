@@ -271,7 +271,8 @@ BEGIN
         Detalle            VARCHAR(10)   NULL,      -- dato adicional de la opción: NULL | 'texto' | 'lista'
         DetalleEtiqueta    NVARCHAR(100) NULL,
         DetalleFormato     VARCHAR(10)   NULL,      -- texto: NULL | 'correo' | 'telefono' | 'numero'
-        DetalleObligatorio BIT           NOT NULL CONSTRAINT DF_cd_opcion_detobl DEFAULT(0)
+        DetalleObligatorio BIT           NOT NULL CONSTRAINT DF_cd_opcion_detobl DEFAULT(0),
+        IdInterno          NVARCHAR(50)  NULL       -- id para otras aplicaciones; no se muestra a quien contesta
     );
     PRINT 'Creada capturadinamica_tp_preguntaopcion';
 END
@@ -289,6 +290,14 @@ BEGIN
     PRINT 'Agregadas columnas de dato adicional a capturadinamica_tp_preguntaopcion';
 END
 GO
+-- Id interno de la opción: lo captura el administrador para ligar las respuestas con otras aplicaciones
+IF COL_LENGTH(N'portal.capturadinamica_tp_preguntaopcion', N'IdInterno') IS NULL
+BEGIN
+    ALTER TABLE portal.capturadinamica_tp_preguntaopcion ADD IdInterno NVARCHAR(50) NULL;
+    PRINT 'Agregada columna IdInterno a capturadinamica_tp_preguntaopcion';
+END
+GO
+
 -- La restricción de TipoOpcion debe aceptar 'D'
 IF EXISTS (SELECT 1 FROM sys.check_constraints
            WHERE name = 'CK_cd_opcion_tipo' AND definition NOT LIKE '%''D''%')

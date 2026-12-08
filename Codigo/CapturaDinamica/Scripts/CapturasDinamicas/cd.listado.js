@@ -152,14 +152,15 @@
 
     var SQL_TIPOS = {
         detalle: {
-            ayuda: 'Una fila por cada valor guardado: la selección múltiple deja una fila por opción marcada; en una matriz, FilaMatriz es el renglón y Opcion la columna.',
+            ayuda: 'Una fila por cada valor guardado: la selección múltiple deja una fila por opción marcada; en una matriz, FilaMatriz es el renglón y Opcion la columna. IdInterno* es el Id que pusiste a la opción en el editor.',
             cuerpo: function () {
                 return 'SELECT e.IdEncuesta, e.Nombre AS Encuesta, v.NumeroVersion AS Version,\n' +
                     '       r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
                     '       p.Orden, p.Clave AS ClavePregunta, p.Texto AS Pregunta, tp.Nombre AS TipoPregunta,\n' +
-                    '       fila.Texto AS FilaMatriz,\n' +
+                    '       fila.IdInterno AS IdInternoFila, fila.Texto AS FilaMatriz,\n' +
+                    '       o.IdInterno AS IdInternoOpcion,\n' +
                     '       COALESCE(o.Texto, od.Texto, CASE rp.ClaveOpcion WHEN \'__otro\' THEN N\'Otro\' WHEN \'__comentario\' THEN N\'Comentario\' END) AS Opcion,\n' +
-                    '       det.Texto AS Detalle,\n' +
+                    '       det.IdInterno AS IdInternoDetalle, det.Texto AS Detalle,\n' +
                     '       rp.ValorTexto, rp.ValorNumero, rp.ValorFecha\n' +
                     SQL_FROM +
                     ' ORDER BY r.FechaRespuesta, r.IdRespuesta, p.Orden, fila.Orden, o.Orden;';
@@ -171,7 +172,9 @@
                 return 'SELECT r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
                     '       v.NumeroVersion AS Version, p.Orden, p.Texto AS Pregunta,\n' +
                     '       STRING_AGG(' + SQL_VALOR + ', N\' | \')\n' +
-                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS Respuesta\n' +
+                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS Respuesta,\n' +
+                    '       STRING_AGG(NULLIF(CONCAT_WS(N\'·\', fila.IdInterno, o.IdInterno, det.IdInterno), N\'\'), N\' | \')\n' +
+                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS IdInterno      -- Id interno de las opciones elegidas\n' +
                     SQL_FROM +
                     ' GROUP BY r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
                     '          v.NumeroVersion, p.Orden, p.Texto\n' +
@@ -181,10 +184,11 @@
         resumen: {
             ayuda: 'Cuántas personas eligieron cada opción de las preguntas con opciones (no incluye texto libre, números ni fechas).',
             cuerpo: function () {
-                return 'SELECT p.Orden, p.Texto AS Pregunta, fila.Texto AS FilaMatriz, o.Texto AS Opcion,\n' +
+                return 'SELECT p.Orden, p.Texto AS Pregunta, fila.IdInterno AS IdInternoFila, fila.Texto AS FilaMatriz,\n' +
+                    '       o.IdInterno AS IdInternoOpcion, o.Texto AS Opcion,\n' +
                     '       COUNT(DISTINCT r.IdRespuesta) AS Personas\n' +
                     SQL_FROM.replace('  LEFT JOIN portal.capturadinamica_tp_preguntaopcion o ', '  JOIN portal.capturadinamica_tp_preguntaopcion o      ') +
-                    ' GROUP BY p.Orden, p.Texto, fila.Orden, fila.Texto, o.Orden, o.Texto\n' +
+                    ' GROUP BY p.Orden, p.Texto, fila.Orden, fila.IdInterno, fila.Texto, o.Orden, o.IdInterno, o.Texto\n' +
                     ' ORDER BY p.Orden, fila.Orden, o.Orden;';
             }
         }

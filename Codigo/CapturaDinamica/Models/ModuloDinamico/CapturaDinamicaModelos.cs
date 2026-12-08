@@ -170,6 +170,23 @@ namespace Solution_Radar.Models.ModuloDinamico
             Preguntas = new List<Pregunta>();
             Versiones = new List<VersionResumen>();
         }
+
+        /// <summary>Quita los Id internos de las opciones (para la captura: quien contesta no los ve).</summary>
+        public EncuestaEditor SinIdsInternos()
+        {
+            foreach (var p in Preguntas ?? new List<Pregunta>())
+            {
+                foreach (var lista in new[] { p.Opciones, p.Filas, p.Columnas })
+                {
+                    foreach (var o in lista ?? new List<OpcionPregunta>())
+                    {
+                        o.IdInterno = null;
+                        foreach (var s in o.DetalleOpciones ?? new List<OpcionPregunta>()) { s.IdInterno = null; }
+                    }
+                }
+            }
+            return this;
+        }
     }
 
     /// <summary>Pregunta (Question). Las propiedades opcionales aplican según el tipo.</summary>
@@ -246,6 +263,8 @@ namespace Solution_Radar.Models.ModuloDinamico
     {
         public string Clave { get; set; }
         public string Texto { get; set; }
+        /// <summary>Id para otras aplicaciones (lo define el administrador). No se manda a la pantalla de captura.</summary>
+        public string IdInterno { get; set; }
 
         // ---- Dato adicional de la opción (solo opciones de única, múltiple, sí/no y desplegable) ----
         // Al elegir la opción aparece un campo extra junto a ella.

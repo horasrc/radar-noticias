@@ -468,6 +468,13 @@ Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: so
   `portal.capturadinamica_tp_respuestaencuesta` (una por persona) y `..._tp_respuestapregunta` (una por valor);
   no guardan desde qué noticia se contestó (las noticias de una encuesta: `RADAR_TC_NOTICIA.IdEncuesta`).
   Cambio hecho sobre la copia del módulo (`cd.listado.js`, `_ListadoEncuestas.cshtml`), no en `ModuloCapturaDinamico`.
+- **Id interno de las opciones:** en el constructor, cada opción (y cada fila/columna de matriz y opción de una lista
+  de dato adicional) tiene a su izquierda un cuadro **Id** opcional, de hasta 50 caracteres, para ligar las respuestas con
+  otras aplicaciones. Se guarda en `portal.capturadinamica_tp_preguntaopcion.IdInterno` (columna que agrega
+  `Script_CapturaDinamica.sql` si falta) y sale en las tres consultas SQL como `IdInternoOpcion`, `IdInternoFila`,
+  `IdInternoDetalle` (o `IdInterno` en la de una fila por persona). No se muestra a quien contesta y tampoco viaja
+  al navegador en la captura ni en "Mis respuestas" (`EncuestaEditor.SinIdsInternos()`). Se copia a la versión nueva
+  al editar una encuesta publicada. No aplica a la multiselección dependiente ni a "Otro".
 - Mientras se emula ("Ver como") no se abren encuestas: emular es de solo lectura (RN-17).
 - El modal usa la vista parcial del módulo, que trae su CSS y sus scripts; no hace falta cargarlos en el `_Layout`.
 - En el sitio de prueba el módulo usa la misma base `RADAR_PRUEBA` y carga 5 encuestas de ejemplo

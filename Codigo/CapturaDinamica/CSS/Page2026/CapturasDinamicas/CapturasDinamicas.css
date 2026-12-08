@@ -266,6 +266,9 @@
 .cd-modulo .cd-opcion-fila { display: flex; align-items: center; margin-bottom: 6px; }
 .cd-modulo .cd-opcion-fila .cd-grip { padding: 0 6px 0 0; }
 .cd-modulo .cd-opcion-fila .form-control { flex: 1 1 auto; }
+/* Id interno de la opción (para otras aplicaciones; no se muestra en la captura) */
+.cd-modulo .cd-opcion-fila .form-control.cd-opcion-id { flex: 0 0 90px; width: 90px; margin-right: 6px; font-family: SFMono-Regular, Consolas, monospace; font-size: .8rem; color: #555; background: #f6f6f7; }
+.cd-modulo .cd-opcion-fila .form-control.cd-opcion-id:focus { background: #fff; }
 .cd-modulo .cd-opcion-fila .btn-cd-quitar {
     border: 0;
     background: none;

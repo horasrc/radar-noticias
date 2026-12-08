@@ -631,6 +631,7 @@
             html += '<div class="small text-cd-muted mt-2 mb-1">Opciones de la lista (quien responde elige una):</div>';
             for (var j = 0; j < subs.length; j++) {
                 html += '<div class="cd-opcion-fila"><span class="cd-grip"><i class="bi bi-dot"></i></span>' +
+                    htmlIdInterno(subs[j].IdInterno, 'data-det-sub-id="' + j + '" data-idx="' + i + '"') +
                     '<input type="text" class="form-control form-control-sm" maxlength="200" data-det-sub="' + j + '" data-idx="' + i + '" value="' + util.esc(subs[j].Texto) + '">' +
                     '<button type="button" class="btn-cd-quitar" title="Quitar" data-cd-op="det-sub-quitar" data-idx="' + i + '" data-sub="' + j + '"' +
                     (subs.length <= 1 ? ' disabled' : '') + '><i class="bi bi-trash"></i></button></div>';
@@ -638,6 +639,16 @@
             html += '<button type="button" class="btn-cd-link small" data-cd-op="det-sub-agregar" data-idx="' + i + '"><i class="bi bi-plus-lg me-1"></i>Agregar a la lista</button>';
         }
         return html + '</div>';
+    }
+
+    /**
+     * Cuadro "Id" de una opción: id interno para ligar las respuestas con otras aplicaciones.
+     * Se guarda en tp_preguntaopcion.IdInterno y NO se muestra (ni se envía) a quien contesta.
+     */
+    function htmlIdInterno(valor, atributos) {
+        return '<input type="text" class="form-control form-control-sm cd-opcion-id" maxlength="50" placeholder="Id"' +
+            ' title="Id interno de la opción (para otras aplicaciones; quien contesta no lo ve)" aria-label="Id interno de la opción"' +
+            ' ' + atributos + ' value="' + util.esc(valor || '') + '">';
     }
 
     /** Editor de una lista simple (Opciones, Filas o Columnas). */
@@ -649,6 +660,7 @@
             var abierto = conDetalle && S.detalleAbierto[items[i].Clave];
             html += '<div class="cd-opcion-fila">' +
                 '<span class="cd-grip"><i class="bi bi-grip-vertical"></i></span>' +
+                htmlIdInterno(items[i].IdInterno, 'data-lista-id="' + lista + '" data-idx="' + i + '"') +
                 '<input type="text" class="form-control form-control-sm" maxlength="200" data-lista="' + lista + '" data-idx="' + i + '" value="' + util.esc(items[i].Texto) + '">' +
                 (conDetalle
                     ? '<button type="button" class="btn-cd-detalle' + (abierto || tieneDetalle(items[i]) ? ' activo' : '') + '" title="Dato adicional al elegir esta opción (texto o lista)"' +
@@ -667,6 +679,10 @@
         if (conDetalle && items.length) {
             html += '<div class="small text-cd-muted mb-2"><i class="bi bi-plus-square me-1"></i>Usa este botón en una opción para pedir un dato adicional al elegirla ' +
                 '(ej. producto de cada KPI, banco, correo o teléfono).</div>';
+        }
+        if (items.length) {
+            html += '<div class="small text-cd-muted mb-2"><i class="bi bi-hash me-1"></i>El cuadro <strong>Id</strong> es opcional: un identificador tuyo para ' +
+                'ligar las respuestas con otras aplicaciones. Quien contesta no lo ve; sale en la consulta SQL de respuestas.</div>';
         }
         if (lista === 'Opciones' && p.PermitirOtro) {
             html += '<div class="cd-opcion-fila cd-opcion-otro"><span class="cd-grip"><i class="bi bi-dot"></i></span>' +
@@ -1552,6 +1568,17 @@
             }
             renderPreviewPregunta();
         });
+        // Id interno de una opción (no cambia la vista previa: quien contesta no lo ve)
+        $d.on('input.cdEditor', '#cdPanelPregunta [data-lista-id]', function () {
+            actual()[$(this).attr('data-lista-id')][parseInt($(this).attr('data-idx'), 10)].IdInterno = this.value;
+            marcarSucio();
+        });
+        $d.on('input.cdEditor', '#cdPanelPregunta [data-det-sub-id]', function () {
+            var o = actual().Opciones[parseInt($(this).attr('data-idx'), 10)];
+            o.DetalleOpciones[parseInt($(this).attr('data-det-sub-id'), 10)].IdInterno = this.value;
+            marcarSucio();
+        });
+
         $d.on('input.cdEditor', '#cdPanelPregunta [data-det-sub]', function () {
             var o = actual().Opciones[parseInt($(this).attr('data-idx'), 10)];
             o.DetalleOpciones[parseInt($(this).attr('data-det-sub'), 10)].Texto = this.value;
