@@ -475,6 +475,9 @@ Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: so
   `IdInternoDetalle` (o `IdInterno` en la de una fila por persona). No se muestra a quien contesta y tampoco viaja
   al navegador en la captura ni en "Mis respuestas" (`EncuestaEditor.SinIdsInternos()`). Se copia a la versión nueva
   al editar una encuesta publicada. No aplica a la multiselección dependiente ni a "Otro".
+  En el Excel: la hoja **Respuestas** agrega una columna "· Id interno" junto a cada pregunta que tenga Id
+  (opción·sub-opción o fila·columna en matriz) y la hoja **Resumen** una columna final "Id interno";
+  si la encuesta no tiene Id, el Excel queda igual que antes.
 - Mientras se emula ("Ver como") no se abren encuestas: emular es de solo lectura (RN-17).
 - El modal usa la vista parcial del módulo, que trae su CSS y sus scripts; no hace falta cargarlos en el `_Layout`.
 - En el sitio de prueba el módulo usa la misma base `RADAR_PRUEBA` y carga 5 encuestas de ejemplo

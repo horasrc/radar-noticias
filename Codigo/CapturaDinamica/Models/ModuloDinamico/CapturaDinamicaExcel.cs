@@ -109,6 +109,13 @@ namespace Solution_Radar.Models.ModuloDinamico
                             var f = fila;
                             columnas.Add(new Columna { Encabezado = titulo + " · " + f.Texto, Ancho = 18,
                                 Valor = r => Celda.T(TextoOpcion(preg.Columnas, Filas(r, preg).Where(x => x.ClaveFila == f.Clave).Select(x => x.ClaveOpcion).FirstOrDefault())) });
+                            // Id interno: fila · columna elegida
+                            if (TieneIdInterno(p.Filas) || TieneIdInterno(p.Columnas))
+                            {
+                                columnas.Add(new Columna { Encabezado = titulo + " · " + f.Texto + " · Id interno", Ancho = 14,
+                                    Valor = r => Celda.T(UnirIds(f.IdInterno, IdOpcion(preg.Columnas,
+                                        Filas(r, preg).Where(x => x.ClaveFila == f.Clave).Select(x => x.ClaveOpcion).FirstOrDefault()))) });
+                            }
                         }
                         break;
 
@@ -126,6 +133,11 @@ namespace Solution_Radar.Models.ModuloDinamico
 
                     default:
                         columnas.Add(new Columna { Encabezado = titulo, Ancho = AnchoPorTipo(p.Tipo), Valor = r => ValorPregunta(preg, Filas(r, preg)) });
+                        // Id interno de las opciones elegidas (y de la sub-opción del dato adicional tipo lista)
+                        if (TieneIdInterno(p.Opciones))
+                        {
+                            columnas.Add(new Columna { Encabezado = titulo + " · Id interno", Ancho = 16, Valor = r => IdsElegidos(preg, Filas(r, preg)) });
+                        }
                         break;
                 }
                 if (p.PermitirComentario)
@@ -195,6 +207,42 @@ namespace Solution_Radar.Models.ModuloDinamico
             return string.IsNullOrEmpty(detalle) ? o.Texto : o.Texto + ": " + detalle;
         }
 
+        // ---- Id interno de las opciones (lo define el administrador para otras aplicaciones) ----
+
+        /// <summary>¿Alguna opción (o sub-opción del dato adicional) tiene Id interno?</summary>
+        private static bool TieneIdInterno(List<OpcionPregunta> opciones)
+        {
+            return (opciones ?? new List<OpcionPregunta>()).Any(o => !string.IsNullOrWhiteSpace(o.IdInterno) ||
+                (o.DetalleOpciones ?? new List<OpcionPregunta>()).Any(s => !string.IsNullOrWhiteSpace(s.IdInterno)));
+        }
+
+        private static string IdOpcion(List<OpcionPregunta> opciones, string clave)
+        {
+            if (string.IsNullOrEmpty(clave)) { return null; }
+            var o = (opciones ?? new List<OpcionPregunta>()).FirstOrDefault(x => x.Clave == clave);
+            return o == null ? null : o.IdInterno;
+        }
+
+        /// <summary>Une Id no vacíos con "·" (opción·sub-opción o fila·columna); null si no hay ninguno.</summary>
+        private static string UnirIds(params string[] ids)
+        {
+            var v = ids.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+            return v.Count == 0 ? null : string.Join("·", v);
+        }
+
+        /// <summary>Id interno de las opciones elegidas en una pregunta con opciones, separados por "; ".</summary>
+        private static Celda IdsElegidos(Pregunta p, IEnumerable<RespuestaPregunta> filas)
+        {
+            var ids = filas.Where(x => x.ClaveOpcion != CatalogoCapturaDinamica.ClaveComentario && x.ClaveOpcion != CatalogoCapturaDinamica.ClaveOtro)
+                .Select(x =>
+                {
+                    var o = (p.Opciones ?? new List<OpcionPregunta>()).FirstOrDefault(op => op.Clave == x.ClaveOpcion);
+                    return o == null ? null : UnirIds(o.IdInterno, IdOpcion(o.DetalleOpciones, x.ClaveDetalle));
+                })
+                .Where(s => s != null).ToList();
+            return Celda.T(ids.Count == 0 ? null : string.Join("; ", ids));
+        }
+
         internal static string TextoOpcion(List<OpcionPregunta> opciones, string clave)
         {
             if (string.IsNullOrEmpty(clave)) { return null; }
@@ -210,7 +258,11 @@ namespace Solution_Radar.Models.ModuloDinamico
             var res = d.Resultados;
             var pub = d.Definicion.Publicacion ?? new PublicacionConfig();
             var hoja = new Hoja { Nombre = "Resumen" };
-            hoja.Anchos = new List<double> { 55, 40, 12, 12 };
+            // Columna "Id interno" (al final) solo si alguna opción de la encuesta lo tiene
+            var defPorClave = new Dictionary<string, Pregunta>();
+            foreach (var dq in d.Definicion.Preguntas ?? new List<Pregunta>()) { if (dq.Clave != null) { defPorClave[dq.Clave] = dq; } }
+            bool conIds = defPorClave.Values.Any(x => TieneIdInterno(x.Opciones) || TieneIdInterno(x.Filas) || TieneIdInterno(x.Columnas));
+            hoja.Anchos = conIds ? new List<double> { 55, 40, 12, 12, 16 } : new List<double> { 55, 40, 12, 12 };
 
             Action<string, Celda> dato = (etiqueta, valor) => hoja.Filas.Add(new List<Celda> { Celda.T(etiqueta, EstNegrita), valor });
 
@@ -234,8 +286,10 @@ namespace Solution_Radar.Models.ModuloDinamico
             dato("Exportado", Celda.T(DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)));
             hoja.Filas.Add(new List<Celda>());
 
-            hoja.Filas.Add(new List<Celda> { Celda.T("Pregunta", EstEncabezado), Celda.T("Opción", EstEncabezado),
-                                             Celda.T("Conteo", EstEncabezado), Celda.T("Porcentaje", EstEncabezado) });
+            var encabezados = new List<Celda> { Celda.T("Pregunta", EstEncabezado), Celda.T("Opción", EstEncabezado),
+                                                Celda.T("Conteo", EstEncabezado), Celda.T("Porcentaje", EstEncabezado) };
+            if (conIds) { encabezados.Add(Celda.T("Id interno", EstEncabezado)); }
+            hoja.Filas.Add(encabezados);
 
             foreach (var p in res.Preguntas)
             {
@@ -246,10 +300,16 @@ namespace Solution_Radar.Models.ModuloDinamico
                 }
                 string titulo = "P" + p.Numero + ". " + p.Texto;
                 bool primera = true;
+                Pregunta dp;
+                defPorClave.TryGetValue(p.Clave ?? "", out dp);
+                string idActual = null;   // Id interno del renglón que se agrega (cada caso lo pone antes de llamar a fila)
                 Action<string, Celda, Celda> fila = (opcion, conteo, pct) =>
                 {
-                    hoja.Filas.Add(new List<Celda> { primera ? Celda.T(titulo, EstNegrita) : Celda.T(null), Celda.T(opcion), conteo, pct });
+                    var celdas = new List<Celda> { primera ? Celda.T(titulo, EstNegrita) : Celda.T(null), Celda.T(opcion), conteo, pct };
+                    if (conIds) { celdas.Add(Celda.T(idActual)); }
+                    hoja.Filas.Add(celdas);
                     primera = false;
+                    idActual = null;
                 };
 
                 switch (p.Tipo)
@@ -258,9 +318,16 @@ namespace Solution_Radar.Models.ModuloDinamico
                         fila("Respuestas de texto (ver hoja Respuestas)", Celda.N(p.TotalRespondieron), Celda.T(null));
                         break;
                     case CatalogoCapturaDinamica.TipoMatriz:
-                        foreach (var f in p.Filas)
+                        for (int fi = 0; fi < p.Filas.Count; fi++)
                         {
-                            foreach (var c in f.Celdas) { fila(f.Texto + " › " + c.Texto, Celda.N(c.Conteo), Celda.P(c.Porcentaje / 100m)); }
+                            var f = p.Filas[fi];
+                            // Las filas del resultado van en el mismo orden que en la definición
+                            string idFila = dp != null && dp.Filas != null && fi < dp.Filas.Count ? dp.Filas[fi].IdInterno : null;
+                            foreach (var c in f.Celdas)
+                            {
+                                idActual = UnirIds(idFila, dp == null ? null : IdOpcion(dp.Columnas, c.Clave));
+                                fila(f.Texto + " › " + c.Texto, Celda.N(c.Conteo), Celda.P(c.Porcentaje / 100m));
+                            }
                         }
                         break;
                     case CatalogoCapturaDinamica.TipoDependiente:
@@ -272,11 +339,17 @@ namespace Solution_Radar.Models.ModuloDinamico
                     default:
                         foreach (var o in p.Opciones)
                         {
+                            var defOp = dp == null ? null : (dp.Opciones ?? new List<OpcionPregunta>()).FirstOrDefault(x => x.Clave == o.Clave);
+                            idActual = defOp == null ? null : defOp.IdInterno;
                             fila(o.Texto, Celda.N(o.Conteo), Celda.P(o.Porcentaje / 100m));
                             // Dato adicional tipo lista: desglose (% sobre quienes eligieron la opción)
                             if (o.Detalles != null)
                             {
-                                foreach (var dt in o.Detalles) { fila("      › " + dt.Texto, Celda.N(dt.Conteo), Celda.P(dt.Porcentaje / 100m)); }
+                                foreach (var dt in o.Detalles)
+                                {
+                                    idActual = defOp == null ? null : UnirIds(defOp.IdInterno, IdOpcion(defOp.DetalleOpciones, dt.Clave));
+                                    fila("      › " + dt.Texto, Celda.N(dt.Conteo), Celda.P(dt.Porcentaje / 100m));
+                                }
                             }
                         }
                         break;
