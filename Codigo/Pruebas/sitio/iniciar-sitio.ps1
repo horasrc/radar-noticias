@@ -25,7 +25,7 @@ $iis = @('C:\Program Files\IIS Express\iisexpress.exe', 'C:\Program Files (x86)\
 if (-not $iis) { throw 'No se encontró IIS Express. Se instala con Visual Studio o desde https://www.microsoft.com/download/details.aspx?id=48264' }
 
 "== Copiando vistas, scripts y estilos de Codigo\MVC"
-foreach ($carpeta in 'Views\Diseno', 'Views\Permisos', 'Views\Cargas', 'Views\Noticias', 'Views\Publicacion', 'Views\Roles', 'Views\Estructuras', 'Scripts', 'Content') {
+foreach ($carpeta in 'Views\Diseno', 'Views\Permisos', 'Views\Cargas', 'Views\Noticias', 'Views\Publicacion', 'Views\Roles', 'Views\Estructuras', 'Views\CapturasDinamicas', 'Scripts', 'Content', 'CSS') {
     $destino = Join-Path $web $carpeta
     if (Test-Path -LiteralPath $destino) { Remove-Item -LiteralPath $destino -Recurse -Force -Confirm:$false }
 }
@@ -39,6 +39,11 @@ Copy-Item (Join-Path $mvc 'Views\Estructuras') (Join-Path $web 'Views\Estructura
 Copy-Item (Join-Path $mvc 'Views\Shared\*.cshtml') (Join-Path $web 'Views\Shared') -Force
 Copy-Item (Join-Path $mvc 'Scripts') (Join-Path $web 'Scripts') -Recurse
 Copy-Item (Join-Path $mvc 'Content') (Join-Path $web 'Content') -Recurse
+# Módulo Captura Dinámica (encuestas)
+$cd = (Resolve-Path (Join-Path $aqui '..\..\CapturaDinamica')).Path
+Copy-Item (Join-Path $cd 'Views\CapturasDinamicas') (Join-Path $web 'Views\CapturasDinamicas') -Recurse
+Copy-Item (Join-Path $cd 'Scripts\CapturasDinamicas') (Join-Path $web 'Scripts\CapturasDinamicas') -Recurse
+Copy-Item (Join-Path $cd 'CSS') (Join-Path $web 'CSS') -Recurse
 
 # Las vistas del sitio de prueba también en UTF-8 con BOM (ASP.NET lee sin BOM con la página de códigos de Windows)
 $bom = New-Object System.Text.UTF8Encoding($true)
@@ -64,6 +69,7 @@ $url = "http://localhost:$Puerto"
 "  Publicación de contenido: $url/Publicacion"
 "  Roles y accesos:          $url/Roles"
 "  Estructuras y puestos:    $url/Estructuras"
+"  Encuestas (Captura Dinámica): $url/CapturasDinamicas/Administrador"
 "  Staff de contenidos:      $url/Noticias?u=ana_staff"
 "  Gestor de grupos:         $url/Noticias?u=gestor_kpis"
 "  Portal como Sofía (staff): $url/Portal?u=DOM%5C44444444"

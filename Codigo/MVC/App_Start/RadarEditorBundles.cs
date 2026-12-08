@@ -77,7 +77,8 @@ namespace Radar
 
             // Encabezado del portal: Estructura, "Ver como" y franja de emulación (10.3, 10.4)
             bundles.Add(new ScriptBundle("~/bundles/radar-portal").Include(
-                "~/Scripts/radar-portal/radar-portal.js"));
+                "~/Scripts/radar-portal/radar-portal.js",
+                "~/Scripts/radar-portal/radar-encuesta.js"));   // encuestas del módulo Captura Dinámica en la página final
             bundles.Add(new StyleBundle("~/Content/radar-portal").Include(
                 "~/Content/radar-portal.css"));
 

@@ -1,0 +1,15 @@
+﻿@*
+    =====================================================================
+    MÓDULO CAPTURA DINÁMICA - Editor / constructor de encuestas (página completa)
+    URL: /CapturasDinamicas/Editor/{id}      (#resultados abre esa pestaña)
+
+    Todo el contenido está en la vista parcial _Editor.cshtml, que también
+    se puede cargar por AJAX con /CapturasDinamicas/EditorParcial/{id}.
+    =====================================================================
+*@
+@{
+    ViewBag.Title = "Captura dinámica - Constructor";
+    Layout = "~/Views/Shared/_LayoutRadar2026.cshtml";
+}
+
+@Html.Partial("_Editor")

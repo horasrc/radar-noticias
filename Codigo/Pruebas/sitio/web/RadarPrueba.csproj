@@ -100,6 +100,9 @@
     <Content Include="..\..\..\MVC\Views\Roles\*.cshtml">
       <Link>Views\Roles\%(Filename)%(Extension)</Link>
     </Content>
+    <Content Include="..\..\..\CapturaDinamica\Views\CapturasDinamicas\*.cshtml">
+      <Link>Views\CapturasDinamicas\%(Filename)%(Extension)</Link>
+    </Content>
     <Content Include="..\..\..\MVC\Views\Estructuras\*.cshtml">
       <Link>Views\Estructuras\%(Filename)%(Extension)</Link>
     </Content>

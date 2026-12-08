@@ -15,6 +15,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\..\MVC\**\*.cs" />
+    <!-- Módulo Captura Dinámica (encuestas), namespace Solution_Radar -->
+    <Compile Include="..\..\..\CapturaDinamica\**\*.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
   <ItemGroup>

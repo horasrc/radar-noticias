@@ -51,17 +51,24 @@ Codigo/
       11-cargas.js                    P6
       paginas.js                      P1
     Scripts/radar-portal/radar-portal.js   encabezado del portal (independiente del editor)
+    Scripts/radar-portal/radar-encuesta.js abre en un modal la encuesta de una noticia ENCUESTA DINAMICA
     Views/Diseno/                     Index, Editor, VistaPrevia y parciales (_RadarAdminNav, _RadarPagina…)
     Views/Permisos/Index.cshtml       P5
     Views/Cargas/Index.cshtml         P6
     Views/Shared/_RadarEncabezadoUsuario.cshtml   encabezado del portal
+  CapturaDinamica/                    módulo de encuestas Captura Dinámica (copia de ModuloCapturaDinamico, commit da427c4)
+    Controllers/ Models/ DataAccess/ Views/ CSS/ Scripts/   se copian al portal tal cual (namespace Solution_Radar)
+    DataAccess/CapturasDinamicas/Script_CapturaDinamica.sql   tablas portal.capturadinamica_*
+    LEEME_CapturasDinamicas.md        referencia técnica del módulo · Manual_Usuario_CapturaDinamica.pdf
   Pruebas/editor/
     probar-editor.ps1                 banco de pruebas del editor en Edge sin ventana (59 pruebas + capturas)
 ```
 
 ## Instalación
 
-1. Ejecutar en orden `00`, `01` → `08` y luego `11` sobre `INT_COMER` (descomentar el `USE`).
+1. Si se usan encuestas: ejecutar primero `CapturaDinamica/DataAccess/CapturasDinamicas/Script_CapturaDinamica.sql`
+   (tablas del módulo; ver **Encuestas · módulo Captura Dinámica**). Después, en orden `00`, `01` → `08` y luego
+   `11` sobre `INT_COMER` (descomentar el `USE`).
    `00` crea y llena los catálogos de iconos y colores (`RADAR_TC_ICONO`, `RADAR_TC_COLOR`) solo si la base
    no los tiene; vienen de los ejemplos v16 de procesos y los usa el Administrador de noticias. RADAR ya no
    necesita `RADAR_TC_PUESTO` (también de procesos): los nombres de puesto salen de `RADAR_TC_ESTRUCTURA_PUESTO`.
@@ -408,17 +415,54 @@ opcional e independiente (ninguna, una o varias).
 `ENCUESTA DINAMICA`, aparece **Encuesta**: un buscador y la lista de encuestas por nombre; es obligatoria (50141) y
 se guarda su id en `RADAR_TC_NOTICIA.[IdEncuesta] [int] NULL`. Con otra acción no aplica y se borra.
 
-- Las encuestas salen de `RADAR_SP_ADM_ENCUESTAS` (07). Hoy lee la **tabla de ejemplo** `RADAR_TC_ENCUESTA` (06,
-  4 encuestas de prueba). Para el módulo de encuestas real, cambiar **solo ese SP** para que regrese `id`, `nombre`,
-  `descripcion` y `activo` de su tabla (y la validación 50142 en `RADAR_SP_ADM_GUARDAR_NOTICIA`).
+- Las encuestas salen del **módulo Captura Dinámica** (ver la sección siguiente) por la vista
+  `PORTAL.RADAR_VW_ENCUESTA` (07). Sin el módulo, la vista lee la tabla de ejemplo `RADAR_TC_ENCUESTA` (06).
+  Solo se pueden elegir encuestas **publicadas y dentro de sus fechas** (50142).
 - El tipo `ENCUESTA DINAMICA` viene **inactivo** en EJEMPLO v16 y sin acciones: en el sitio de prueba
   `semilla-requisito1.sql` lo activa y crea la acción "Responder encuesta"; en producción se hace desde
   Noticias → Acciones.
-- Portal: el SP regresa `IdEncuesta` y reemplaza `{id_encuesta}`.
+- Portal: el SP regresa `IdEncuesta`, reemplaza `{id_encuesta}` y, en `{onClic}`, abre la encuesta en un modal.
 
 Decisiones a revisar: los ids son `int` como pide el requerimiento (las tablas usan `bigint`); el gestor de grupos
 solo ve en las listas de destino su propia rama del árbol; los procesos que generan noticias (`RADAR_STG_NOTICIA`,
 patrones) no copian todavía estas columnas.
+
+## Encuestas · módulo Captura Dinámica
+
+`Codigo/CapturaDinamica/` es el módulo de encuestas (constructor, captura, resultados, Excel, Mis respuestas, grid).
+Es copia del repositorio `ModuloCapturaDinamico` (commit `da427c4`); su manual técnico está en
+`CapturaDinamica/LEEME_CapturasDinamicas.md` y el de usuario en `Manual_Usuario_CapturaDinamica.pdf`.
+Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: solo hacer los pasos de base de datos.
+
+**Cómo se conecta con las noticias**
+
+| Dónde | Qué pasa |
+|---|---|
+| Base de datos (07) | La vista `PORTAL.RADAR_VW_ENCUESTA` lee `portal.capturadinamica_tp_encuesta` y su última versión **publicada** (`IdEstatus = 2`). `vigente = 1` si la encuesta está activa y hoy está dentro de sus fechas (sin fecha = sin límite). |
+| Administrador de noticias | Paso **4. Acción**: con una acción de tipo `ENCUESTA DINAMICA` aparece **Encuesta** con las encuestas vigentes del módulo (`RADAR_SP_ADM_ENCUESTAS`). Al guardar se valida que siga vigente (50142). |
+| Publicación (08) | Si la encuesta de una noticia ya no está publicada o venció, el resumen de publicación lo marca. |
+| Página final (06) | `RADAR_SP_GET_NOTICIAS_SECCION` pone en `{onClic}` `RadarEncuesta.abrir(this, IdEncuesta, event)` en lugar de `fn_obtieneOnclic` (solo para `ENCUESTA DINAMICA` con encuesta). |
+| Navegador | `Scripts/radar-portal/radar-encuesta.js` (va en el bundle `~/bundles/radar-portal`) abre un modal y carga `/CapturasDinamicas/CapturaParcial/{id}`. La captura toma al usuario del objeto `Token` del portal y guarda en las tablas del módulo. |
+
+**Instalación**
+
+1. Base de datos, en este orden: `Script_CapturaDinamica.sql` (si el portal aún no tiene las tablas
+   `portal.capturadinamica_*`), luego `06`, `07` y `08`. El `07` avisa cuál fuente usa:
+   *"RADAR_VW_ENCUESTA lee las encuestas del módulo Captura Dinámica."* Si dice *AVISO … tabla de ejemplo*, el módulo
+   no estaba instalado: instalarlo y volver a ejecutar el `07`.
+2. Código (solo si el portal no tiene el módulo): copiar `CapturaDinamica/Controllers`, `Models`, `DataAccess`,
+   `Views`, `CSS` y `Scripts` a las mismas carpetas del portal e incluirlos en el `.csproj`
+   (detalle en `LEEME_CapturasDinamicas.md`).
+3. `Web.config`: `<add key="CapturaDinamica:NombreConexion" value="CNN" />` (la misma base que RADAR).
+4. Nada más en RADAR: `radar-encuesta.js` ya va en `~/bundles/radar-portal` y el encabezado
+   (`_RadarEncabezadoUsuario`) le da la ruta de la captura (`data-radar-encuesta-url`).
+
+**Notas**
+
+- Mientras se emula ("Ver como") no se abren encuestas: emular es de solo lectura (RN-17).
+- El modal usa la vista parcial del módulo, que trae su CSS y sus scripts; no hace falta cargarlos en el `_Layout`.
+- En el sitio de prueba el módulo usa la misma base `RADAR_PRUEBA` y carga 5 encuestas de ejemplo
+  (`CapturaDinamica:CargarDatosPrueba`); se administran en `/CapturasDinamicas/Administrador`.
 
 ## Contrato JSON de los controladores
 

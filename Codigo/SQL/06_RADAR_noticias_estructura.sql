@@ -56,9 +56,9 @@ GO
 
 --=============================================================================
 -- Requisito1 · punto 2: catálogo de encuestas.
---   TABLA DE EJEMPLO mientras se conecta el módulo de encuestas real: el
---   administrador las lee solo con RADAR_SP_ADM_ENCUESTAS (07). Para usar la tabla
---   del módulo, cambiar únicamente ese SP para que regrese id y nombre de ahí.
+--   TABLA DE EJEMPLO: solo se usa si no está el módulo Captura Dinámica.
+--   RADAR lee las encuestas por la vista PORTAL.RADAR_VW_ENCUESTA (07), que toma
+--   las del módulo (portal.capturadinamica_tp_encuesta) cuando sus tablas existen.
 --=============================================================================
 IF OBJECT_ID(N'[PORTAL].[RADAR_TC_ENCUESTA]', N'U') IS NULL
 BEGIN
@@ -94,6 +94,9 @@ GO
 --   8 parámetros  -> versión de INT_COMER: + id_vista de la sección y MostrarEnIDSeccion del grupo.
 -- Por eso el SP se crea con SQL dinámico: el texto es uno solo y __ONCLIC__ se cambia por la
 -- llamada que corresponde. Con otra firma NO se toca el SP del portal y se avisa.
+-- Encuestas (módulo Captura Dinámica): si la acción es de tipo ENCUESTA DINAMICA y la noticia tiene
+-- IdEncuesta, {onClic} abre esa encuesta en un modal (RadarEncuesta.abrir, Scripts/radar-portal/
+-- radar-encuesta.js) en lugar de lo que regresa fn_obtieneOnclic.
 -- (Dentro del texto las comillas van dobles: '' = ').
 --=============================================================================
 DECLARE @nOnclic INT = (SELECT COUNT(*) FROM sys.parameters
@@ -104,10 +107,14 @@ BEGIN
     RETURN;
 END;
 
-DECLARE @onclic NVARCHAR(400) = CASE @nOnclic
+DECLARE @onclic NVARCHAR(2000) = CASE @nOnclic
     WHEN 7 THEN N'PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,1,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona)'
     ELSE        N'PORTAL.fn_obtieneOnclic(d.id_tipo_objeto,b.id_vista,a.id_noticia,f.clase_tipo_objeto,d.nombre_objeto,d.desc_objeto,a.accion_persona,e.MostrarEnIDSeccion)'
 END;
+SET @onclic = N'CASE WHEN a.IdEncuesta IS NOT NULL
+                    AND REPLACE(REPLACE(UPPER(f.nombre_tipo_objeto), ''_'', '' ''), N''Á'', ''A'') = N''ENCUESTA DINAMICA''
+                   THEN CONCAT(''onclick="return window.RadarEncuesta ? RadarEncuesta.abrir(this, '', a.IdEncuesta, '', event) : false;"'')
+                   ELSE ' + @onclic + N' END';
 
 DECLARE @sql NVARCHAR(MAX) = N'
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_GET_NOTICIAS_SECCION]

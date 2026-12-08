@@ -68,6 +68,10 @@ foreach ($n in 'noticias', 'procesos', 'noticias_d', 'procesos_d') {
     Invoke-Sql $destino
 }
 
+"== Módulo Captura Dinámica (encuestas): Codigo\CapturaDinamica\DataAccess\CapturasDinamicas\Script_CapturaDinamica.sql"
+# Antes del 07: la vista RADAR_VW_ENCUESTA lee las encuestas del módulo si sus tablas ya existen
+Invoke-Sql (Join-Path $aqui '..\..\CapturaDinamica\DataAccess\CapturasDinamicas\Script_CapturaDinamica.sql')
+
 "== Editor, sección 10 y administrador de noticias (Codigo\SQL 00-08 y 11)"
 foreach ($f in '00_RADAR_catalogos_iconos_colores', '01_RADAR_editor_tablas', '02_RADAR_editor_datos', '03_RADAR_plantilla_tablas',
                '04_RADAR_editor_sp', '05_RADAR_plantilla_sp', '06_RADAR_noticias_estructura',

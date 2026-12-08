@@ -151,16 +151,61 @@ BEGIN
 END;
 GO
 
--- Encuestas que se pueden elegir. Hoy lee la tabla de ejemplo RADAR_TC_ENCUESTA (06);
--- para el módulo de encuestas real, cambiar SOLO este SELECT (mismas columnas id, nombre, descripcion, activo).
+--=============================================================================
+-- Encuestas que se pueden elegir: vista PORTAL.RADAR_VW_ENCUESTA
+--   Con el módulo Captura Dinámica (portal.capturadinamica_tp_encuesta) lee SUS encuestas:
+--     vigente = encuesta activa con versión PUBLICADA (IdEstatus 2) dentro de sus fechas
+--               (sin fecha de inicio o de cierre = sin límite).
+--   Sin el módulo lee la tabla de ejemplo RADAR_TC_ENCUESTA (06).
+--   Si el módulo se instala DESPUÉS, volver a ejecutar este script (07) para que la vista lo use.
+--=============================================================================
+DECLARE @vistaEncuesta NVARCHAR(MAX);
+IF OBJECT_ID(N'portal.capturadinamica_tp_encuesta', N'U') IS NOT NULL
+   AND OBJECT_ID(N'portal.capturadinamica_tp_encuestaversion', N'U') IS NOT NULL
+BEGIN
+    SET @vistaEncuesta = N'
+CREATE OR ALTER VIEW [PORTAL].[RADAR_VW_ENCUESTA]
+AS
+-- Encuestas del módulo Captura Dinámica (creada por 07_RADAR_admin_noticias.sql)
+SELECT e.IdEncuesta AS id_encuesta,
+       CAST(e.Nombre AS NVARCHAR(250)) AS nombre_encuesta,
+       CAST(e.Descripcion AS NVARCHAR(500)) AS desc_encuesta,
+       CAST(CASE WHEN e.Activo = 1 AND v.IdVersion IS NOT NULL
+                  AND (v.FechaInicio IS NULL OR v.FechaInicio <= CAST(GETDATE() AS DATE))
+                  AND (v.FechaCierre IS NULL OR v.FechaCierre >= CAST(GETDATE() AS DATE))
+                 THEN 1 ELSE 0 END AS BIT) AS vigente,
+       CAST(''CAPTURA_DINAMICA'' AS VARCHAR(20)) AS origen
+  FROM portal.capturadinamica_tp_encuesta e
+  OUTER APPLY (SELECT TOP (1) x.IdVersion, x.FechaInicio, x.FechaCierre
+                 FROM portal.capturadinamica_tp_encuestaversion x
+                WHERE x.IdEncuesta = e.IdEncuesta AND x.IdEstatus = 2
+                ORDER BY x.NumeroVersion DESC) v;';
+    PRINT N'RADAR_VW_ENCUESTA lee las encuestas del módulo Captura Dinámica.';
+END
+ELSE
+BEGIN
+    SET @vistaEncuesta = N'
+CREATE OR ALTER VIEW [PORTAL].[RADAR_VW_ENCUESTA]
+AS
+-- Tabla de ejemplo RADAR_TC_ENCUESTA (06): el módulo Captura Dinámica no está instalado
+SELECT id_encuesta, nombre_encuesta, desc_encuesta,
+       CAST(CASE WHEN activo = 1 AND fec_ini <= GETDATE() AND ISNULL(fec_fin, ''2999-12-31'') >= GETDATE()
+                 THEN 1 ELSE 0 END AS BIT) AS vigente,
+       CAST(''EJEMPLO'' AS VARCHAR(20)) AS origen
+  FROM PORTAL.RADAR_TC_ENCUESTA;';
+    PRINT N'AVISO: no está el módulo Captura Dinámica; RADAR_VW_ENCUESTA lee la tabla de ejemplo RADAR_TC_ENCUESTA.';
+END;
+EXEC (@vistaEncuesta);
+GO
+
+-- Encuestas para el selector del administrador de noticias (de RADAR_VW_ENCUESTA).
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_ENCUESTAS]
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT id_encuesta AS id, nombre_encuesta AS nombre, desc_encuesta AS descripcion,
-           CAST(CASE WHEN activo = 1 AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE() THEN 1 ELSE 0 END AS BIT) AS activo
-      FROM PORTAL.RADAR_TC_ENCUESTA WITH (NOLOCK)
-     ORDER BY activo DESC, nombre_encuesta;
+    SELECT id_encuesta AS id, nombre_encuesta AS nombre, desc_encuesta AS descripcion, vigente AS activo
+      FROM PORTAL.RADAR_VW_ENCUESTA
+     ORDER BY vigente DESC, nombre_encuesta;
 END;
 GO
 
@@ -799,7 +844,7 @@ BEGIN
       LEFT JOIN PORTAL.RADAR_TC_VISTA vd WITH (NOLOCK) ON vd.id_vista = n.IdVistaDestino
       LEFT JOIN PORTAL.RADAR_TC_SECCION sd WITH (NOLOCK) ON sd.id_seccion = n.IdSeccionDestino
       LEFT JOIN PORTAL.RADAR_TC_GRUPO_NOTICIA gd WITH (NOLOCK) ON gd.id_gpo_noticia = n.IdGrupoNoticiaDestino
-      LEFT JOIN PORTAL.RADAR_TC_ENCUESTA en WITH (NOLOCK) ON en.id_encuesta = n.IdEncuesta
+      LEFT JOIN PORTAL.RADAR_VW_ENCUESTA en ON en.id_encuesta = n.IdEncuesta
       JOIN PORTAL.RADAR_TC_GRUPO_NOTICIA g WITH (NOLOCK) ON g.id_gpo_noticia = n.id_grupo_noticia
       LEFT JOIN PORTAL.RADAR_TC_SECCION s WITH (NOLOCK) ON s.id_seccion = g.id_seccion
       LEFT JOIN PORTAL.RADAR_TC_VISTA v WITH (NOLOCK) ON v.id_vista = s.id_vista
@@ -1028,9 +1073,8 @@ BEGIN
     BEGIN
         IF @idEncuesta IS NULL
             THROW 50141, N'Elige la encuesta: la acción es de tipo ENCUESTA DINAMICA.', 1;
-        IF NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_ENCUESTA WHERE id_encuesta = @idEncuesta AND activo = 1
-                         AND fec_ini <= GETDATE() AND ISNULL(fec_fin, '2999-12-31') >= GETDATE())
-            THROW 50142, N'La encuesta elegida no existe, está inactiva o fuera de vigencia.', 1;
+        IF NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_VW_ENCUESTA WHERE id_encuesta = @idEncuesta AND vigente = 1)
+            THROW 50142, N'La encuesta elegida no existe, no está publicada o está fuera de vigencia.', 1;
     END
     ELSE SET @idEncuesta = NULL;
 

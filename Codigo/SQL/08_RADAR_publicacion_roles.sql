@@ -578,19 +578,18 @@ BEGIN
            CASE WHEN x.IdVistaDestino IS NOT NULL AND ISNULL(ev.activo, 0) = 0 THEN N'Su vista destino está inactiva: la conexión no lleva a ningún lado.'
                 WHEN x.IdSeccionDestino IS NOT NULL AND ISNULL(es.activo, 0) = 0 THEN N'Su sección destino está inactiva: la conexión no lleva a ningún lado.'
                 WHEN x.IdGrupoNoticiaDestino IS NOT NULL AND ISNULL(eg.activo, 0) = 0 THEN N'Su grupo destino está inactivo: la conexión no lleva a ningún lado.'
-                ELSE N'Su encuesta está inactiva o fuera de vigencia.' END
+                ELSE N'Su encuesta ya no está publicada o está fuera de vigencia.' END
       FROM #g g
       JOIN #n n ON n.id_grupo = g.id_gpo
       JOIN PORTAL.RADAR_TC_NOTICIA x ON x.id_noticia = n.id_noticia
       LEFT JOIN #e ev ON ev.tipo = 'vista' AND ev.id = x.IdVistaDestino
       LEFT JOIN #e es ON es.tipo = 'seccion' AND es.id = x.IdSeccionDestino
       LEFT JOIN #e eg ON eg.tipo = 'grupo' AND eg.id = x.IdGrupoNoticiaDestino
-      LEFT JOIN PORTAL.RADAR_TC_ENCUESTA en ON en.id_encuesta = x.IdEncuesta
+      LEFT JOIN PORTAL.RADAR_VW_ENCUESTA en ON en.id_encuesta = x.IdEncuesta
      WHERE (x.IdVistaDestino IS NOT NULL AND ISNULL(ev.activo, 0) = 0)
         OR (x.IdSeccionDestino IS NOT NULL AND ISNULL(es.activo, 0) = 0)
         OR (x.IdGrupoNoticiaDestino IS NOT NULL AND ISNULL(eg.activo, 0) = 0)
-        OR (x.IdEncuesta IS NOT NULL AND (en.id_encuesta IS NULL OR en.activo = 0
-            OR en.fec_ini > @hoy OR ISNULL(en.fec_fin, '2999-12-31') < @hoy));
+        OR (x.IdEncuesta IS NOT NULL AND (en.id_encuesta IS NULL OR en.vigente = 0));
 
     SELECT DISTINCT severidad, id_pagina, nombre_pagina, tipo, id_elemento, elemento, motivo
       FROM #c

@@ -1,0 +1,20 @@
+﻿@*
+    SOLO sitio de prueba: simula el objeto global Token del portal (Scripts/Token/Page.js).
+    El módulo Captura Dinámica toma de aquí al usuario (NumEmpleado, nombre, puesto, cencos).
+    NumEmpleado = los dígitos del usuario simulado (DOM\44444444 -> 44444444); sin dígitos, 00000000.
+*@
+@{
+    var nombreToken = User.Identity.Name ?? "";
+    var numToken = new string(nombreToken.Where(char.IsDigit).ToArray());
+    if (numToken.Length == 0) { numToken = "00000000"; }
+}
+<script>
+    window.Token = {
+        NumEmpleado: '@HttpUtility.JavaScriptStringEncode(numToken)',
+        NombreEmpleado: '@HttpUtility.JavaScriptStringEncode(nombreToken)',
+        Puesto: '',
+        Cencos: '',
+        CorreoNumEmpleado: '',
+        Nivel: ''
+    };
+</script>

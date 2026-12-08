@@ -1,0 +1,23 @@
+﻿@*
+    Vista parcial: configuración de grid y datos sensibles de una encuesta.
+    Qué preguntas se muestran en el grid de otro módulo (ej. Oportunidades)
+    y cuáles se enmascaran según el perfil. Incluye su CSS y sus scripts.
+    Se puede cargar por AJAX: $('#contenedor').load('/CapturasDinamicas/ConfiguracionGridParcial/4');
+*@
+<link href="@Url.Content("~/CSS/Page2026/CapturasDinamicas/CapturasDinamicas.css")?v=1.6.0" rel="stylesheet" />
+
+<div class="cd-modulo" id="cdConfiguracionGrid">
+    <div id="cdGridContenido" style="max-width:1300px;margin:0 auto"></div>
+</div>
+
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.grid.js")?v=1.6.0"></script>
+<script>
+    CD.config.urls.obtenerConfiguracionGrid = '@Url.Action("ObtenerConfiguracionGrid", "CapturasDinamicas")';
+    CD.config.urls.guardarConfiguracionGrid = '@Url.Action("GuardarConfiguracionGrid", "CapturasDinamicas")';
+    CD.config.urls.vistaPreviaGrid = '@Url.Action("VistaPreviaGrid", "CapturasDinamicas")';
+    CD.config.urls.obtenerDatosGrid = '@Url.Action("ObtenerDatosGrid", "CapturasDinamicas")';
+    CD.config.urls.administrador = '@Url.Action("Administrador", "CapturasDinamicas")';
+    jQuery(function () { CD.ConfiguracionGrid.init(@((int)ViewBag.IdEncuesta)); });
+</script>

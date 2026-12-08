@@ -1,0 +1,21 @@
+﻿@*
+    Vista parcial: "Mis respuestas" (encuestas que contestó el usuario del Token).
+    Lista + detalle en solo lectura. Incluye su CSS y sus scripts.
+    Se puede cargar por AJAX: $('#contenedor').load('/CapturasDinamicas/MisRespuestasParcial');
+*@
+<link href="@Url.Content("~/CSS/Page2026/CapturasDinamicas/CapturasDinamicas.css")?v=1.6.0" rel="stylesheet" />
+
+<div class="cd-modulo" id="cdMisRespuestas">
+    <div id="cdMisContenido" style="max-width:1100px;margin:0 auto"></div>
+</div>
+
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.renderer.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.misrespuestas.js")?v=1.6.0"></script>
+<script>
+    CD.config.urls.listarMisRespuestas = '@Url.Action("ListarMisRespuestas", "CapturasDinamicas")';
+    CD.config.urls.obtenerMiRespuesta = '@Url.Action("ObtenerMiRespuesta", "CapturasDinamicas")';
+    CD.config.urls.captura = '@Url.Action("Captura", "CapturasDinamicas", new { id = "" })';
+    jQuery(function () { CD.MisRespuestas.init(); });
+</script>

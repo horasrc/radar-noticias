@@ -1,0 +1,15 @@
+﻿@*
+    =====================================================================
+    MÓDULO CAPTURA DINÁMICA - Grid y datos sensibles (página completa)
+    URL: /CapturasDinamicas/ConfiguracionGrid/{id}
+    Se configura DESPUÉS de crear y probar la encuesta. El contenido está en
+    la parcial _ConfiguracionGrid, que también se puede cargar por AJAX con
+    /CapturasDinamicas/ConfiguracionGridParcial/{id}.
+    =====================================================================
+*@
+@{
+    ViewBag.Title = "Captura dinámica - Grid y datos sensibles";
+    Layout = "~/Views/Shared/_LayoutRadar2026.cshtml";
+}
+
+@Html.Partial("_ConfiguracionGrid")
