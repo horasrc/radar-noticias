@@ -74,6 +74,10 @@
     <Compile Include="..\..\..\MVC\**\*.cs">
       <Link>Radar\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </Compile>
+    <!-- Módulo Captura Dinámica (encuestas), namespace Solution_Radar: sin esto VS compila sin el controlador y /CapturasDinamicas da 404 -->
+    <Compile Include="..\..\..\CapturaDinamica\**\*.cs">
+      <Link>CapturaDinamica\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
     <Compile Include="..\src\Global.asax.cs">
       <Link>Global.asax.cs</Link>
       <DependentUpon>Global.asax</DependentUpon>
