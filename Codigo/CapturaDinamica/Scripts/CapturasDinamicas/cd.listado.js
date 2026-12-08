@@ -98,6 +98,7 @@
                 (e.TotalRespuestas > 0 && CD.config.urls.exportarExcel
                     ? '<button type="button" class="btn btn-sm btn-cd-borde me-1" data-cd-exportar="' + e.IdEncuesta + '" title="Exportar respuestas a Excel"><i class="bi bi-file-earmark-excel"></i></button>'
                     : '') +
+                '<button type="button" class="btn btn-sm btn-cd-borde me-1" data-cd-sql-encuesta="' + e.IdEncuesta + '" title="Consulta SQL para obtener las respuestas en base de datos"><i class="bi bi-database"></i></button>' +
                 (e.Estatus === 'Publicada' ? '<a class="btn btn-sm btn-cd-borde" href="' + CD.config.urls.captura + '/' + e.IdEncuesta + '" target="_blank" title="Abrir captura"><i class="bi bi-box-arrow-up-right"></i></a>' : '') +
                 '</td></tr>';
         }
@@ -116,6 +117,122 @@
         $('#cdTablaEncuestas').html('<div class="table-responsive"><table class="table cd-tabla-encuestas align-middle">' +
             '<thead><tr><th class="cd-col-id">Id</th><th>Encuesta</th><th>Estatus</th><th>Versión</th><th class="text-center">Preguntas</th><th class="text-center">Respuestas</th>' +
             '<th>Vigencia</th><th>Última modificación</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>');
+    }
+
+    // ------------------------------------------------------------------
+    // Consulta SQL de las respuestas (botón con ícono de base de datos)
+    // ------------------------------------------------------------------
+    var sqlActual = { id: 0, tipo: 'detalle' };
+
+    /** FROM común: respuestas con el texto de la pregunta, opción, fila de matriz y sub-opción (de la versión contestada). */
+    var SQL_FROM =
+        '  FROM portal.capturadinamica_tp_encuesta e\n' +
+        '  JOIN portal.capturadinamica_tp_encuestaversion v       ON v.IdEncuesta = e.IdEncuesta\n' +
+        '  JOIN portal.capturadinamica_tp_respuestaencuesta r     ON r.IdVersion = v.IdVersion\n' +
+        '  JOIN portal.capturadinamica_tp_respuestapregunta rp    ON rp.IdRespuesta = r.IdRespuesta\n' +
+        '  LEFT JOIN portal.capturadinamica_tp_pregunta p         ON p.IdVersion = v.IdVersion AND p.Clave = rp.ClavePregunta\n' +
+        '  LEFT JOIN portal.capturadinamica_tc_tipopregunta tp    ON tp.IdTipoPregunta = p.IdTipoPregunta\n' +
+        '  LEFT JOIN portal.capturadinamica_tp_preguntaopcion o   ON o.IdPregunta = p.IdPregunta AND o.Clave = rp.ClaveOpcion\n' +
+        '  LEFT JOIN portal.capturadinamica_tp_preguntaopcion fila ON fila.IdPregunta = p.IdPregunta AND fila.Clave = rp.ClaveFila\n' +
+        '  LEFT JOIN portal.capturadinamica_tp_preguntaopcion det ON det.IdPregunta = p.IdPregunta AND det.Clave = rp.ClaveDetalle\n' +
+        '  LEFT JOIN portal.capturadinamica_tp_opciondependiente od ON od.IdPregunta = p.IdPregunta AND od.Clave = rp.ClaveOpcion\n' +
+        ' WHERE e.IdEncuesta = @idEncuesta\n' +
+        '   -- AND r.NumEmpleado = \'99999999\'           -- solo una persona\n' +
+        '   -- AND r.FechaRespuesta >= \'2026-12-01\'      -- desde una fecha\n';
+
+    /** Texto legible de un valor contestado (opción, "Otro", texto, número o fecha). */
+    var SQL_VALOR =
+        'CONCAT_WS(N\' · \',\n' +
+        '           fila.Texto,\n' +
+        '           COALESCE(o.Texto, od.Texto, CASE rp.ClaveOpcion WHEN \'__otro\' THEN N\'Otro\' WHEN \'__comentario\' THEN N\'Comentario\' END),\n' +
+        '           det.Texto,\n' +
+        '           CONVERT(NVARCHAR(10), rp.ValorFecha, 23),\n' +
+        '           rp.ValorTexto,                               -- en una fecha: la hora (HH:mm)\n' +
+        '           CONVERT(NVARCHAR(40), rp.ValorNumero))';
+
+    var SQL_TIPOS = {
+        detalle: {
+            ayuda: 'Una fila por cada valor guardado: la selección múltiple deja una fila por opción marcada; en una matriz, FilaMatriz es el renglón y Opcion la columna.',
+            cuerpo: function () {
+                return 'SELECT e.IdEncuesta, e.Nombre AS Encuesta, v.NumeroVersion AS Version,\n' +
+                    '       r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
+                    '       p.Orden, p.Clave AS ClavePregunta, p.Texto AS Pregunta, tp.Nombre AS TipoPregunta,\n' +
+                    '       fila.Texto AS FilaMatriz,\n' +
+                    '       COALESCE(o.Texto, od.Texto, CASE rp.ClaveOpcion WHEN \'__otro\' THEN N\'Otro\' WHEN \'__comentario\' THEN N\'Comentario\' END) AS Opcion,\n' +
+                    '       det.Texto AS Detalle,\n' +
+                    '       rp.ValorTexto, rp.ValorNumero, rp.ValorFecha\n' +
+                    SQL_FROM +
+                    ' ORDER BY r.FechaRespuesta, r.IdRespuesta, p.Orden, fila.Orden, o.Orden;';
+            }
+        },
+        persona: {
+            ayuda: 'Una fila por persona y pregunta; si la pregunta tiene varios valores (selección múltiple, matriz) se juntan separados por " | ".',
+            cuerpo: function () {
+                return 'SELECT r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
+                    '       v.NumeroVersion AS Version, p.Orden, p.Texto AS Pregunta,\n' +
+                    '       STRING_AGG(' + SQL_VALOR + ', N\' | \')\n' +
+                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS Respuesta\n' +
+                    SQL_FROM +
+                    ' GROUP BY r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
+                    '          v.NumeroVersion, p.Orden, p.Texto\n' +
+                    ' ORDER BY r.FechaRespuesta, r.IdRespuesta, p.Orden;';
+            }
+        },
+        resumen: {
+            ayuda: 'Cuántas personas eligieron cada opción de las preguntas con opciones (no incluye texto libre, números ni fechas).',
+            cuerpo: function () {
+                return 'SELECT p.Orden, p.Texto AS Pregunta, fila.Texto AS FilaMatriz, o.Texto AS Opcion,\n' +
+                    '       COUNT(DISTINCT r.IdRespuesta) AS Personas\n' +
+                    SQL_FROM.replace('  LEFT JOIN portal.capturadinamica_tp_preguntaopcion o ', '  JOIN portal.capturadinamica_tp_preguntaopcion o      ') +
+                    ' GROUP BY p.Orden, p.Texto, fila.Orden, fila.Texto, o.Orden, o.Texto\n' +
+                    ' ORDER BY p.Orden, fila.Orden, o.Orden;';
+            }
+        }
+    };
+
+    function textoSql(id, tipo) {
+        var enc = null;
+        for (var i = 0; i < encuestas.length; i++) { if (encuestas[i].IdEncuesta === id) { enc = encuestas[i]; break; } }
+        return '-- Respuestas de la encuesta ' + id + (enc ? ': ' + enc.Nombre.replace(/[\r\n]+/g, ' ') : '') + '\n' +
+            '-- Las preguntas se leen de la versión que contestó cada persona (p.IdVersion = v.IdVersion).\n' +
+            'DECLARE @idEncuesta INT = ' + id + ';\n\n' +
+            SQL_TIPOS[tipo].cuerpo();
+    }
+
+    function pintarSql() {
+        $('[data-cd-sql]').each(function () { $(this).toggleClass('activo', $(this).attr('data-cd-sql') === sqlActual.tipo); });
+        $('#cdConsultaSqlAyuda').text(SQL_TIPOS[sqlActual.tipo].ayuda);
+        $('#cdConsultaSqlTexto').val(textoSql(sqlActual.id, sqlActual.tipo));
+    }
+
+    function abrirSql(id) {
+        var enc = null;
+        for (var i = 0; i < encuestas.length; i++) { if (encuestas[i].IdEncuesta === id) { enc = encuestas[i]; break; } }
+        sqlActual.id = id;
+        $('#cdConsultaSqlEncuesta').text('Encuesta ' + id + (enc ? ' · ' + enc.Nombre + ' · ' + enc.TotalRespuestas + ' respuesta(s)' : '') +
+            '. Copia la consulta y ejecútala en SQL Server Management Studio sobre la base del portal.');
+        pintarSql();
+        ui.modal('cdModalConsultaSql', 'show');
+    }
+
+    function copiarSql() {
+        var texto = $('#cdConsultaSqlTexto').val();
+        var listo = function () { ui.toast('Consulta copiada al portapapeles.', 'exito'); };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(texto).then(listo, function () { copiarSqlAntiguo(listo); });
+        } else {
+            copiarSqlAntiguo(listo);
+        }
+    }
+
+    /** Sin HTTPS (intranet) navigator.clipboard no existe: selecciona el texto y usa execCommand. */
+    function copiarSqlAntiguo(listo) {
+        var $t = $('#cdConsultaSqlTexto');
+        $t.prop('readonly', false).trigger('focus').trigger('select');
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (ex) { ok = false; }
+        $t.prop('readonly', true);
+        if (ok) { listo(); } else { ui.toast('No se pudo copiar: el texto quedó seleccionado, usa Ctrl+C.', 'info'); }
     }
 
     function crear() {
@@ -176,6 +293,14 @@
             e.preventDefault();
             CD.config.abrirConfiguracionGrid(parseInt($(this).attr('data-cd-abrir-grid'), 10));
         });
+        $d.on('click.cdListado', '[data-cd-sql-encuesta]', function () {
+            abrirSql(parseInt($(this).attr('data-cd-sql-encuesta'), 10));
+        });
+        $d.on('click.cdListado', '[data-cd-sql]', function () {
+            sqlActual.tipo = $(this).attr('data-cd-sql');
+            pintarSql();
+        });
+        $d.on('click.cdListado', '#cdBtnCopiarSql', copiarSql);
         $d.on('keydown.cdListado', '#cdNuevaNombre', function (e) { if (e.which === 13) { crear(); } });
     }
 

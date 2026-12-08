@@ -37,6 +37,32 @@
         <div id="cdTablaEncuestas"></div>
     </div>
 
+    <!-- MODAL: CONSULTA SQL DE LAS RESPUESTAS (cd.listado.js la llena con el Id de la encuesta) -->
+    <div class="modal fade" id="cdModalConsultaSql" tabindex="-1" aria-labelledby="cdModalConsultaSqlTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cdModalConsultaSqlTitulo"><i class="bi bi-database me-2"></i>Consulta de respuestas en base de datos</h5>
+                    <button type="button" class="btn-close" data-cd-cerrar-modal="1" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-cd-muted mb-2" id="cdConsultaSqlEncuesta"></p>
+                    <div class="cd-filtros d-flex flex-wrap gap-1 mb-2" role="tablist">
+                        <button type="button" class="btn btn-sm activo" data-cd-sql="detalle">Detalle: una fila por valor contestado</button>
+                        <button type="button" class="btn btn-sm" data-cd-sql="persona">Una fila por persona y pregunta</button>
+                        <button type="button" class="btn btn-sm" data-cd-sql="resumen">Resumen por opción</button>
+                    </div>
+                    <div class="small text-cd-muted mb-2" id="cdConsultaSqlAyuda"></div>
+                    <textarea class="form-control font-monospace small" id="cdConsultaSqlTexto" rows="18" spellcheck="false" readonly aria-label="Consulta SQL"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cd-borde" data-cd-cerrar-modal="1">Cerrar</button>
+                    <button type="button" class="btn btn-cd-rojo" id="cdBtnCopiarSql"><i class="bi bi-clipboard me-1"></i>Copiar consulta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: NUEVA ENCUESTA -->
     <div class="modal fade" id="cdModalNuevaEncuesta" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

@@ -462,6 +462,12 @@ Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: so
 
 **Notas**
 
+- **Respuestas por base de datos:** en el administrador del módulo, el botón con ícono de base de datos de cada encuesta
+  abre la consulta SQL ya armada con su Id, en tres formas: detalle (una fila por valor contestado), una fila por
+  persona y pregunta (`STRING_AGG`), y resumen por opción. Se copia y se ejecuta en SSMS. Las respuestas están en
+  `portal.capturadinamica_tp_respuestaencuesta` (una por persona) y `..._tp_respuestapregunta` (una por valor);
+  no guardan desde qué noticia se contestó (las noticias de una encuesta: `RADAR_TC_NOTICIA.IdEncuesta`).
+  Cambio hecho sobre la copia del módulo (`cd.listado.js`, `_ListadoEncuestas.cshtml`), no en `ModuloCapturaDinamico`.
 - Mientras se emula ("Ver como") no se abren encuestas: emular es de solo lectura (RN-17).
 - El modal usa la vista parcial del módulo, que trae su CSS y sus scripts; no hace falta cargarlos en el `_Layout`.
 - En el sitio de prueba el módulo usa la misma base `RADAR_PRUEBA` y carga 5 encuestas de ejemplo
