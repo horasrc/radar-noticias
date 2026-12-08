@@ -565,7 +565,7 @@ var RadarNoticias = window.RadarNoticias || {};
         },
 
         mostrar: function (op) {
-            var $m = $('#rnModalAsignar');
+            var self = this, $m = $('#rnModalAsignar');
             if (!$m.length) {
                 $m = $(
                     '<div class="modal fade" id="rnModalAsignar" tabindex="-1" aria-labelledby="rnModalAsignarTitulo" aria-hidden="true">' +
@@ -576,9 +576,20 @@ var RadarNoticias = window.RadarNoticias || {};
                     '   <p class="small text-secondary rn-asignar-texto"></p>' +
                     '   <input type="search" class="form-control form-control-sm mb-2 rn-asignar-buscar" placeholder="Buscar acción…" aria-label="Buscar acción">' +
                     '   <div class="rn-acciones-lista rn-asignar-lista"></div>' +
+                    // Requisito1 · punto 2: con ENCUESTA DINAMICA se elige la encuesta (obligatoria)
+                    '   <div class="rn-asignar-encuesta-wrap d-none mt-3">' +
+                    '    <label class="form-label small mb-1" for="rnAsignarEncuesta"><i class="bi bi-ui-checks me-1"></i>Encuesta <span class="text-radar">*</span></label>' +
+                    '    <input type="search" class="form-control form-control-sm mb-1 rn-asignar-encuesta-buscar" placeholder="Buscar encuesta por nombre…" aria-label="Buscar encuesta">' +
+                    '    <select id="rnAsignarEncuesta" class="form-select form-select-sm rn-asignar-encuesta" size="5"></select>' +
+                    '    <div class="form-text">La acción es de tipo <strong>ENCUESTA DINAMICA</strong>: elige qué encuesta del módulo abre la noticia.</div>' +
+                    '   </div>' +
+                    '   <div class="rn-asignar-param-wrap">' +
                     '   <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="rnAsignarParam">' +
                     '    <label class="form-check-label small" for="rnAsignarParam">Cambiar también el parámetro de la acción</label></div>' +
-                    '   <input class="form-control form-control-sm mt-1 d-none rn-asignar-param" maxlength="100" placeholder="Por ejemplo ../CapturasDinamicas/Captura/7 (vacío = sin parámetro)">' +
+                    // Modal_Popup: elegir una encuesta del módulo llena el parámetro con su vista parcial
+                    '   <select class="form-select form-select-sm mt-1 d-none rn-asignar-param-encuesta" aria-label="Encuesta del módulo para el parámetro"></select>' +
+                    '   <input class="form-control form-control-sm mt-1 d-none rn-asignar-param" maxlength="100" placeholder="Por ejemplo ../CapturasDinamicas/CapturaParcial/7 (vacío = sin parámetro)">' +
+                    '   </div>' +
                     '  </div>' +
                     '  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>' +
                     '   <button type="button" class="btn btn-radar rn-asignar-ok" disabled><i class="bi bi-lightning-charge me-1"></i>Asignar</button></div>' +
@@ -591,18 +602,28 @@ var RadarNoticias = window.RadarNoticias || {};
                     $m.data('sel', U.entero($(this).attr('data-id'), 0));
                     $m.find('.rn-accion').removeClass('rn-sel');
                     $(this).addClass('rn-sel');
-                    $m.find('.rn-asignar-ok').prop('disabled', false);
+                    self.alElegirAccion($m);
                 });
                 $m.on('change', '#rnAsignarParam', function () {
-                    $m.find('.rn-asignar-param').toggleClass('d-none', !$(this).is(':checked'));
+                    var si = $(this).is(':checked');
+                    $m.find('.rn-asignar-param').toggleClass('d-none', !si);
+                    $m.find('.rn-asignar-param-encuesta').toggleClass('d-none', !si || !$m.data('popup'));
+                });
+                $m.on('change', '.rn-asignar-encuesta', function () { self.alElegirAccion($m); });
+                $m.on('input', '.rn-asignar-encuesta-buscar', function () { self.pintarEncuestas($m); });
+                $m.on('change', '.rn-asignar-param-encuesta', function () {
+                    var id = U.entero($(this).val(), 0);
+                    if (id) { $m.find('.rn-asignar-param').val(RN.RUTA_ENCUESTA + id); }
                 });
                 $m.on('click', '.rn-asignar-ok', function () {
                     var o = $m.data('op'), $b = $(this);
                     $b.prop('disabled', true);
                     RE.api.llamarUrl(o.urlBase + 'AsignarAccion', 'POST', {
                         Ids: o.ids || [], IdGrupo: o.ids && o.ids.length ? null : o.idGrupo, IdObjeto: $m.data('sel'),
-                        CambiarParametro: $m.find('#rnAsignarParam').is(':checked'),
-                        AccionPersona: $.trim($m.find('.rn-asignar-param').val()) || null
+                        // con ENCUESTA DINAMICA el parámetro está oculto: no se cambia
+                        CambiarParametro: !$m.data('encuesta') && $m.find('#rnAsignarParam').is(':checked'),
+                        AccionPersona: $.trim($m.find('.rn-asignar-param').val()) || null,
+                        IdEncuesta: $m.data('encuesta') ? (U.entero($m.find('.rn-asignar-encuesta').val(), 0) || null) : null
                     }, function (d, resp) {
                         bootstrap.Modal.getOrCreateInstance($m[0]).hide();
                         U.toast(resp.Mensaje || U.formato('Acción asignada a {0} noticia(s).', d.Id), 'ok');
@@ -619,10 +640,58 @@ var RadarNoticias = window.RadarNoticias || {};
             $m.find('.rn-asignar-buscar').val('');
             $m.find('#rnAsignarParam').prop('checked', false);
             $m.find('.rn-asignar-param').val('').addClass('d-none');
+            $m.find('.rn-asignar-encuesta-buscar').val('');
+            $m.find('.rn-asignar-encuesta').html('');
+            $m.find('.rn-asignar-encuesta-wrap').addClass('d-none');
+            $m.find('.rn-asignar-param-wrap').removeClass('d-none');
+            $m.find('.rn-asignar-param-encuesta').addClass('d-none').html('');
+            $m.data('encuesta', false).data('popup', false);
             $m.find('.rn-asignar-ok').prop('disabled', true);
             $m.find('.rn-asignar-lista').html(RN.acciones.html(op.cat, null, ''));
             bootstrap.Modal.getOrCreateInstance($m[0]).show();
+        },
+
+        /** Según el tipo de la acción elegida: encuesta obligatoria (ENCUESTA DINAMICA) o lista para el parámetro (Modal_Popup). */
+        alElegirAccion: function ($m) {
+            var cat = $m.data('op').cat, o = RN.acciones.objeto(cat, $m.data('sel')), t = o ? RN.acciones.tipo(cat, o.IdTipoObjeto) : null;
+            var enc = RN.esEncuesta(t), popup = !!(t && t.Clase === 'Modal_Popup');
+            if (enc !== $m.data('encuesta')) {
+                $m.data('encuesta', enc);
+                $m.find('.rn-asignar-encuesta-wrap').toggleClass('d-none', !enc);
+                if (enc) { this.pintarEncuestas($m); }
+            }
+            // Con ENCUESTA DINAMICA el clic abre la encuesta elegida: el parámetro no se usa
+            $m.find('.rn-asignar-param-wrap').toggleClass('d-none', enc);
+            $m.data('popup', popup);
+            if (popup) { $m.find('.rn-asignar-param-encuesta').html(RN.opcionesEncuesta(cat, 'Elegir encuesta del módulo para el parámetro…')); }
+            $m.find('.rn-asignar-param-encuesta').toggleClass('d-none', !popup || !$m.find('#rnAsignarParam').is(':checked'));
+            var falta = !o || (enc && !U.entero($m.find('.rn-asignar-encuesta').val(), 0));
+            $m.find('.rn-asignar-ok').prop('disabled', falta);
+        },
+
+        pintarEncuestas: function ($m) {
+            var lista = $m.data('op').cat.Encuestas || [], f = $.trim($m.find('.rn-asignar-encuesta-buscar').val()).toLowerCase();
+            var sel = $m.find('.rn-asignar-encuesta').val(), h = '', i;
+            for (i = 0; i < lista.length; i++) {
+                if (!lista[i].Activo) { continue; }
+                if (f && lista[i].Nombre.toLowerCase().indexOf(f) < 0) { continue; }
+                h += '<option value="' + lista[i].Id + '">' + U.escapar(lista[i].Nombre) + '</option>';
+            }
+            $m.find('.rn-asignar-encuesta').html(h || '<option value="" disabled>Sin encuestas publicadas que coincidan</option>').val(sel || '');
+            this.alElegirAccion($m);
         }
+    };
+
+    /** Vista parcial del módulo Captura Dinámica que abre una acción Modal_Popup (+ id de la encuesta). */
+    RN.RUTA_ENCUESTA = '../CapturasDinamicas/CapturaParcial/';
+
+    /** Opciones de encuestas vigentes del módulo, con una primera opción vacía. */
+    RN.opcionesEncuesta = function (cat, textoVacio) {
+        var lista = (cat && cat.Encuestas) || [], h = '<option value="">' + U.escapar(textoVacio) + '</option>', i;
+        for (i = 0; i < lista.length; i++) {
+            if (lista[i].Activo) { h += '<option value="' + lista[i].Id + '">' + U.escapar(lista[i].Nombre) + '</option>'; }
+        }
+        return h;
     };
 
     window.RadarNoticias = RN;

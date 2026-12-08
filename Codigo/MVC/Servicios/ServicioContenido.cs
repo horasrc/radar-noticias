@@ -87,6 +87,7 @@ namespace Radar.Servicios
                 if ((a.Ids != null && a.Ids.Contains(id)) || ((a.Ids == null || a.Ids.Count == 0) && a.IdGrupo == n.IdGrupo))
                 {
                     n.IdObjeto = a.IdObjeto;
+                    n.IdEncuesta = a.IdEncuesta;
                     if (a.CambiarParametro) n.AccionPersona = a.AccionPersona;
                 }
             }
@@ -132,7 +133,13 @@ namespace Radar.Servicios
                 {
                     var a = Leer<AsignarAccionPeticion>(acc.DatosJson);
                     if ((a.Ids != null && a.Ids.Contains(f.IdNoticia)) || ((a.Ids == null || a.Ids.Count == 0) && a.IdGrupo == f.IdGrupo))
+                    {
                         f.IdObjeto = a.IdObjeto;
+                        f.IdEncuesta = a.IdEncuesta;
+                        if (cat == null) cat = Catalogos();
+                        var ea = (cat.Encuestas ?? new List<AdmOpcion>()).FirstOrDefault(x => x.Id == a.IdEncuesta);
+                        f.NombreEncuesta = ea == null ? null : ea.Nombre;
+                    }
                 }
                 if (g != null || pend.Any(c => c.Operacion == "accion"))
                 {

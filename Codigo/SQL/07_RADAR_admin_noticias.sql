@@ -1187,7 +1187,8 @@ CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_ADM_NOTICIA_ACCION]
     @accionPersona VARCHAR(100) = NULL,
     @cambiarParametro BIT = 0,
     @usuario       VARCHAR(50),
-    @soloValidar BIT = 0
+    @soloValidar BIT = 0,
+    @idEncuesta    INT = NULL        -- Requisito1: obligatoria si la acción es ENCUESTA DINAMICA; con otra acción se borra
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1195,6 +1196,16 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TC_OBJETO o JOIN PORTAL.RADAR_TC_TIPO_OBJETO t ON t.id_tipo_objeto = o.id_tipo_objeto
                     WHERE o.id_objeto = @idObjeto AND o.activo = 1 AND t.activo = 1)
         THROW 50103, N'Elige una acción activa.', 1;
+
+    -- Requisito1 · punto 2: misma regla que al guardar una noticia (50141 / 50142)
+    IF PORTAL.RADAR_FN_ADM_ES_ENCUESTA(@idObjeto) = 1
+    BEGIN
+        IF @idEncuesta IS NULL
+            THROW 50141, N'Elige la encuesta: la acción es de tipo ENCUESTA DINAMICA.', 1;
+        IF NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_VW_ENCUESTA WHERE id_encuesta = @idEncuesta AND vigente = 1)
+            THROW 50142, N'La encuesta elegida no existe, no está publicada o está fuera de vigencia.', 1;
+    END
+    ELSE SET @idEncuesta = NULL;
 
     DECLARE @x TABLE (id BIGINT PRIMARY KEY);
     IF ISNULL(@ids, N'') <> N''
@@ -1211,6 +1222,7 @@ BEGIN
     UPDATE n
        SET id_objeto = @idObjeto,
            accion_persona = CASE WHEN @cambiarParametro = 1 THEN NULLIF(@accionPersona, '') ELSE n.accion_persona END,
+           IdEncuesta = @idEncuesta,
            fec_act = GETDATE(), usr_act = @usuario
       FROM PORTAL.RADAR_TC_NOTICIA n JOIN @x x ON x.id = n.id_noticia;
 

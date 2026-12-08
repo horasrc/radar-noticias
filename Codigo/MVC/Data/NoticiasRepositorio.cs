@@ -371,6 +371,7 @@ namespace Radar.Data
                     p.Add(Param("@idObjeto", SqlDbType.BigInt, a.IdObjeto));
                     p.Add(Param("@accionPersona", SqlDbType.VarChar, Vacio(a.AccionPersona), 100));
                     p.Add(Param("@cambiarParametro", SqlDbType.Bit, a.CambiarParametro));
+                    p.Add(Param("@idEncuesta", SqlDbType.Int, a.IdEncuesta));
                     p.Add(Param("@usuario", SqlDbType.VarChar, usuario, 50));
                     if (soloValidar) p.Add(Param("@soloValidar", SqlDbType.Bit, true));
                 },

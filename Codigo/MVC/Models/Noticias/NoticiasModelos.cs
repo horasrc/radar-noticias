@@ -282,5 +282,7 @@ namespace Radar.Models.Noticias
         public long IdObjeto { get; set; }
         public string AccionPersona { get; set; }
         public bool CambiarParametro { get; set; }
+        /// <summary>Requisito1: encuesta de la acción ENCUESTA DINAMICA (con otra acción se borra).</summary>
+        public int? IdEncuesta { get; set; }
     }
 }

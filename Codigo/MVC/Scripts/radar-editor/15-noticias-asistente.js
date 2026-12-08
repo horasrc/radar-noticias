@@ -423,7 +423,7 @@
         },
 
         /** Vista parcial del módulo Captura Dinámica que abre una acción Modal_Popup (+ id de la encuesta). */
-        RUTA_ENCUESTA: '../CapturasDinamicas/CapturaParcial/',
+        RUTA_ENCUESTA: RN.RUTA_ENCUESTA,
 
         /** Lista de encuestas del módulo para el parámetro de Modal_Popup; marca la que ya trae el parámetro. */
         pintarParamEncuesta: function () {
