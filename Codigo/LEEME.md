@@ -28,6 +28,8 @@ Codigo/
     12_RADAR_home_tablero.sql         /radar/home: acomodo en columnas, carruseles, vistas de inicio y bajo demanda, tableros de encuesta + SP RADAR_SP_HOME_*
     13_RADAR_home_configurar.sql      /radar/home en tu portal: vistas de inicio, carruseles, anchos, tableros y vista destino (revisa con @aplicar = 0)
     14_RADAR_home_ejemplos.sql        /radar/home en un portal de PRUEBA: encuestas con capturas, tableros y noticias de ejemplo (revisa con @aplicar = 0)
+    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11 y 12); se arma con armar_produccion.ps1, no editar a mano
+    armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
     App_Start/RadarEditorBundles.cs
     Content/radar-editor.css          pantallas de administración (P1–P6)
