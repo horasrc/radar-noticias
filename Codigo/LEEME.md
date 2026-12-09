@@ -67,7 +67,7 @@ Codigo/
     DataAccess/CapturasDinamicas/Script_CapturaDinamica.sql   tablas portal.capturadinamica_*
     LEEME_CapturasDinamicas.md        referencia técnica del módulo · Manual_Usuario_CapturaDinamica.pdf
     Documentacion/ManualUsuario/     fuente del manual de usuario (manual.html + img/; regenerar el PDF con Edge, ver su LEEME)
-  Manual_usuario_RADAR.pdf            manual de usuario de RADAR (exportado del documento en Claude Docs; sección 15 = encuestas)
+  Manual_usuario_RADAR.pdf            manual de usuario de RADAR (exportado del documento en Claude Docs; sección 15 = encuestas, 16 = página /radar/home)
   Pruebas/editor/
     probar-editor.ps1                 banco de pruebas del editor en Edge sin ventana (59 pruebas + capturas)
 ```
