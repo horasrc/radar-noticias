@@ -26,6 +26,7 @@ Codigo/
     10_RADAR_pruebas_plantilla.sql    54 pruebas de la sección 10 (solo ambiente de prueba; ver aviso)
     11_RADAR_estructuras_puestos.sql  alcance (tramo de control) del puesto + SP de la pantalla Estructuras y puestos
     12_RADAR_home_tablero.sql         /radar/home: acomodo en columnas, carruseles, vistas de inicio y bajo demanda, tableros de encuesta + SP RADAR_SP_HOME_*
+    13_RADAR_home_configurar.sql      /radar/home en tu portal: vistas de inicio, carruseles, anchos, tableros y vista destino (revisa con @aplicar = 0)
   MVC/
     App_Start/RadarEditorBundles.cs
     Content/radar-editor.css          pantallas de administración (P1–P6)
@@ -543,6 +544,8 @@ sus grupos (por ejemplo los botones "Historial ventas", "Rachas", "Citas"):
 
 El módulo de encuestas permite una sola captura abierta en la página: si hay dos tableros, la tiene el último que
 se usó y el otro muestra "Abrir la captura aquí".
+
+**Configurarlo en el portal.** Después del 12, llena la sección "TU CONFIGURACIÓN" de `SQL\13_RADAR_home_configurar.sql` con los # de tus vistas, grupos y noticias y los nombres de tus encuestas, y ejecútalo: con `@aplicar = 0` solo valida y muestra cómo quedaría; con `@aplicar = 1` guarda. No uses `semilla-home.sql` en el portal (es del sitio de prueba).
 
 **En el portal.** Copiar los archivos nuevos (`Controllers/RadarInicioController.cs`, `Data/HomeRepositorio.cs`,
 `Models/Home/`, `Render/HomeRender.cs`, `Servicios/TableroServicio.cs`, `Views/RadarInicio/`,
