@@ -383,6 +383,10 @@ junto con los cambios de contenido que la tocan.
 | STAFF · Staff de contenidos | Editar | Sí (pendiente) | Todas (pendiente) | No | No |
 | GESTOR · Gestor de grupos | No | Solo ver | Solo de sus grupos (pendiente) | No | No |
 
+**Primeros administradores.** En una instalación nueva nadie tiene rol y nadie entra a las pantallas de
+administración. Al final del script 08 está la lista `@administradores` (por registro, sin dominio): se les da
+el rol ADMIN si no lo tienen. Cámbiala antes de ejecutarlo; a los demás se les da el rol desde `~/Roles`.
+
 Sigue siendo ADMIN quien tenga el rol de `RadarEditor:Roles`. Filtro nuevo: `[AutorizaRadar("ADMIN", "STAFF")]`;
 `[AutorizaEditor]` = solo ADMIN. El usuario se compara con `User.Identity.Name` completo o solo con lo que va
 después de `\` (el registro).

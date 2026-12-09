@@ -20,6 +20,8 @@
 -- 3. Seguridad y administración
 --   Roles RADAR_TC_ROL: ADMIN (todo y publica), STAFF (edita contenido y páginas,
 --   no publica), GESTOR (solo noticias de los grupos que tenga asignados).
+--   Al final: los primeros administradores (lista @administradores). Cámbiala antes
+--   de ejecutar en una instalación nueva.
 --
 -- Errores de negocio:
 --   50120  Falta un dato del rol (usuario, rol).
@@ -1151,4 +1153,36 @@ BEGIN
      WHERE id_usuario_rol = @id;
     IF @@ROWCOUNT = 0 THROW 50107, N'La asignación ya no existe.', 1;
 END;
+GO
+
+--=============================================================================
+-- Primeros administradores
+--   En una instalación nueva nadie tiene rol, así que nadie entra a las pantallas
+--   de administración (/Diseno, /Noticias, /Roles...). Aquí se da el rol ADMIN a
+--   quienes estén en la lista; a los demás se les da desde la pantalla /Roles.
+--   Va solo el registro (sin dominio): el portal lo compara con lo que va después
+--   de "\" en User.Identity.Name, así que HLAH\43700542 coincide con 43700542.
+--   Solo se agrega a quien no tenga ya el rol ADMIN vigente (con o sin dominio).
+--   Para no dar de alta a nadie, deja la lista vacía.
+--=============================================================================
+DECLARE @administradores TABLE (usuario VARCHAR(50) PRIMARY KEY, nombre NVARCHAR(200));
+INSERT INTO @administradores (usuario, nombre) VALUES
+    ('43700542', N'Abraham Flores Gonzalez'),
+    ('43731857', NULL);
+
+DECLARE @idRolAdmin INT = (SELECT id_rol FROM [PORTAL].[RADAR_TC_ROL] WHERE clave_rol = 'ADMIN');
+
+INSERT INTO [PORTAL].[RADAR_TC_USUARIO_ROL] (usuario, nombre, id_rol, comentario, usr_crea)
+SELECT a.usuario, a.nombre, @idRolAdmin, N'Primer administrador (script 08)', 'script 08'
+  FROM @administradores a
+ WHERE @idRolAdmin IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM [PORTAL].[RADAR_TC_USUARIO_ROL] ur
+                    WHERE ur.id_rol = @idRolAdmin AND ur.activo = 1
+                      AND GETDATE() BETWEEN ur.fec_ini AND ISNULL(ur.fec_fin, '2999-12-31')
+                      AND (ur.usuario = a.usuario OR ur.usuario LIKE '%\' + a.usuario));
+
+SELECT ur.id_usuario_rol, ur.usuario, ur.nombre, ur.comentario, ur.fec_ini
+  FROM [PORTAL].[RADAR_TC_USUARIO_ROL] ur
+ WHERE ur.id_rol = @idRolAdmin AND ur.activo = 1
+ ORDER BY ur.id_usuario_rol;
 GO
