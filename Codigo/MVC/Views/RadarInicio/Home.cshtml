@@ -1,0 +1,107 @@
+@*
+    Página del usuario: /radar/home (Requisitos_Radar, capturas 1 a 9).
+    Encabezado del portal + vistas de inicio de la persona (vista › sección › grupo › noticia).
+    Las vistas bajo demanda se agregan al final con radar-home.js cuando la persona da clic en
+    una noticia cuya acción apunta a una vista. Los tableros de encuesta los llena radar-tablero.js.
+
+    Requiere en el _Layout: Bootstrap 5.2.3 (CSS y JS), Bootstrap Icons y jQuery 3.7.1, y el objeto
+    Token del portal (lo usa el módulo de encuestas para saber quién captura).
+*@
+@model Radar.Models.Home.HomeModelo
+@{
+    ViewBag.Title = "RADAR";
+    var ctx = Model.Ctx;
+    var p = Model.Persona;
+    string nombre = p != null ? p.Nombre : (User.Identity.Name ?? "");
+}
+@Styles.Render("~/Content/radar-portal")
+@Styles.Render("~/Content/radar-home")
+
+<div class="rh-pagina"
+     data-rh-url-vista="@Url.Action("Vista", "RadarInicio")"
+     data-rh-url-accion="@Url.Action("Accion", "RadarInicio")"
+     data-rh-url-tablero="@Url.Action("Tablero", "RadarInicio")"
+     data-rh-url-captura="@Url.Content("~/CapturasDinamicas/CapturaParcial")"
+     data-rh-emulando="@(ctx.Emulando ? "true" : "false")">
+
+    <header class="rh-encabezado">
+        <div class="rh-logo" aria-label="RADAR">LOGO</div>
+        <div class="rh-saludo">
+            <div class="rh-saludo-nombre">Hola, @nombre</div>
+            @if (p != null)
+            {
+                <div class="rh-saludo-puesto">@p.Ubicacion</div>
+            }
+        </div>
+        <div class="rh-encabezado-acciones">
+            @Html.Partial("~/Views/Shared/_RadarEncabezadoUsuario.cshtml", ctx)
+            <button type="button" class="rh-icono-boton" title="Notificaciones" aria-label="Notificaciones">
+                <i class="bi bi-bell"></i>
+            </button>
+            <button type="button" class="rh-icono-boton" title="Ayuda" aria-label="Ayuda" data-bs-toggle="modal" data-bs-target="#rhAyuda">
+                <i class="bi bi-question-circle"></i>
+            </button>
+            <span class="rh-avatar" title="@nombre">@(p != null ? p.Iniciales : "?")</span>
+        </div>
+    </header>
+
+    <main class="rh-contenido" id="rhVistas" aria-live="polite">
+        @if (Model.Error != null)
+        {
+            <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@Model.Error</div>
+        }
+        else if (ctx.UsuarioEfectivo == null)
+        {
+            <div class="rh-vacio-pagina"><i class="bi bi-person-x"></i><p>No estás en la plantilla vigente, así que no hay noticias para ti.</p></div>
+        }
+        else if (Model.TotalVistas == 0)
+        {
+            <div class="rh-vacio-pagina"><i class="bi bi-inboxes"></i><p>Todavía no tienes vistas configuradas.</p></div>
+        }
+        else
+        {
+            @Html.Raw(Model.Html)
+        }
+    </main>
+</div>
+
+@* Modales de las acciones. Los ids son los de popup_tipo_objeto (RADAR_TC_TIPO_OBJETO): las noticias
+   los abren con data-bs-target y ValidarLink les pone el contenido de la noticia. *@
+@foreach (var id in new[] { "promptsModalHTML", "promptsModalMenuDependiente", "promptsModal3Columnas", "promptsModalTablaHTML" })
+{
+    <div class="modal fade rh-modal-accion" id="@id" tabindex="-1" aria-labelledby="@(id)Titulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="@(id)Titulo">Detalle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="rhAyuda" tabindex="-1" aria-labelledby="rhAyudaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rhAyudaTitulo"><i class="bi bi-question-circle me-2"></i>Cómo usar RADAR</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body small">
+                <ul class="mb-0 ps-3">
+                    <li class="mb-1">Las flechas de los carruseles muestran más indicadores y herramientas.</li>
+                    <li class="mb-1">Algunas noticias abren información, una imagen o una encuesta en una ventana.</li>
+                    <li class="mb-1">Otras agregan una vista al final de la página (por ejemplo <em>Mis cantadas</em>). Si das clic otra vez, te lleva a ella. La <i class="bi bi-x-lg"></i> la cierra.</li>
+                    <li>En un tablero: elige un indicador (1), luego un filtro (3) y un renglón del grid (4) para ver o editar la captura (5). Si eliges otro indicador, todo vuelve a empezar.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-portal")
+    @Scripts.Render("~/bundles/radar-home")
+}

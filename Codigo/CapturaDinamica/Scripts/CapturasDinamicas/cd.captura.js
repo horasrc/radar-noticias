@@ -35,6 +35,8 @@
                             Respuestas: respuestas
                         }).done(function (idRespuesta, mensajeFinal) {
                             r.mostrarFinal(mensajeFinal || (encuesta.Publicacion || {}).MensajeFinal);
+                            // Aviso para la pantalla que contiene la captura (ej. el tablero de RADAR la refresca)
+                            $(document).trigger('cd:respuesta-guardada', [{ IdEncuesta: encuesta.IdEncuesta, IdRespuesta: idRespuesta }]);
                         }).fail(function (msg) {
                             r.setEnviando(false);
                             CD.ui.toast(msg, 'error');
@@ -42,6 +44,12 @@
                     }
                 });
                 renderer.render();
+
+                // Abrir con un valor del campo llave (CapturaParcial?llave=…): carga su última captura para editarla
+                if (cfg.llave) {
+                    var $llave = $c.find('[data-cd-llave]').first();
+                    if ($llave.length) { $llave.val(cfg.llave).trigger('input').trigger('change'); }
+                }
             })
             .fail(function (msg) {
                 mensaje($c, 'bi-exclamation-triangle', msg);

@@ -85,6 +85,9 @@
     <Compile Include="..\src\PortalController.cs">
       <Link>Controllers\PortalController.cs</Link>
     </Compile>
+    <Compile Include="..\src\SemillaTableros.cs">
+      <Link>App_Start\SemillaTableros.cs</Link>
+    </Compile>
   </ItemGroup>
 
   <!-- Vistas, scripts y estilos del entregable (enlazados; se copian al compilar) -->
@@ -112,6 +115,9 @@
     </Content>
     <Content Include="..\..\..\MVC\Views\Cargas\*.cshtml">
       <Link>Views\Cargas\%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="..\..\..\MVC\Views\RadarInicio\*.cshtml">
+      <Link>Views\RadarInicio\%(Filename)%(Extension)</Link>
     </Content>
     <Content Include="..\..\..\MVC\Views\Shared\*.cshtml">
       <Link>Views\Shared\%(Filename)%(Extension)</Link>

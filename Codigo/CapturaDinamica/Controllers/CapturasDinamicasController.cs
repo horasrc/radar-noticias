@@ -133,9 +133,14 @@ namespace Solution_Radar.Controllers
             return PartialView("_MisRespuestas");
         }
 
-        public ActionResult CapturaParcial(int id)
+        /// <summary>
+        /// Captura sin layout (para cargarla por AJAX). llave (opcional): valor del campo llave con el que se abre;
+        /// se busca su última captura para editarla (ej. el folio elegido en el grid de un tablero de RADAR).
+        /// </summary>
+        public ActionResult CapturaParcial(int id, string llave)
         {
             ViewBag.IdEncuesta = id;
+            ViewBag.Llave = llave;
             return PartialView("_CapturaFormulario");
         }
 

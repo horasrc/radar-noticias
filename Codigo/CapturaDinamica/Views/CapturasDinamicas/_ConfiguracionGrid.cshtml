@@ -4,15 +4,15 @@
     y cuáles se enmascaran según el perfil. Incluye su CSS y sus scripts.
     Se puede cargar por AJAX: $('#contenedor').load('/CapturasDinamicas/ConfiguracionGridParcial/4');
 *@
-<link href="@Url.Content("~/CSS/Page2026/CapturasDinamicas/CapturasDinamicas.css")?v=1.6.0" rel="stylesheet" />
+<link href="@Url.Content("~/CSS/Page2026/CapturasDinamicas/CapturasDinamicas.css")?v=1.6.1" rel="stylesheet" />
 
 <div class="cd-modulo" id="cdConfiguracionGrid">
     <div id="cdGridContenido" style="max-width:1300px;margin:0 auto"></div>
 </div>
 
-<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.0"></script>
-<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.0"></script>
-<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.grid.js")?v=1.6.0"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.grid.js")?v=1.6.1"></script>
 <script>
     CD.config.urls.obtenerConfiguracionGrid = '@Url.Action("ObtenerConfiguracionGrid", "CapturasDinamicas")';
     CD.config.urls.guardarConfiguracionGrid = '@Url.Action("GuardarConfiguracionGrid", "CapturasDinamicas")';

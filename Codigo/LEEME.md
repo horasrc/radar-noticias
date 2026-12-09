@@ -25,6 +25,7 @@ Codigo/
     09_RADAR_pruebas_editor.sql       36 pruebas del editor (solo ambiente de prueba)
     10_RADAR_pruebas_plantilla.sql    54 pruebas de la sección 10 (solo ambiente de prueba; ver aviso)
     11_RADAR_estructuras_puestos.sql  alcance (tramo de control) del puesto + SP de la pantalla Estructuras y puestos
+    12_RADAR_home_tablero.sql         /radar/home: acomodo en columnas, carruseles, vistas de inicio y bajo demanda, tableros de encuesta + SP RADAR_SP_HOME_*
   MVC/
     App_Start/RadarEditorBundles.cs
     Content/radar-editor.css          pantallas de administración (P1–P6)
@@ -36,14 +37,16 @@ Codigo/
       PermisosController.cs           P5
       CargasController.cs             P6
       EmulacionController.cs          "Ver como" y cambio de estructura en el portal
+      RadarInicioController.cs        /radar/home: Home, Vista, Accion, Tablero
     Data/RepositorioBase.cs, DisenoRepositorio.cs, PlantillaRepositorio.cs
     Filters/DisenoFiltros.cs          [AutorizaEditor], [ValidaAntiforgeryJson]
     Filters/EmulacionFiltros.cs       RN-17: [RadarSoloLecturaEnEmulacion], [PermitirEnEmulacion]
     Models/Diseno/*, Models/Plantilla/PlantillaModelos.cs
-    Render/DisenoRender.cs, RadarPaginaServicio.cs
+    Render/DisenoRender.cs, RadarPaginaServicio.cs, HomeRender.cs (vistas de /radar/home)
     Servicios/
       ServicioEmulacion.cs            usuario real, estructura, emulación (RN-14…RN-23) e IUsuarioPortal
       LectorArchivoCarga.cs           CSV (UTF-8/ANSI, , ; tab) y Excel .xlsx sin librerías externas
+      TableroServicio.cs              conteos, periodo, filtros, grid y equipo de un tablero de encuesta
     Scripts/radar-editor/
       01-nucleo.js … 08-editor.js     editor
       09-vista-previa.js              modal P4
@@ -52,6 +55,9 @@ Codigo/
       paginas.js                      P1
     Scripts/radar-portal/radar-portal.js   encabezado del portal (independiente del editor)
     Scripts/radar-portal/radar-encuesta.js abre en un modal la encuesta de una noticia ENCUESTA DINAMICA
+    Scripts/radar-portal/radar-home.js     /radar/home: carruseles, acciones de las noticias y vistas bajo demanda
+    Scripts/radar-portal/radar-tablero.js  /radar/home: las 5 secciones de un tablero de encuesta
+    Views/RadarInicio/Home.cshtml    /radar/home (con Content/radar-home.css)
     Views/Diseno/                     Index, Editor, VistaPrevia y parciales (_RadarAdminNav, _RadarPagina…)
     Views/Permisos/Index.cshtml       P5
     Views/Cargas/Index.cshtml         P6
@@ -487,6 +493,72 @@ Si el portal ya tiene el módulo instalado, **no hay que volver a copiarlo**: so
 - En el sitio de prueba el módulo usa la misma base `RADAR_PRUEBA` y carga 5 encuestas de ejemplo
   (`CapturaDinamica:CargarDatosPrueba`); se administran en `/CapturasDinamicas/Administrador`.
 
+## Página del usuario /radar/home (Requisitos_Radar, capturas 1 a 9)
+
+`http://<portal>/radar/home` pinta, para la persona que entra (o la que emula con "Ver como"), las **vistas →
+secciones → grupos → noticias** que tiene configuradas en RADAR, con el encabezado del mock (logo, "Hola,
+nombre", puesto · sucursal, Ver como, campana, ayuda y avatar). Es responsiva: en celular todo va a lo ancho, en
+tableta se usa `ancho_col_md` y en pantalla grande `ancho_col`.
+
+**Base de datos (`SQL\12_RADAR_home_tablero.sql`).** Columnas nuevas, todas opcionales:
+
+| Tabla | Columnas | Para qué |
+|---|---|---|
+| `RADAR_TC_VISTA` | `en_inicio`, `tipo_vista` (`NOTICIAS`/`TABLERO`), `IdEncuesta` | vistas que se ven al entrar; las demás son **bajo demanda**. Un TABLERO se calcula con las capturas de su encuesta |
+| `RADAR_TC_SECCION` | `fila`, `columna`, `ancho_col`, `ancho_col_md` (1-12), `tipo_seccion`, `parametro_seccion`, `mostrar_titulo` | acomodo en columnas que se cambia desde la base: secciones con la misma `fila` van lado a lado, con la misma `columna` se apilan; el ancho es el de la primera sección de la columna (si nadie lo dice, se reparten los 12) |
+| `RADAR_TC_GRUPO_NOTICIA` | `ancho_col`, `ancho_col_md`, `carrusel`, `elementos_visibles` | grupos lado a lado y **carrusel** izquierda-derecha configurable (flechas, teclado y deslizar) |
+
+SP nuevos: `RADAR_SP_HOME_ESTRUCTURA` (vistas de inicio o una vista, con sus secciones y grupos; solo vistas
+vigentes con noticias para la persona o de tipo TABLERO), `RADAR_SP_HOME_ACCION` (la acción de una noticia, solo
+si es de la persona) y `RADAR_SP_HOME_PERSONA` (persona y su **equipo**: los puestos de alcance PROPIO dentro del
+alcance de su puesto, script 11). Las noticias se leen con el mismo `RADAR_SP_GET_NOTICIAS_SECCION`.
+
+**Acciones de una noticia** (`ValidarLink` del portal; si la página no lo tiene, lo resuelve `radar-home.js`):
+
+| Configuración en Noticias › Acciones | Qué pasa al dar clic |
+|---|---|
+| POPUP_HTML (clase `Modal`) | abre `#promptsModalHTML` con la imagen y/o el texto HTML del objeto |
+| PARCIAL_POPUP (`Modal_Popup`) | carga en el modal la vista parcial de `accion_persona` (una encuesta del módulo se abre como `CapturaParcial`) |
+| ENCUESTA DINAMICA | abre la encuesta (`IdEncuesta`) en su modal; **si la noticia tiene `IdVistaDestino`**, al guardar se cierra la captura y aparece esa vista (ej. Accesos rápidos › Mis Cantadas → tablero "Ventas cantadas") |
+| VISTA_PARCIAL (`Vista`) con `IdVistaDestino` | agrega la vista al final de la página; un segundo clic la enfoca; la vista bajo demanda tiene botón para cerrarla |
+| HIPERVINCULO / VACIO | el vínculo de la plantilla / nada |
+
+**Tablero de una encuesta** (`tipo_vista = 'TABLERO'`; capturas 3 a 9). Cada sección dice qué zona es con
+`tipo_seccion`; las zonas las llena `radar-tablero.js` con `/RadarInicio/Tablero` y además pintan las noticias de
+sus grupos (por ejemplo los botones "Historial ventas", "Rachas", "Citas"):
+
+1. `CONTEOS`: total, en el mes, en la semana y hoy (y la suma del primer campo numérico). Elegir uno reinicia el
+   flujo y limpia 3, 4 y 5.
+2. `PERIODO`: semana (la actual por omisión, nunca futura), **% de captura diaria** (días hábiles con captura) y
+   **racha** (días hábiles seguidos con o sin capturas).
+3. `FILTROS`: se arman de lo elegido en 1 con las columnas del grid de la encuesta: una opción por respuesta de
+   las preguntas de opciones (KPI, estatus…) y "≥ umbral" de las numéricas (`parametro_seccion = 'umbral=100000'`).
+   Si la persona tiene equipo, aquí están las pestañas **Mis capturas / Mi equipo** y la lista de ejecutivos.
+4. `GRID`: la consulta dinámica con las **columnas configuradas en el grid de la encuesta** (las sensibles se
+   enmascaran según el perfil, como en el módulo). En "Mi equipo" sin persona elegida es un renglón por ejecutivo
+   con capturas, semana, hoy, % de captura, "Captura semana Sí/No" y **Rachas**; al elegir uno se ven sus capturas.
+5. `DETALLE`: la encuesta para capturar (**Nueva**) o, al elegir un renglón propio, la misma encuesta con su campo
+   llave precargado para modificar la venta (se guarda como captura nueva y el grid muestra la última por llave).
+   Las capturas del equipo se ven en solo lectura. Al guardar se recalculan 1 a 4.
+
+El módulo de encuestas permite una sola captura abierta en la página: si hay dos tableros, la tiene el último que
+se usó y el otro muestra "Abrir la captura aquí".
+
+**En el portal.** Copiar los archivos nuevos (`Controllers/RadarInicioController.cs`, `Data/HomeRepositorio.cs`,
+`Models/Home/`, `Render/HomeRender.cs`, `Servicios/TableroServicio.cs`, `Views/RadarInicio/`,
+`Scripts/radar-portal/radar-home.js` y `radar-tablero.js`, `Content/radar-home.css`) y los bundles de
+`RadarEditorBundles.cs`, y registrar la ruta **antes** de la de RADAR (el portal ya tiene `RadarController`):
+
+```csharp
+routes.MapRoute("RadarHome", "radar/home", new { controller = "RadarInicio", action = "Home" });
+```
+
+**En el sitio de prueba** (`preparar-base.ps1` ya corre el 12 y `semilla-home.sql`; las encuestas "Ventas
+cantadas" y "Gestión de citas" con capturas de cinco semanas las crea el sitio al iniciar, `src\SemillaTableros.cs`):
+`http://localhost:5080/radar/home?u=DOM%5C99999999` (Gerente Plaza, con equipo en la sucursal Nuevo León). Al
+entrar: Indicadores, Menús generales (carruseles) y **Ejemplos de acciones** (una noticia por tipo de acción).
+Accesos rápidos abre los tableros: Mis Cantadas (encuesta y luego su tablero), Oportunidades, Gestión Citas.
+
 ## Contrato JSON de los controladores
 
 Todas las acciones de datos responden `{ Ok, Mensaje, Codigo, Datos }`. `Codigo = 50011`: la página la
@@ -503,6 +575,7 @@ token antifalsificación en el encabezado `RequestVerificationToken` (o en el ca
 | `Diseno` (P8) | `ResumenPublicacion`, `Publicar(confirmaPoblacion, idsCambios)`, `RevisarVersion` |
 | `Publicacion` | `Index`, `Indicadores`, `Cambios`, `Resumen`, `Publicar`, `Descartar`, `Historial` |
 | `Roles` | `Index`, `Catalogos`, `Lista`, `Guardar`, `Activar` |
+| `RadarInicio` | `Home` (/radar/home), `Vista(id)`, `Accion(id)`, `Tablero(IdVista, Semana, Kpi, Filtro, Modo, Ejecutivo)` |
 
 ## Probarlo en esta compu (sitio de prueba)
 
@@ -514,7 +587,7 @@ barra gris de arriba cambia entre administrador, staff, subdirector, gerente sin
 
 ```powershell
 cd Codigo\Pruebas\sitio
-.\preparar-base.ps1      # borra y vuelve a crear RADAR_PRUEBA con los EJEMPLO v16, 01-08, 11 y datos de prueba
+.\preparar-base.ps1      # borra y vuelve a crear RADAR_PRUEBA con los EJEMPLO v16, 01-08, 11, 12 y datos de prueba
 .\iniciar-sitio.ps1      # compila y levanta http://localhost:5080 (Q para detener)
 ```
 

@@ -80,7 +80,7 @@ Todos los archivos están en UTF-8 con firma (BOM) para que los acentos se vean 
 |---|---|
 | `/CapturasDinamicas/AdministradorParcial` | `_ListadoEncuestas` (listado de encuestas) |
 | `/CapturasDinamicas/EditorParcial/{id}` | `_Editor` (constructor completo). Opcional `?pestana=constructor\|configuracion\|preview\|resultados` |
-| `/CapturasDinamicas/CapturaParcial/{id}` | `_CapturaFormulario` (encuesta para responder) |
+| `/CapturasDinamicas/CapturaParcial/{id}` | `_CapturaFormulario` (encuesta para responder). Opcional `?llave=valor`: precarga el campo llave y busca su última captura (para modificarla) |
 | `/CapturasDinamicas/MisRespuestasParcial` | `_MisRespuestas` (encuestas que contestó el usuario) |
 | `/CapturasDinamicas/ConfiguracionGridParcial/{id}` | `_ConfiguracionGrid` (grid y datos sensibles). Para el botón «Volver» por AJAX define `CD.config.volverListado()`; para abrirla desde el listado por AJAX, `CD.config.abrirConfiguracionGrid(id)` |
 
@@ -340,6 +340,8 @@ en la base, se puede activar TDE o Always Encrypted de SQL Server sin cambiar el
   que ya no existan en la versión actual.
 - Con campo llave no aplica "una respuesta por usuario" y `CapturaDinamicaResultadosServicio` cuenta solo
   la última captura de cada valor.
+- `CapturaParcial/{id}?llave=valor` abre la captura con ese valor puesto y dispara la búsqueda (lo usa el tablero de
+  `/radar/home` para modificar una captura).
 
 ## 6. Base de datos
 
@@ -377,6 +379,10 @@ En RADAR una noticia con acción de tipo `ENCUESTA DINAMICA` guarda `IdEncuesta`
 `radar-encuesta.js` abre un modal y carga `CapturaParcial/{id}`. Las encuestas que se pueden elegir salen de
 `PORTAL.RADAR_VW_ENCUESTA` (última versión publicada y vigente). Detalle en `Codigo/LEEME.md`, sección
 "Encuestas · módulo Captura Dinámica".
+
+Al guardar una captura, `cd.captura.js` dispara en `document` el evento `cd:respuesta-guardada` con
+`{ IdEncuesta, IdRespuesta }`: la página `/radar/home` lo usa para cerrar el modal, mostrar la vista destino de la
+noticia y recalcular sus tableros (`Codigo/LEEME.md`, "Página del usuario /radar/home").
 
 ### Pendientes marcados con `TODO BD`
 

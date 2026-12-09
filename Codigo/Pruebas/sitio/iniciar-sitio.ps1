@@ -25,7 +25,7 @@ $iis = @('C:\Program Files\IIS Express\iisexpress.exe', 'C:\Program Files (x86)\
 if (-not $iis) { throw 'No se encontró IIS Express. Se instala con Visual Studio o desde https://www.microsoft.com/download/details.aspx?id=48264' }
 
 "== Copiando vistas, scripts y estilos de Codigo\MVC"
-foreach ($carpeta in 'Views\Diseno', 'Views\Permisos', 'Views\Cargas', 'Views\Noticias', 'Views\Publicacion', 'Views\Roles', 'Views\Estructuras', 'Views\CapturasDinamicas', 'Scripts', 'Content', 'CSS') {
+foreach ($carpeta in 'Views\Diseno', 'Views\Permisos', 'Views\Cargas', 'Views\Noticias', 'Views\Publicacion', 'Views\Roles', 'Views\Estructuras', 'Views\RadarInicio', 'Views\CapturasDinamicas', 'Scripts', 'Content', 'CSS') {
     $destino = Join-Path $web $carpeta
     if (Test-Path -LiteralPath $destino) { Remove-Item -LiteralPath $destino -Recurse -Force -Confirm:$false }
 }
@@ -36,6 +36,7 @@ Copy-Item (Join-Path $mvc 'Views\Noticias') (Join-Path $web 'Views\Noticias') -R
 Copy-Item (Join-Path $mvc 'Views\Publicacion') (Join-Path $web 'Views\Publicacion') -Recurse
 Copy-Item (Join-Path $mvc 'Views\Roles') (Join-Path $web 'Views\Roles') -Recurse
 Copy-Item (Join-Path $mvc 'Views\Estructuras') (Join-Path $web 'Views\Estructuras') -Recurse
+Copy-Item (Join-Path $mvc 'Views\RadarInicio') (Join-Path $web 'Views\RadarInicio') -Recurse
 Copy-Item (Join-Path $mvc 'Views\Shared\*.cshtml') (Join-Path $web 'Views\Shared') -Force
 Copy-Item (Join-Path $mvc 'Scripts') (Join-Path $web 'Scripts') -Recurse
 Copy-Item (Join-Path $mvc 'Content') (Join-Path $web 'Content') -Recurse
@@ -73,6 +74,7 @@ $url = "http://localhost:$Puerto"
 "  Staff de contenidos:      $url/Noticias?u=ana_staff"
 "  Gestor de grupos:         $url/Noticias?u=gestor_kpis"
 "  Portal como Sofía (staff): $url/Portal?u=DOM%5C44444444"
+"  Página del usuario (vistas y tableros): $url/radar/home?u=DOM%5C99999999"
 "  La barra gris de arriba del sitio cambia de usuario simulado."
 ''
 if (-not $SinNavegador) {

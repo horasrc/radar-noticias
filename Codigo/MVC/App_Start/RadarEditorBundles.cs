@@ -88,6 +88,13 @@ namespace Radar
             // Página final (RadarController) y contenido de la vista previa
             bundles.Add(new StyleBundle("~/Content/radar-pagina").Include(
                 "~/Content/radar-pagina.css"));
+
+            // Página del usuario /radar/home: vistas, carruseles, acciones de las noticias y tableros de encuestas
+            bundles.Add(new ScriptBundle("~/bundles/radar-home").Include(
+                "~/Scripts/radar-portal/radar-home.js",
+                "~/Scripts/radar-portal/radar-tablero.js"));
+            bundles.Add(new StyleBundle("~/Content/radar-home").Include(
+                "~/Content/radar-home.css"));
         }
     }
 }

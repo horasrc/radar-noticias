@@ -12,11 +12,14 @@ namespace SitioPrueba
         protected void Application_Start()
         {
             RouteTable.Routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            // Página del usuario (Requisitos_Radar): /radar/home
+            RouteTable.Routes.MapRoute("RadarHome", "radar/home", new { controller = "RadarInicio", action = "Home" });
             RouteTable.Routes.MapRoute("Default", "{controller}/{action}/{id}",
                 new { controller = "Diseno", action = "Index", id = UrlParameter.Optional });
             Radar.RadarEditorBundles.Registrar(BundleTable.Bundles);
             GlobalFilters.Filters.Add(new Radar.Filters.RadarSoloLecturaEnEmulacionAttribute());
             BundleTable.EnableOptimizations = true;   // minifica como en producción (WebGrease = ES5)
+            SemillaTableros.Asegurar();               // solo prueba: encuestas de los tableros de /radar/home
         }
 
         /// <summary>Autenticación simulada: ?u=nombre cambia de administrador (cookie).</summary>
