@@ -12,6 +12,7 @@ namespace Radar
         public static void Registrar(BundleCollection bundles)
         {
             bundles.Add(new ScriptBundle("~/bundles/radar-editor").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/03-estado.js",
@@ -27,6 +28,7 @@ namespace Radar
 
             // P7 · Administrador de noticias
             bundles.Add(new ScriptBundle("~/bundles/radar-noticias").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/12-noticias-comun.js",
@@ -37,6 +39,7 @@ namespace Radar
 
             // P8 · Publicación de contenido y roles
             bundles.Add(new ScriptBundle("~/bundles/radar-publicacion").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/17-publicacion-comun.js",
@@ -44,18 +47,21 @@ namespace Radar
                 "~/Scripts/radar-editor/19-shell.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/radar-roles").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/19-shell.js",
                 "~/Scripts/radar-editor/20-roles.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/radar-estructuras").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/19-shell.js",
                 "~/Scripts/radar-editor/21-estructuras.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/radar-paginas").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/09-vista-previa.js",
@@ -64,12 +70,14 @@ namespace Radar
 
             // Sección 10: P5 (permisos de emulación) y P6 (carga de plantilla)
             bundles.Add(new ScriptBundle("~/bundles/radar-permisos").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/10-permisos.js",
                 "~/Scripts/radar-editor/19-shell.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/radar-cargas").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",
                 "~/Scripts/radar-editor/02-api.js",
                 "~/Scripts/radar-editor/11-cargas.js",
@@ -77,6 +85,7 @@ namespace Radar
 
             // Encabezado del portal: Estructura, "Ver como" y franja de emulación (10.3, 10.4)
             bundles.Add(new ScriptBundle("~/bundles/radar-portal").Include(
+                "~/Scripts/radar-portal/radar-menu.js",
                 "~/Scripts/radar-portal/radar-portal.js",
                 "~/Scripts/radar-portal/radar-encuesta.js"));   // encuestas del módulo Captura Dinámica en la página final
             bundles.Add(new StyleBundle("~/Content/radar-portal").Include(

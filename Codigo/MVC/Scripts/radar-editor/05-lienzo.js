@@ -112,7 +112,7 @@
             if (!e.soloLectura) {
                 menu =
                     '<div class="dropdown">' +
-                    '  <button type="button" class="btn btn-sm re-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Acciones del bloque">' +
+                    '  <button type="button" class="btn btn-sm re-menu-btn" data-ra-toggle="dropdown" aria-expanded="false" aria-label="Acciones del bloque">' +
                     '    <i class="bi bi-three-dots-vertical"></i></button>' +
                     '  <ul class="dropdown-menu dropdown-menu-end">' +
                     (e.puedeAbrirse(b) ? '<li><a class="dropdown-item re-menu-accion" href="#" data-accion="abrir"><i class="bi bi-box-arrow-in-down-right me-2"></i>' + T.abrirLienzo + '</a></li>' : '') +

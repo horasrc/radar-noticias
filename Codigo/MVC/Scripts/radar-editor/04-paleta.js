@@ -63,7 +63,7 @@
                 html +=
                     '<div class="accordion-item">' +
                     '  <h2 class="accordion-header" id="reCab' + g.id + '">' +
-                    '    <button class="accordion-button' + (g.abierto ? '' : ' collapsed') + '" type="button" data-bs-toggle="collapse"' +
+                    '    <button class="accordion-button' + (g.abierto ? '' : ' collapsed') + '" type="button" data-ra-toggle="collapse"' +
                     '            data-bs-target="#reCol' + g.id + '" aria-expanded="' + g.abierto + '" aria-controls="reCol' + g.id + '">' +
                     U.escapar(g.titulo) + ' <span class="badge rounded-pill text-bg-light ms-2 re-paleta-cuenta" data-nivel="' + g.nivel + '"></span>' +
                     '    </button>' +

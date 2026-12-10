@@ -57,6 +57,7 @@ Codigo/
       10-permisos.js                  P5
       11-cargas.js                    P6
       paginas.js                      P1
+    Scripts/radar-portal/radar-menu.js     menús, acordeón, panel y modal con data-ra-toggle (va en todos los bundles; ver Decisiones)
     Scripts/radar-portal/radar-portal.js   encabezado del portal (independiente del editor)
     Scripts/radar-portal/radar-encuesta.js abre en un modal la encuesta de una noticia ENCUESTA DINAMICA
     Scripts/radar-portal/radar-home.js     /radar/home: carruseles, acciones de las noticias y vistas bajo demanda
@@ -716,6 +717,13 @@ Después, `.\iniciar-sitio.ps1`.
 
 ## Decisiones tomadas al codificar (revisar)
 
+- **Menús sin el data-API de Bootstrap.** El layout del portal (`_LayoutRadar2026`) carga
+  `~/Scripts/bootstrap.js` 5.2.3 **sin Popper**, y con `data-bs-toggle="dropdown"` el menú no abre (por ejemplo
+  "Elegir" icono o la paleta de colores en Noticias); en otros layouts Bootstrap se carga dos veces y cada copia
+  atiende el clic. Arreglo de raíz en el portal: cambiar ese script por `~/Scripts/bootstrap.bundle.min.js`. RADAR usa `data-ra-toggle` (dropdown, collapse,
+  offcanvas y modal), que atiende `Scripts/radar-portal/radar-menu.js` (`RadarMenu.abrir/cerrar`) y dispara los mismos
+  eventos `show.bs.dropdown`... Funciona con o sin Popper y con una o dos copias de Bootstrap. Las pestañas y `data-bs-dismiss`
+  siguen con Bootstrap (repetirlos no hace daño). En código nuevo de RADAR no uses `data-bs-toggle="dropdown"`.
 Editor y render (pasos 2–9):
 
 1. **RN-05 según el mock.** La raíz acepta Vistas y Secciones; una Vista puede ir dentro de otra; una

@@ -311,7 +311,7 @@ var RadarNoticias = window.RadarNoticias || {};
                 '<div class="input-group input-group-sm rn-icono dropdown">' +
                 '  <span class="input-group-text rn-icono-muestra"><i class="bi bi-question-square text-secondary"></i></span>' +
                 '  <input id="' + id + '" class="form-control" data-campo="' + campo + '" data-tipo="icono" maxlength="' + (op.max || 50) + '" placeholder="Sin icono" data-etiqueta="' + U.escapar(etiqueta) + '" autocomplete="off">' +
-                '  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Elegir</button>' +
+                '  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-ra-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Elegir</button>' +
                 '  <div class="dropdown-menu dropdown-menu-end p-2 rn-icono-menu">' +
                 '    <input type="search" class="form-control form-control-sm mb-2 rn-icono-buscar" placeholder="Buscar icono…" aria-label="Buscar icono">' +
                 '    <div class="rn-icono-grid"></div>' +
@@ -329,7 +329,7 @@ var RadarNoticias = window.RadarNoticias || {};
                 '<div class="input-group input-group-sm rn-color dropdown">' +
                 '  <input type="color" class="form-control form-control-color rn-color-nativo" value="#ffffff" aria-label="Elegir ' + U.escapar(etiqueta.toLowerCase()) + '">' +
                 '  <input id="' + id + '" class="form-control" data-campo="' + campo + '" data-tipo="color" maxlength="20" placeholder="Sin color" data-etiqueta="' + U.escapar(etiqueta) + '" autocomplete="off">' +
-                '  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Colores del catálogo"><i class="bi bi-palette"></i></button>' +
+                '  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-ra-toggle="dropdown" aria-expanded="false" title="Colores del catálogo"><i class="bi bi-palette"></i></button>' +
                 '  <div class="dropdown-menu dropdown-menu-end p-2 rn-color-menu"></div>' +
                 '  <div class="invalid-feedback"></div>' +
                 '</div></div>';
@@ -391,8 +391,7 @@ var RadarNoticias = window.RadarNoticias || {};
             $d.on('click', '.rn-icono-op', function () {
                 var $g = $(this).closest('.rn-icono'), $i = $g.find('[data-campo]');
                 $i.val($(this).attr('data-valor')).trigger('input').trigger('change');
-                var dd = bootstrap.Dropdown.getInstance($g.find('[data-bs-toggle="dropdown"]')[0]);
-                if (dd) { dd.hide(); }
+                RadarMenu.cerrar($g.find('[data-ra-toggle="dropdown"]')[0]);
             });
             $d.on('input change', '.rn-icono [data-campo]', function () { RN.ui.refrescarIcono($(this)); });
 

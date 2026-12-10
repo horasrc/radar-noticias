@@ -48,7 +48,7 @@
     @if (estructuras != null && estructuras.Count > 1)
     {
         <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-ra-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-diagram-3 me-1"></i>@(actual != null ? actual.NombreEstructura : "Estructura")
             </button>
             <ul class="dropdown-menu">
@@ -69,7 +69,7 @@
     @if (Model.PuedeEmular)
     {
         <div class="dropdown radar-ver-como">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-ra-toggle="dropdown"
                     data-bs-auto-close="outside" aria-expanded="false" data-radar-ver-como-boton>
                 <i class="bi bi-person me-1"></i>Ver como
             </button>

@@ -60,8 +60,8 @@
                     $buscar.trigger('focus');
                 });
                 // D8: el staff entra con el selector abierto
-                if ($r.attr('data-radar-abrir-ver-como') === 'true' && window.bootstrap) {
-                    bootstrap.Dropdown.getOrCreateInstance($r.find('[data-radar-ver-como-boton]')[0]).show();
+                if ($r.attr('data-radar-abrir-ver-como') === 'true' && window.RadarMenu) {
+                    RadarMenu.abrir($r.find('[data-radar-ver-como-boton]')[0]);
                 }
             }
 
