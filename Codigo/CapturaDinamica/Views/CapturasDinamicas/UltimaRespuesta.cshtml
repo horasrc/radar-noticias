@@ -1,0 +1,15 @@
+﻿@*
+    =====================================================================
+    MÓDULO CAPTURA DINÁMICA - Última respuesta del usuario (página completa)
+    URL: /CapturasDinamicas/UltimaRespuesta/{id}
+         {id} = encuesta (opcional). Sin id: la última de cualquier encuesta.
+    El contenido está en la parcial _UltimaRespuesta, que también se puede
+    cargar por AJAX con /CapturasDinamicas/UltimaRespuestaParcial/{id}.
+    =====================================================================
+*@
+@{
+    ViewBag.Title = "Mi última respuesta";
+    Layout = "~/Views/Shared/_LayoutRadar2026.cshtml";
+}
+
+@Html.Partial("_UltimaRespuesta")

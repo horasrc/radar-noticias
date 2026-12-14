@@ -134,6 +134,23 @@ namespace Solution_Radar.Controllers
         }
 
         /// <summary>
+        /// Última encuesta contestada por el usuario, en solo lectura (página completa).
+        /// id (opcional): la última respuesta a esa encuesta; sin id, la última de cualquier encuesta.
+        /// </summary>
+        public ActionResult UltimaRespuesta(int? id)
+        {
+            ViewBag.IdEncuesta = id ?? 0;
+            return View();
+        }
+
+        /// <summary>Última respuesta sin layout (para cargarla por AJAX).</summary>
+        public ActionResult UltimaRespuestaParcial(int? id)
+        {
+            ViewBag.IdEncuesta = id ?? 0;
+            return PartialView("_UltimaRespuesta");
+        }
+
+        /// <summary>
         /// Captura sin layout (para cargarla por AJAX). llave (opcional): valor del campo llave con el que se abre;
         /// se busca su última captura para editarla (ej. el folio elegido en el grid de un tablero de RADAR).
         /// </summary>

@@ -1,0 +1,22 @@
+﻿@*
+    Vista parcial: última encuesta contestada por el usuario del Token, en solo lectura.
+    Requiere ViewBag.IdEncuesta (0 = la última de cualquier encuesta). Incluye su CSS y sus scripts.
+    Usa el mismo detalle que "Mis respuestas"; el enlace "< Mis respuestas" muestra la lista completa.
+    Se puede cargar por AJAX: $('#contenedor').load('/CapturasDinamicas/UltimaRespuestaParcial/4');
+*@
+<link href="@Url.Content("~/CSS/Page2026/CapturasDinamicas/CapturasDinamicas.css")?v=1.6.1" rel="stylesheet" />
+
+<div class="cd-modulo" id="cdMisRespuestas">
+    <div id="cdMisContenido" style="max-width:1100px;margin:0 auto"></div>
+</div>
+
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.renderer.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.misrespuestas.js")?v=1.6.2"></script>
+<script>
+    CD.config.urls.listarMisRespuestas = '@Url.Action("ListarMisRespuestas", "CapturasDinamicas")';
+    CD.config.urls.obtenerMiRespuesta = '@Url.Action("ObtenerMiRespuesta", "CapturasDinamicas")';
+    CD.config.urls.captura = '@Url.Action("Captura", "CapturasDinamicas", new { id = "" })';
+    jQuery(function () { CD.MisRespuestas.ultima({ idEncuesta: @ViewBag.IdEncuesta }); });
+</script>

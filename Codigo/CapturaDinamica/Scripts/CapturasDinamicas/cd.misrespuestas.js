@@ -6,8 +6,13 @@
    contestó (según su NumEmpleado del objeto Token) y puede abrir cada
    respuesta en modo solo lectura.
 
+   Modo "Última respuesta" (parcial _UltimaRespuesta):
+     CD.MisRespuestas.ultima({ idEncuesta: 4 }) abre directo la última
+     respuesta del usuario a la encuesta 4 (idEncuesta 0 = la última de
+     cualquier encuesta). "< Mis respuestas" muestra la lista completa.
+
    Navegación opcional (portal que carga todo por AJAX):
-     CD.config.abrirCaptura(idEncuesta)  -> "Responder de nuevo"
+     CD.config.abrirCaptura(idEncuesta)  -> "Responder de nuevo" / "Responder"
    Si no está definida, se navega a /CapturasDinamicas/Captura/{id}.
    ===================================================================== */
 
@@ -23,6 +28,37 @@
     function init() {
         enlazarEventos();
         cargar();
+    }
+
+    // Abre directo la última respuesta del usuario (la lista llega de la más reciente a la más antigua)
+    function ultima(cfg) {
+        var idEncuesta = (cfg && cfg.idEncuesta) || 0;
+        enlazarEventos();
+        ui.cargando(contenedor(), 'Cargando tu última respuesta...');
+        CD.api.listarMisRespuestas()
+            .done(function (datos) {
+                lista = datos || [];
+                for (var i = 0; i < lista.length; i++) {
+                    if (!idEncuesta || lista[i].IdEncuesta === idEncuesta) {
+                        verDetalle(lista[i].IdRespuesta);
+                        return;
+                    }
+                }
+                sinRespuesta(idEncuesta);
+            })
+            .fail(function (msg) {
+                contenedor().html('<div class="cd-card"><div class="cd-card-body text-cd-red">' + util.esc(msg) + '</div></div>');
+            });
+    }
+
+    function sinRespuesta(idEncuesta) {
+        contenedor().html('<div class="cd-card"><div class="cd-vacio"><i class="bi bi-journal-x"></i>' +
+            (idEncuesta ? 'Aún no has contestado esta encuesta.' : 'Aún no has contestado ninguna encuesta.') +
+            (idEncuesta
+                ? '<div class="mt-3"><button type="button" class="btn btn-sm btn-cd-rojo" data-cd-responder="' + idEncuesta + '">' +
+                  '<i class="bi bi-pencil-square me-1"></i>Responder</button></div>'
+                : '') +
+            '</div></div>');
     }
 
     function contenedor() { return $('#cdMisContenido'); }
@@ -171,6 +207,6 @@
         });
     }
 
-    CD.MisRespuestas = { init: init, recargar: cargar };
+    CD.MisRespuestas = { init: init, ultima: ultima, recargar: cargar };
 
 })(window.CD);

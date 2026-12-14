@@ -22,7 +22,7 @@ Solution_Radar
 │       ├── Script_CapturaDinamica.sql       (tablas portal.capturadinamica_*; se ejecuta en SSMS, no se copia)
 │       └── ModeloEntidadRelacion.md         (diagrama entidad-relación; documentación, no se copia)
 ├── Views
-│   └── CapturasDinamicas                    (16 archivos: copiar TODOS)
+│   └── CapturasDinamicas                    (18 archivos: copiar TODOS)
 │       ├── Administrador.cshtml             vista principal: listado de encuestas
 │       ├── _ListadoEncuestas.cshtml           parcial que usa Administrador
 │       ├── Editor.cshtml                    vista principal: constructor (solo incluye _Editor con el layout)
@@ -37,6 +37,8 @@ Solution_Radar
 │       ├── _CapturaFormulario.cshtml          parcial que usa Captura
 │       ├── MisRespuestas.cshtml             vista principal: encuestas que contestó el usuario
 │       ├── _MisRespuestas.cshtml              parcial que usa MisRespuestas (lista + detalle en solo lectura)
+│       ├── UltimaRespuesta.cshtml           vista principal: última encuesta que contestó el usuario
+│       ├── _UltimaRespuesta.cshtml            parcial que usa UltimaRespuesta (detalle en solo lectura)
 │       ├── ConfiguracionGrid.cshtml         vista principal: grid y datos sensibles de una encuesta
 │       └── _ConfiguracionGrid.cshtml          parcial que usa ConfiguracionGrid
 ├── CSS
@@ -72,6 +74,7 @@ Todos los archivos están en UTF-8 con firma (BOM) para que los acentos se vean 
 | Constructor | `/CapturasDinamicas/Editor/{id}` (`#resultados` abre resultados) |
 | Captura (usuario final) | `/CapturasDinamicas/Captura/{id}` |
 | Mis respuestas (usuario final) | `/CapturasDinamicas/MisRespuestas` |
+| Última respuesta (usuario final) | `/CapturasDinamicas/UltimaRespuesta/{id}` (`{id}` opcional: sin él, la última de cualquier encuesta) |
 | Grid y datos sensibles (administrador) | `/CapturasDinamicas/ConfiguracionGrid/{id}` |
 
 ### Vistas parciales (sin layout, para cargarlas por AJAX)
@@ -82,6 +85,7 @@ Todos los archivos están en UTF-8 con firma (BOM) para que los acentos se vean 
 | `/CapturasDinamicas/EditorParcial/{id}` | `_Editor` (constructor completo). Opcional `?pestana=constructor\|configuracion\|preview\|resultados` |
 | `/CapturasDinamicas/CapturaParcial/{id}` | `_CapturaFormulario` (encuesta para responder). Opcional `?llave=valor`: precarga el campo llave y busca su última captura (para modificarla) |
 | `/CapturasDinamicas/MisRespuestasParcial` | `_MisRespuestas` (encuestas que contestó el usuario) |
+| `/CapturasDinamicas/UltimaRespuestaParcial/{id}` | `_UltimaRespuesta` (última respuesta del usuario a la encuesta `{id}`, en solo lectura; sin `{id}`, la última de cualquier encuesta) |
 | `/CapturasDinamicas/ConfiguracionGridParcial/{id}` | `_ConfiguracionGrid` (grid y datos sensibles). Para el botón «Volver» por AJAX define `CD.config.volverListado()`; para abrirla desde el listado por AJAX, `CD.config.abrirConfiguracionGrid(id)` |
 
 Cada parcial trae su `<link>` de CSS y sus `<script>`, y se puede cargar varias veces: los eventos usan
@@ -109,6 +113,7 @@ Un enlace en el menú del portal; la página ya trae el layout:
 <a href="@Url.Action("Administrador", "CapturasDinamicas")">Captura dinámica</a>                 <!-- administrador -->
 <a href="@Url.Action("Captura", "CapturasDinamicas", new { id = 4 })">Seguimiento de visitas</a>  <!-- ejecutivos -->
 <a href="@Url.Action("MisRespuestas", "CapturasDinamicas")">Mis respuestas</a>                   <!-- ejecutivos -->
+<a href="@Url.Action("UltimaRespuesta", "CapturasDinamicas", new { id = 4 })">Mi última visita</a> <!-- ejecutivos -->
 ```
 
 ### Opción B: cargarlo por AJAX dentro de una pantalla del portal
@@ -263,6 +268,18 @@ Reglas importantes:
   (objeto `Token`), igual que en el resto del módulo; si el portal tiene el usuario en sesión del servidor,
   úsenlo en `LeerUsuario` del controller.
 - No requiere cambios en las tablas. En encuestas anónimas el usuario sí ve su propia respuesta.
+
+### Última respuesta
+- `/CapturasDinamicas/UltimaRespuesta/{id}` abre directo, en **solo lectura**, la respuesta más reciente del
+  usuario del `Token` a la encuesta `{id}`, con el mismo encabezado y diseño que **Ver** de Mis respuestas.
+  Sin `{id}` muestra la última encuesta que contestó, sea cual sea.
+- Con **campo llave** es la última captura que hizo el usuario, de cualquier valor de la llave.
+- Si no ha contestado, dice "Aún no has contestado esta encuesta" con el botón **Responder** (usa
+  `CD.config.abrirCaptura(idEncuesta)` si existe; si no, navega a `Captura/{id}`).
+- **Responder de nuevo** aparece igual que en Mis respuestas, y **< Mis respuestas** muestra la lista completa.
+- Por AJAX: `cdCargar('@Url.Action("UltimaRespuestaParcial", "CapturasDinamicas")/4')`.
+- Usa los mismos endpoints (`ListarMisRespuestas` + `ObtenerMiRespuesta`) y `CD.MisRespuestas.ultima({ idEncuesta })`
+  de `cd.misrespuestas.js`; no requiere cambios en las tablas.
 
 ### Grid y datos sensibles (configuración posterior a crear la encuesta)
 Se configura en una **pantalla aparte** (botón con ícono de tabla en el listado → `ConfiguracionGrid/{id}`),
