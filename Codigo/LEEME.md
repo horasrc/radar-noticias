@@ -29,6 +29,7 @@ Codigo/
     13_RADAR_home_configurar.sql      /radar/home en tu portal: vistas de inicio, carruseles, anchos, tableros y vista destino (revisa con @aplicar = 0)
     14_RADAR_home_ejemplos.sql        /radar/home en un portal de PRUEBA: encuestas con capturas, tableros y noticias de ejemplo (revisa con @aplicar = 0)
     15_RADAR_sp_administrador_portal.sql  SP RADAR_SP_GET_ADMINISTRADOR_PORTAL: página, vistas, secciones y grupos de noticias que ve un usuario, con cuántas noticias tiene en cada grupo
+    16_RADAR_home_consulta.sql        /radar/home: secciones CONSULTA (lista de una consulta de RADAR_TC_CONSULTA, noticias GRID_DINAMICO) y ENCUESTA (captura del renglón) + SP RADAR_SP_HOME_CONSULTA
     RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11 y 12); se arma con armar_produccion.ps1, no editar a mano
     armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
@@ -531,6 +532,7 @@ alcance de su puesto, script 11). Las noticias se leen con el mismo `RADAR_SP_GE
 | PARCIAL_POPUP (`Modal_Popup`) | carga en el modal la vista parcial de `accion_persona` (una encuesta del módulo se abre como `CapturaParcial`) |
 | ENCUESTA DINAMICA | abre la encuesta (`IdEncuesta`) en su modal; **si la noticia tiene `IdVistaDestino`**, al guardar se cierra la captura y aparece esa vista (ej. Accesos rápidos › Mis Cantadas → tablero "Ventas cantadas") |
 | VISTA_PARCIAL (`Vista`) con `IdVistaDestino` | agrega la vista al final de la página; un segundo clic la enfoca; la vista bajo demanda tiene botón para cerrarla |
+| GRID_DINAMICO | ejecuta la consulta de la noticia (`id_consulta`) y la muestra en la sección `CONSULTA` de su vista destino o, sin vista destino, de la vista donde está la noticia (script 16, ver abajo) |
 | HIPERVINCULO / VACIO | el vínculo de la plantilla / nada |
 
 **Tablero de una encuesta** (`tipo_vista = 'TABLERO'`; capturas 3 a 9). Cada sección dice qué zona es con
@@ -554,11 +556,53 @@ sus grupos (por ejemplo los botones "Historial ventas", "Rachas", "Citas"):
 El módulo de encuestas permite una sola captura abierta en la página: si hay dos tableros, la tiene el último que
 se usó y el otro muestra "Abrir la captura aquí".
 
+**Lista de una consulta + encuesta** (`SQL\16_RADAR_home_consulta.sql`; en cualquier vista, no solo tableros).
+Para datos que **no** son capturas de la encuesta (prospectos, clientes, cartera de otra tabla). Ejemplo: Mi Avance
+→ tarjetas "Prospectos del mes", "Prospectos última semana"… → pestañas "Todas (7) | Clientes (3)…" → lista con
+lápiz → la encuesta a la derecha con el número de cliente ya puesto.
+
+- Sección `CONSULTA`: la lista. Sale de una consulta de `RADAR_TC_CONSULTA` (`detalle_consulta`): al abrir la vista,
+  la del parámetro `consulta=N`; al dar clic en una noticia **GRID_DINAMICO** (tarjeta o pestaña), la `id_consulta`
+  de esa noticia. La noticia elegida queda marcada.
+- Sección `ENCUESTA`: donde se abre la encuesta del renglón (acomódala con `fila`/`columna`/`ancho_col`, por ejemplo
+  lista con ancho 8 y encuesta con ancho 4 en la misma fila). Si la vista no la tiene, la encuesta se abre en un modal.
+- Parámetro de la sección `CONSULTA` (`parametro_seccion`, separado por `;`):
+
+  | Clave | Qué hace |
+  |---|---|
+  | `consulta=8` | consulta que se ejecuta al abrir la vista (opcional; sin ella dice "Elige una opción") |
+  | `encuesta=4` | encuesta que abre el lápiz |
+  | `llave=NoCliente` | columna cuyo valor se pone en el **campo llave** de la encuesta (si ya tiene captura, carga la última para actualizarla) |
+  | `titulo=Cliente` | columna que se muestra como título de la captura |
+  | `pestanas=Tipo` | arma las pestañas "Todas (n) \| valor (n)" con esa columna (opcional) |
+  | `html=Combinada,val1` | columnas que traen HTML y se pintan tal cual (las demás se pintan como texto) |
+  | `ocultar=NoticiaID,Contenedor` | columnas que no se muestran (también las que empiezan con `_`) |
+
+- La consulta puede usar `@registro` (o `@numEmpleado`), `@cvePuesto`, `@cencos`, `@origenID`, `@estructuraID`,
+  `@idNoticia` y `@idSeccion`. Se ejecuta **en solo lectura** (la aplicación deshace cualquier cambio) y muestra hasta
+  1,000 renglones. Si falla, la persona ve "No se pudo obtener la lista (consulta #N)" y el detalle queda en el log.
+- Al guardar la captura, la lista se vuelve a leer (conserva pestaña, búsqueda y renglón): si la consulta junta las
+  capturas de la encuesta (por ejemplo una columna "Última visita"), se ve al momento.
+
+Configurarlo (después del 16):
+
+```sql
+-- La lista y la encuesta, lado a lado (# de tu vista y de tus secciones)
+UPDATE PORTAL.RADAR_TC_SECCION SET tipo_seccion = 'CONSULTA', fila = 2, columna = 1, ancho_col = 8, ancho_col_md = 12,
+       parametro_seccion = N'consulta=8; encuesta=4; llave=NoCliente; titulo=Cliente; pestanas=Tipo'
+ WHERE id_seccion = 7;
+-- (una sección nueva o una existente de la misma vista)
+UPDATE PORTAL.RADAR_TC_SECCION SET tipo_seccion = 'ENCUESTA', fila = 2, columna = 2, ancho_col = 4, ancho_col_md = 12
+ WHERE id_seccion = 9;
+-- Las tarjetas / pestañas: acción GRID_DINAMICO y su consulta
+UPDATE PORTAL.RADAR_TC_NOTICIA SET id_objeto = 26, id_consulta = 8 WHERE id_noticia = 21;
+```
+
 **Configurarlo en el portal.** Después del 12, llena la sección "TU CONFIGURACIÓN" de `SQL\13_RADAR_home_configurar.sql` con los # de tus vistas, grupos y noticias y los nombres de tus encuestas, y ejecútalo: con `@aplicar = 0` solo valida y muestra cómo quedaría; con `@aplicar = 1` guarda. No uses `semilla-home.sql` en el portal (es del sitio de prueba). Para ver en un portal de prueba los mismos ejemplos del sitio de prueba, ejecuta `14_RADAR_home_ejemplos.sql` indicando el # de una noticia que la persona ya ve (copia de ella su persona, puesto, cencos y origen) y copia `Content/radar-home-ejemplo.svg` (la imagen del ejemplo "Modal imagen").
 
 **En el portal.** Copiar los archivos nuevos (`Controllers/RadarInicioController.cs`, `Data/HomeRepositorio.cs`,
 `Models/Home/`, `Render/HomeRender.cs`, `Servicios/TableroServicio.cs`, `Views/RadarInicio/`,
-`Scripts/radar-portal/radar-home.js` y `radar-tablero.js`, `Content/radar-home.css`) y los bundles de
+`Scripts/radar-portal/radar-home.js`, `radar-tablero.js` y `radar-consulta.js`, `radar-encuesta.js`, `Content/radar-home.css`) y los bundles de
 `RadarEditorBundles.cs`, y registrar la ruta **antes** de la de RADAR (el portal ya tiene `RadarController`):
 
 ```csharp
@@ -570,6 +614,9 @@ cantadas" y "Gestión de citas" con capturas de cinco semanas las crea el sitio 
 `http://localhost:5080/radar/home?u=DOM%5C99999999` (Gerente Plaza, con equipo en la sucursal Nuevo León). Al
 entrar: Indicadores, Menús generales (carruseles) y **Ejemplos de acciones** (una noticia por tipo de acción).
 Accesos rápidos abre los tableros: Mis Cantadas (encuesta y luego su tablero), Oportunidades, Gestión Citas.
+**Mi Avance** abre la lista de una consulta (`semilla-consulta.sql`; si al preparar la base la encuesta aún no existía, vuélvelo a ejecutar después de iniciar el sitio): las
+tarjetas cargan prospectos de `PORTAL.RADAR_EJEMPLO_PROSPECTO` (tabla solo del sitio de prueba), con pestañas por
+tipo, y el lápiz abre "Seguimiento de visitas a clientes" a la derecha.
 
 ## Contrato JSON de los controladores
 

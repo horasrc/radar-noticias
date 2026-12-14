@@ -229,3 +229,21 @@
 /* La captura del módulo dentro de una columna angosta */
 .rh-seccion-detalle .cd-modulo { font-size: .9rem; }
 .rh-seccion-detalle #cdCapturaContenido { max-width: none !important; }
+
+/* ==========================================================================
+   Secciones CONSULTA y ENCUESTA (script 16): lista de una consulta y su captura
+   ========================================================================== */
+.rh-seccion-consulta, .rh-seccion-encuesta { background: var(--rh-fondo, #fff); border-color: var(--rh-borde, var(--rh-linea)); }
+.rc-total { font-weight: 400; color: var(--rh-gris); font-size: .78rem; }
+.rc-pestanas { margin-bottom: .5rem; }
+.rc-buscar { position: relative; max-width: 280px; margin-bottom: .5rem; }
+.rc-buscar i { position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); color: var(--rh-gris); font-size: .8rem; pointer-events: none; }
+.rc-buscar input { padding-left: 1.75rem; }
+.rc-tabla tbody tr.rc-sin-accion { cursor: default; }
+.rc-col-lapiz { width: 1%; white-space: nowrap; }
+.rc-lapiz { color: var(--rh-rojo); border: 1px solid transparent; padding: .1rem .4rem; line-height: 1.2; }
+.rc-lapiz:hover, .rc-lapiz:focus-visible { border-color: var(--rh-rojo); background: #fff; color: var(--rh-rojo); }
+/* La noticia (tarjeta o pestaña) cuya lista se está viendo */
+.rc-noticia-activa { outline: 2px solid var(--rh-rojo); outline-offset: 1px; border-radius: 6px; }
+.rh-seccion-encuesta .cd-modulo { font-size: .9rem; }
+.rh-seccion-encuesta #cdCapturaContenido { max-width: none !important; }

@@ -8,7 +8,8 @@
 #   3. 10_RADAR_pruebas_plantilla.sql: deja una plantilla de ejemplo, la cartera del BDM
 #      y reglas de emulación (staff, subdirector "solo su línea", analista por 7 días).
 #   4. semilla.sql: la página "Portal Sucursal" del mock, publicada.
-#   5. semilla-roles.sql, semilla-requisito1.sql y semilla-home.sql (página /radar/home).
+#   5. semilla-roles.sql, semilla-requisito1.sql, semilla-home.sql (página /radar/home) y
+#      semilla-consulta.sql (Mi Avance: lista de una consulta y su encuesta, script 16).
 #
 # Uso (PowerShell):  .\preparar-base.ps1        (pide confirmación)
 #                    .\preparar-base.ps1 -Si    (sin preguntar)
@@ -73,10 +74,11 @@ foreach ($n in 'noticias', 'procesos', 'noticias_d', 'procesos_d') {
 # Antes del 07: la vista RADAR_VW_ENCUESTA lee las encuestas del módulo si sus tablas ya existen
 Invoke-Sql (Join-Path $aqui '..\..\CapturaDinamica\DataAccess\CapturasDinamicas\Script_CapturaDinamica.sql')
 
-"== Editor, sección 10 y administrador de noticias (Codigo\SQL 00-08, 11 y 12)"
+"== Editor, sección 10 y administrador de noticias (Codigo\SQL 00-08, 11, 12 y 16)"
 foreach ($f in '00_RADAR_catalogos_iconos_colores', '01_RADAR_editor_tablas', '02_RADAR_editor_datos', '03_RADAR_plantilla_tablas',
                '04_RADAR_editor_sp', '05_RADAR_plantilla_sp', '06_RADAR_noticias_estructura',
-               '07_RADAR_admin_noticias', '08_RADAR_publicacion_roles', '11_RADAR_estructuras_puestos', '12_RADAR_home_tablero') {
+               '07_RADAR_admin_noticias', '08_RADAR_publicacion_roles', '11_RADAR_estructuras_puestos', '12_RADAR_home_tablero',
+               '16_RADAR_home_consulta') {
     "   $f"
     Invoke-Sql (Join-Path $sqlDir "$f.sql")
 }
@@ -96,6 +98,10 @@ Invoke-Sql (Join-Path $aqui 'semilla-requisito1.sql')
 "== Página del usuario /radar/home: vistas, tableros y ejemplos de acciones (semilla-home.sql)"
 "   (las encuestas de los tableros las crea el sitio al iniciar: src\SemillaTableros.cs)"
 Invoke-Sql (Join-Path $aqui 'semilla-home.sql')
+
+"== Mi Avance: lista de una consulta y su encuesta (semilla-consulta.sql)"
+"   (si la encuesta todavía no existe, vuelve a ejecutarlo después de iniciar el sitio)"
+Invoke-Sql (Join-Path $aqui 'semilla-consulta.sql')
 
 ''
 "Base $base lista. Ahora ejecuta .\iniciar-sitio.ps1"

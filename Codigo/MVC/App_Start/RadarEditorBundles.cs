@@ -101,7 +101,8 @@ namespace Radar
             // Página del usuario /radar/home: vistas, carruseles, acciones de las noticias y tableros de encuestas
             bundles.Add(new ScriptBundle("~/bundles/radar-home").Include(
                 "~/Scripts/radar-portal/radar-home.js",
-                "~/Scripts/radar-portal/radar-tablero.js"));
+                "~/Scripts/radar-portal/radar-tablero.js",
+                "~/Scripts/radar-portal/radar-consulta.js"));   // secciones CONSULTA y ENCUESTA (script 16)
             bundles.Add(new StyleBundle("~/Content/radar-home").Include(
                 "~/Content/radar-home.css"));
         }

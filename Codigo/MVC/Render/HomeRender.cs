@@ -23,6 +23,8 @@ namespace Radar.Render
     ///  - Secciones de un tablero (CONTEOS, PERIODO, FILTROS, GRID, DETALLE): una zona vacía que
     ///    llena radar-home.js con los datos del tablero; además pintan las noticias de sus grupos
     ///    (por ejemplo los botones "Historial", "Rachas", "Citas" de la sección del periodo).
+    ///  - Secciones CONSULTA y ENCUESTA (script 16, en cualquier vista): zona vacía que llena
+    ///    radar-consulta.js con la lista de una consulta y la encuesta del renglón elegido.
     /// </summary>
     public class HomeRender
     {
@@ -71,7 +73,7 @@ namespace Radar.Render
             var noticias = new Dictionary<int, IList<NoticiaSeccion>>();
             foreach (var s in v.Secciones)
                 noticias[s.IdSeccion] = s.Grupos.Count > 0 ? (_noticias(s.IdSeccion) ?? new List<NoticiaSeccion>()) : new List<NoticiaSeccion>();
-            var visibles = v.Secciones.Where(s => (tablero && TipoSeccion.EsTablero(s.TipoSeccion))
+            var visibles = v.Secciones.Where(s => (tablero && TipoSeccion.EsTablero(s.TipoSeccion)) || TipoSeccion.EsConsulta(s.TipoSeccion)
                                                   || s.Grupos.Any(g => noticias[s.IdSeccion].Any(n => n.IdGrupoNoticia == g.IdGrupo))).ToList();
             if (visibles.Count == 0)
                 sb.Append("<p class=\"rh-vacio\">Por ahora no tienes noticias en esta vista.</p>");
@@ -107,7 +109,7 @@ namespace Radar.Render
         private static void PintarSeccion(StringBuilder sb, SeccionHome s, bool enTablero, IList<NoticiaSeccion> noticias)
         {
             string tipo = string.IsNullOrEmpty(s.TipoSeccion) ? TipoSeccion.Noticias : s.TipoSeccion;
-            bool calculada = enTablero && TipoSeccion.EsTablero(tipo);
+            bool calculada = (enTablero && TipoSeccion.EsTablero(tipo)) || TipoSeccion.EsConsulta(tipo);
 
             sb.Append("<div class=\"rh-seccion rh-seccion-").Append(tipo.ToLowerInvariant()).Append('"')
               .Append(" data-rh-seccion=\"").Append(s.IdSeccion).Append("\" data-rh-tipo=\"").Append(tipo).Append('"');

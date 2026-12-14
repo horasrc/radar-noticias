@@ -18,6 +18,7 @@ namespace Radar.Controllers
     ///   GET  Vista/{id}        HTML de una vista bajo demanda (se agrega al final de la página)
     ///   GET  Accion/{id}       qué hace el clic en la noticia {id} (lo usa ValidarLink)
     ///   GET  Tablero           datos de un tablero de encuesta (conteos, periodo, filtros, grid)
+    ///   GET  Consulta          renglones de una sección CONSULTA (RADAR_TC_CONSULTA, script 16)
     ///
     /// Todo se pinta con el usuario efectivo (si emula, el de la persona emulada). Solo hay GET: no
     /// registra nada, así que funciona igual al emular (el filtro de solo lectura bloquea los POST).
@@ -90,6 +91,49 @@ namespace Radar.Controllers
                 var persona = _repo.Persona(registro, u.IdEstructura);
                 return new TableroServicio().Calcular(v, SeccionesTablero.De(v), persona, registro.ToString(), peticion, HttpContext);
             }, true);
+        }
+
+        /// <summary>
+        /// Sección CONSULTA (script 16): renglones de la consulta de la noticia {idNoticia} (o, sin
+        /// noticia, la del parámetro "consulta=N" de la sección) con la configuración de la lista.
+        /// </summary>
+        [HttpGet]
+        public ActionResult Consulta(int idVista, int idSeccion, long? idNoticia)
+        {
+            return Responder(() =>
+            {
+                var u = UsuarioOError();
+                var v = _repo.Estructura(u, idVista).FirstOrDefault();
+                var s = v == null ? null : v.Secciones.FirstOrDefault(x => x.IdSeccion == idSeccion && x.TipoSeccion == TipoSeccion.Consulta);
+                if (s == null) throw new DisenoException(50170, "Esta lista ya no está disponible.", null);
+
+                var cfg = ConsultaConfig.Leer(s.Parametro);
+                if (!idNoticia.HasValue && !cfg.IdConsulta.HasValue)
+                    throw new DisenoException(50172, "Elige una opción para ver la lista.", null);
+
+                var d = _repo.Consulta(u, idSeccion, idNoticia, idNoticia.HasValue ? null : cfg.IdConsulta);
+                d.IdEncuesta = cfg.IdEncuesta;
+                d.Llave = Columna(d, cfg.Llave);
+                d.ColumnaTitulo = Columna(d, cfg.Titulo);
+                d.ColumnaPestanas = Columna(d, cfg.Pestanas);
+                foreach (var c in d.Columnas)
+                {
+                    c.Visible = !c.Clave.StartsWith("_") && !cfg.Ocultar.Any(o => o.Equals(c.Clave, StringComparison.OrdinalIgnoreCase));
+                    c.Html = cfg.Html.Any(h => h.Equals(c.Clave, StringComparison.OrdinalIgnoreCase));
+                }
+                if (cfg.IdEncuesta.HasValue && !string.IsNullOrEmpty(cfg.Llave) && d.Llave == null && d.Columnas.Count > 0)
+                    Trace.TraceWarning("RADAR home: la consulta #" + d.IdConsulta + " no regresa la columna llave '" + cfg.Llave +
+                                       "' (sección " + idSeccion + ").");
+                return d;
+            }, true);
+        }
+
+        /// <summary>Nombre real de la columna (sin importar mayúsculas); null si la consulta no la regresa.</summary>
+        private static string Columna(ConsultaDatos d, string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre)) return null;
+            var c = d.Columnas.FirstOrDefault(x => x.Clave.Equals(nombre.Trim(), StringComparison.OrdinalIgnoreCase));
+            return c == null ? null : c.Clave;
         }
 
         // ------------------------------------------------------------------

@@ -1,9 +1,9 @@
 ﻿# ==========================================================================
 # RADAR · Arma RADAR_produccion.sql: un solo script con todo lo de RADAR que va
-# a producción, en el orden correcto (00-08, 11 y 12).
+# a producción, en el orden correcto (00-08, 11, 12 y 16).
 #
-# No incluye: 09 y 10 (pruebas), 13 (configuración: se llena a mano) ni 14
-# (ejemplos, solo para un portal de prueba).
+# No incluye: 09 y 10 (pruebas), 13 (configuración: se llena a mano), 14
+# (ejemplos, solo para un portal de prueba) ni 15 (SP de consulta opcional).
 #
 # Vuelve a ejecutarlo cada vez que cambie alguno de esos scripts:
 #   powershell -ExecutionPolicy Bypass -File .\armar_produccion.ps1
@@ -13,7 +13,7 @@ $aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scripts = '00_RADAR_catalogos_iconos_colores', '01_RADAR_editor_tablas', '02_RADAR_editor_datos',
            '03_RADAR_plantilla_tablas', '04_RADAR_editor_sp', '05_RADAR_plantilla_sp',
            '06_RADAR_noticias_estructura', '07_RADAR_admin_noticias', '08_RADAR_publicacion_roles',
-           '11_RADAR_estructuras_puestos', '12_RADAR_home_tablero'
+           '11_RADAR_estructuras_puestos', '12_RADAR_home_tablero', '16_RADAR_home_consulta'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $sb = New-Object System.Text.StringBuilder
 
@@ -27,7 +27,7 @@ $lista
 --
 -- NO se edita a mano: se arma con Codigo\SQL\armar_produccion.ps1 a partir de
 -- los scripts de arriba. Si cambias uno, vuelve a armarlo.
--- No incluye 09 y 10 (pruebas), 13 (configuración) ni 14 (ejemplos).
+-- No incluye 09 y 10 (pruebas), 13 (configuración), 14 (ejemplos) ni 15 (SP opcional).
 --
 -- Antes de ejecutar:
 --   1. Respaldo de la base.

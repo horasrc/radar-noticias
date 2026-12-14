@@ -23,9 +23,18 @@ namespace Radar.Models.Home
         public const string Grid = "GRID";           // 4: capturas con las columnas configuradas en la encuesta
         public const string Detalle = "DETALLE";     // 5: captura (nueva o edición) del renglón elegido
 
+        // Script 16: en cualquier vista (no solo tableros)
+        public const string Consulta = "CONSULTA";   // lista que sale de una consulta de RADAR_TC_CONSULTA
+        public const string Encuesta = "ENCUESTA";   // encuesta del renglón elegido en la lista
+
         public static bool EsTablero(string tipo)
         {
             return tipo == Conteos || tipo == Periodo || tipo == Filtros || tipo == Grid || tipo == Detalle;
+        }
+
+        public static bool EsConsulta(string tipo)
+        {
+            return tipo == Consulta || tipo == Encuesta;
         }
     }
 
@@ -258,6 +267,98 @@ namespace Radar.Models.Home
         public Dictionary<string, string> Valores { get; set; }
 
         public TableroFila() { Valores = new Dictionary<string, string>(); }
+    }
+
+    // =====================================================================
+    //  Sección CONSULTA (script 16): lista de RADAR_TC_CONSULTA + encuesta
+    // =====================================================================
+
+    /// <summary>
+    /// Parámetro de la sección CONSULTA: "consulta=2; encuesta=4; llave=NoCliente; titulo=Cliente;
+    /// pestanas=Tipo; html=Combinada,val1; ocultar=NoticiaID,Contenedor".
+    /// </summary>
+    public class ConsultaConfig
+    {
+        public long? IdConsulta { get; set; }
+        public int? IdEncuesta { get; set; }
+        public string Llave { get; set; }
+        public string Titulo { get; set; }
+        public string Pestanas { get; set; }
+        public List<string> Html { get; set; }
+        public List<string> Ocultar { get; set; }
+
+        public ConsultaConfig()
+        {
+            Html = new List<string>();
+            Ocultar = new List<string>();
+        }
+
+        public static ConsultaConfig Leer(string parametro)
+        {
+            var c = new ConsultaConfig();
+            if (string.IsNullOrWhiteSpace(parametro)) return c;
+            foreach (string parte in parametro.Split(';'))
+            {
+                int i = parte.IndexOf('=');
+                if (i <= 0) continue;
+                string k = parte.Substring(0, i).Trim().ToLowerInvariant();
+                string v = parte.Substring(i + 1).Trim();
+                if (v.Length == 0) continue;
+                long l; int n;
+                switch (k)
+                {
+                    case "consulta": if (long.TryParse(v, out l) && l > 0) c.IdConsulta = l; break;
+                    case "encuesta": if (int.TryParse(v, out n) && n > 0) c.IdEncuesta = n; break;
+                    case "llave": c.Llave = v; break;
+                    case "titulo": c.Titulo = v; break;
+                    case "pestanas":
+                    case "pestañas": c.Pestanas = v; break;
+                    case "html": c.Html = Lista(v); break;
+                    case "ocultar": c.Ocultar = Lista(v); break;
+                }
+            }
+            return c;
+        }
+
+        private static List<string> Lista(string v)
+        {
+            var l = new List<string>();
+            foreach (string x in v.Split(','))
+                if (x.Trim().Length > 0) l.Add(x.Trim());
+            return l;
+        }
+    }
+
+    /// <summary>Lo que regresa /RadarInicio/Consulta: la configuración de la sección y los renglones.</summary>
+    public class ConsultaDatos
+    {
+        public int IdSeccion { get; set; }
+        public long IdConsulta { get; set; }
+        public string NombreConsulta { get; set; }
+        public string Titulo { get; set; }               // val1 de la noticia (ej. "Clientes")
+        public long? IdNoticia { get; set; }
+        public int? IdEncuesta { get; set; }
+        public string Llave { get; set; }                // columna del campo llave (ya con el nombre real de la columna)
+        public string ColumnaTitulo { get; set; }
+        public string ColumnaPestanas { get; set; }
+        public List<ConsultaColumna> Columnas { get; set; }
+        public List<Dictionary<string, string>> Filas { get; set; }
+        public int Total { get; set; }                   // renglones que regresó la consulta
+        public bool Recortada { get; set; }              // se mostraron solo los primeros
+
+        public ConsultaDatos()
+        {
+            Columnas = new List<ConsultaColumna>();
+            Filas = new List<Dictionary<string, string>>();
+        }
+    }
+
+    public class ConsultaColumna
+    {
+        public string Clave { get; set; }                // nombre de la columna en la consulta
+        public bool Visible { get; set; }
+        public bool Html { get; set; }
+        public bool Numero { get; set; }
     }
 }
 

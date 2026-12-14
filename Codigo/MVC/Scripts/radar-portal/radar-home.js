@@ -10,6 +10,8 @@
          Vista        agrega al final la vista destino (IdVistaDestino); un segundo clic la enfoca
          Link / Vacio el vínculo de la plantilla hace lo suyo / no hace nada
      Cualquier acción con vista destino la agrega al final; si es una encuesta, al guardar la captura.
+     GRID_DINAMICO (script 16): la consulta de la noticia se muestra en la sección CONSULTA de su
+     vista destino o, si no tiene, de la vista donde está la noticia (radar-consulta.js).
    Requiere jQuery 3.7.1 y Bootstrap 5.2.3. JavaScript ES5.
    ========================================================================== */
 
@@ -31,6 +33,7 @@
                 vista: $p.attr('data-rh-url-vista'),
                 accion: $p.attr('data-rh-url-accion'),
                 tablero: $p.attr('data-rh-url-tablero'),
+                consulta: $p.attr('data-rh-url-consulta') || '/RadarInicio/Consulta',
                 captura: ($p.attr('data-rh-url-captura') || '/CapturasDinamicas/CapturaParcial').replace(/\/+$/, '')
             };
             this.emulando = $p.attr('data-rh-emulando') === 'true';
@@ -84,6 +87,7 @@
             var self = this;
             $raiz.find('.rh-carrusel').addBack('.rh-carrusel').each(function () { self.carrusel($(this)); });
             if (window.RadarTablero) { $raiz.find('.rh-vista-tablero').addBack('.rh-vista-tablero').each(function () { window.RadarTablero.iniciar($(this)); }); }
+            if (window.RadarConsulta) { $raiz.find('.rh-vista').addBack('.rh-vista').each(function () { window.RadarConsulta.iniciar($(this)); }); }
         },
 
         // ---------------- Carrusel ----------------
@@ -128,6 +132,7 @@
             var self = this, id = parseInt(idNoticia, 10) || this.ultimaNoticia;
             if (!id) { return true; }
             var $el = $(el);
+            this.$origen = $el.closest('.rh-vista');
             var target = $el.attr('data-bs-target');
             var $modal = target ? $(target) : $();
             if ($modal.length) {
@@ -147,6 +152,12 @@
             var clase = acc.Clase || '';
             var titulo = acc.Titulo || acc.NombreObjeto || 'Detalle';
             if (!$modal || !$modal.length) { $modal = acc.Popup ? $(acc.Popup) : $(); }
+
+            if (esGridDinamico(acc) && window.RadarConsulta) {
+                this.cerrarModal($modal);
+                this.mostrarConsulta(acc);
+                return;
+            }
 
             if (acc.EsEncuesta && window.RadarEncuesta) {
                 if ($modal.length && window.bootstrap) { bootstrap.Modal.getOrCreateInstance($modal[0]).hide(); }
@@ -203,26 +214,64 @@
 
         // ---------------- Vistas bajo demanda ----------------
 
-        /** Agrega la vista al final; si ya está, la enfoca. */
+        /** Agrega la vista al final; si ya está, la enfoca. Regresa una promesa con la vista ($v). */
         mostrarVista: function (idVista, enfocar) {
-            var self = this, $existe = $('#rh-vista-' + idVista);
-            if ($existe.length) { this.enfocar($existe); return; }
+            var self = this, d = $.Deferred(), $existe = $('#rh-vista-' + idVista);
+            if ($existe.length) { this.enfocar($existe); return d.resolve($existe).promise(); }
             var $marca = $('<div class="rh-vista-cargando"><span class="spinner-border spinner-border-sm me-2"></span>Cargando vista…</div>');
             $('#rhVistas').append($marca);
             $.ajax({ url: this.urls.vista, data: { id: idVista }, cache: false, dataType: 'json' })
                 .done(function (r) {
                     $marca.remove();
-                    if (!r || !r.Ok) { self.avisar(r ? r.Mensaje : 'No se pudo cargar la vista.'); return; }
-                    if ($('#rh-vista-' + idVista).length) { self.enfocar($('#rh-vista-' + idVista)); return; }
+                    if (!r || !r.Ok) { self.avisar(r ? r.Mensaje : 'No se pudo cargar la vista.'); d.reject(); return; }
+                    if ($('#rh-vista-' + idVista).length) { self.enfocar($('#rh-vista-' + idVista)); d.resolve($('#rh-vista-' + idVista)); return; }
                     var $v = $(r.Datos.Html);
                     $('#rhVistas').append($v);
                     self.iniciarContenido($v);
                     if (enfocar !== false) { self.enfocar($v); }
+                    d.resolve($v);
                 })
                 .fail(function (x) {
                     $marca.remove();
                     self.avisar(x.responseJSON && x.responseJSON.Mensaje ? x.responseJSON.Mensaje : 'No se pudo cargar la vista.');
+                    d.reject();
                 });
+            return d.promise();
+        },
+
+        // ---------------- Listas de consultas (GRID_DINAMICO, script 16) ----------------
+
+        /**
+         * La consulta de la noticia va a la sección CONSULTA de su vista destino (la abre si hace
+         * falta) o, sin vista destino, a la de la vista donde está la noticia.
+         */
+        mostrarConsulta: function (acc) {
+            var self = this;
+            var sinLista = 'Esta opción muestra una lista, pero la vista no tiene una sección CONSULTA.';
+            if (acc.IdVistaDestino) {
+                this.mostrarVista(acc.IdVistaDestino, true).done(function ($v) {
+                    if (!window.RadarConsulta.mostrar($v, acc.IdNoticia)) { self.avisar(sinLista); }
+                });
+                return;
+            }
+            var $v = this.$origen && this.$origen.length ? this.$origen : $('[data-rh-noticia="' + acc.IdNoticia + '"]').first().closest('.rh-vista');
+            if (!$v.length || !window.RadarConsulta.mostrar($v, acc.IdNoticia)) { this.avisar(sinLista); return; }
+            var $l = $v.find('.rh-seccion[data-rh-tipo="CONSULTA"]').first();
+            var top = $l.offset().top;
+            if (top > $(window).scrollTop() + $(window).height() - 120) { $('html, body').stop().animate({ scrollTop: top - 12 }, 350); }
+        },
+
+        /**
+         * La plantilla de una noticia de clase Modal abre el modal del portal en el mismo clic
+         * (data-bs-toggle). Si la acción no es un modal se cierra, aunque siga abriéndose.
+         */
+        cerrarModal: function ($m) {
+            if (!$m || !$m.length || !window.bootstrap || !$m.is(':visible')) { return; }
+            var inst = bootstrap.Modal.getOrCreateInstance($m[0]);
+            var cerrar = function () { inst.hide(); };
+            $m.one('shown.bs.modal', cerrar);
+            setTimeout(function () { $m.off('shown.bs.modal', cerrar); }, 1000);
+            inst.hide();
         },
 
         enfocar: function ($v) {
@@ -260,6 +309,11 @@
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
+    }
+
+    /** Acción GRID_DINAMICO (también "GRID DINAMICO"): mostrar la consulta de la noticia en una lista. */
+    function esGridDinamico(acc) {
+        return (acc.TipoObjeto || '').replace(/[\s_]/g, '').toUpperCase() === 'GRIDDINAMICO';
     }
 
     Home.esc = esc;

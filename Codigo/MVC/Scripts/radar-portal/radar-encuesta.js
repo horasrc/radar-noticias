@@ -49,8 +49,8 @@
             return $m;
         },
 
-        /** Abre la encuesta idEncuesta en el modal. Regresa false para que el enlace no navegue. */
-        abrir: function (elemento, idEncuesta, evento) {
+        /** Abre la encuesta idEncuesta en el modal (llave opcional: valor del campo llave). Regresa false para que el enlace no navegue. */
+        abrir: function (elemento, idEncuesta, evento, llave) {
             if (evento) {
                 if (evento.preventDefault) { evento.preventDefault(); }
                 // que no se abra además el modal del portal (data-bs-toggle en {elementoModal})
@@ -74,7 +74,7 @@
             $m.one('hidden.bs.modal', function () { document.title = tituloPagina; });   // la captura cambia el título
 
             // Sin selector, jQuery ejecuta los <script> de la parcial (cd.core.js, cd.captura.js…)
-            $cuerpo.load(this.url() + '/' + id, function (respuesta, estado, xhr) {
+            $cuerpo.load(this.url() + '/' + id + (llave ? '?llave=' + encodeURIComponent(llave) : ''), function (respuesta, estado, xhr) {
                 if (estado === 'error') {
                     $cuerpo.html('<div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle me-2"></i>' +
                         'No se pudo abrir la encuesta (' + (xhr && xhr.status ? xhr.status : 'sin respuesta') + '). Intenta de nuevo.</div>');
