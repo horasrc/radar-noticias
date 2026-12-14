@@ -339,6 +339,31 @@ Esto es **enmascarado al mostrar**; los valores siguen guardados en claro en `tp
 hoy) y la exportación a Excel y la pestaña Resultados del administrador muestran todo. Si se requiere cifrado
 en la base, se puede activar TDE o Always Encrypted de SQL Server sin cambiar el módulo.
 
+### Función al guardar
+- En **Configuración → Publicación → Función al guardar (opcional)** se escribe el nombre de una función
+  JavaScript de la página donde se contesta la encuesta, por ejemplo `MiModulo.alGuardar` (sin paréntesis;
+  `window.` al inicio es opcional). Es por versión: se copia al crear una versión nueva.
+- Al guardar una respuesta con éxito, `cd.captura.js` busca la función en `window` y, **si existe**, la ejecuta
+  con un objeto: `{ IdEncuesta, IdVersion, IdRespuesta, NombreEncuesta, Respuestas, Usuario }`
+  (`this` es el objeto que la contiene). Se ejecuta después de mostrar el mensaje final y antes del evento
+  `cd:respuesta-guardada`.
+- Si no existe, no pasa nada (solo un aviso en la consola). Si falla, la respuesta ya quedó guardada y el error
+  sale en la consola.
+- Ejemplo, en la página del portal que muestra la captura:
+  ```js
+  window.MiModulo = {
+      alGuardar: function (d) {
+          // d.IdRespuesta, d.Respuestas[...], d.Usuario.NumEmpleado
+          $('#miGrid').trigger('recargar');
+      }
+  };
+  ```
+- Seguridad: solo se acepta un nombre (letras, números, `_` y `$` separados por puntos). No se evalúa código:
+  se valida en el constructor y en el servidor (`PublicacionConfig.ValidarFuncionAlGuardar`).
+- Base de datos: columna `FuncionAlGuardar VARCHAR(200) NULL` en `capturadinamica_tp_encuestaversion`;
+  `Script_CapturaDinamica.sql` la agrega si falta. **Ejecuta el script antes de copiar el código nuevo**,
+  porque el repositorio SQL ya la lee.
+
 ### Vigencia: con fechas o sin vigencia
 - En **Configuración → Publicación → Vigencia** se elige **Con fechas** (inicio y cierre) o **Sin vigencia**.
 - **Sin vigencia** = `FechaInicio` y `FechaCierre` en `NULL`: la encuesta se puede contestar en cualquier

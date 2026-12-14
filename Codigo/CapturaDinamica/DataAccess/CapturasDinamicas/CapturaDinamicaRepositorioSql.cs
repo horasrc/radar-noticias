@@ -761,11 +761,11 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
             Ejecutar(cn, tx, @"
                 UPDATE portal.capturadinamica_tp_encuestaversion SET
                     FechaInicio = @Ini, FechaCierre = @Fin, RespuestaUnica = @Unica, Anonima = @Anon,
-                    RequiereAutenticacion = @Aut, MensajeInicial = @MIni, MensajeFinal = @MFin, PoblacionObjetivo = @Pob
+                    RequiereAutenticacion = @Aut, MensajeInicial = @MIni, MensajeFinal = @MFin, FuncionAlGuardar = @Func, PoblacionObjetivo = @Pob
                 WHERE IdVersion = @Id",
                 P("@Ini", AFecha(pub.FechaInicio)), P("@Fin", AFecha(pub.FechaCierre)), P("@Unica", pub.RespuestaUnica),
                 P("@Anon", pub.Anonima), P("@Aut", pub.RequiereAutenticacion), P("@MIni", pub.MensajeInicial),
-                P("@MFin", pub.MensajeFinal), P("@Pob", e.PoblacionObjetivo), P("@Id", idVersion));
+                P("@MFin", pub.MensajeFinal), P("@Func", pub.FuncionAlGuardar), P("@Pob", e.PoblacionObjetivo), P("@Id", idVersion));
 
             // Borrar contenido anterior (las respuestas NO se tocan)
             Ejecutar(cn, tx, @"
@@ -969,7 +969,7 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
             const string sql = @"
                 SELECT v.IdVersion, v.IdEncuesta, v.NumeroVersion, v.IdEstatus, v.FechaInicio, v.FechaCierre, v.RespuestaUnica, v.Anonima,
                        v.RequiereAutenticacion, v.MensajeInicial, v.MensajeFinal, v.PoblacionObjetivo, v.FechaAlta, v.NombreEmpleadoAlta,
-                       v.FechaPublicacion, e.Nombre, e.Descripcion,
+                       v.FechaPublicacion, e.Nombre, e.Descripcion, v.FuncionAlGuardar,
                        (SELECT COUNT(*) FROM portal.capturadinamica_tp_respuestaencuesta r WHERE r.IdVersion = v.IdVersion) AS TotalRespuestas
                 FROM portal.capturadinamica_tp_encuestaversion v
                 JOIN portal.capturadinamica_tp_encuesta e ON e.IdEncuesta = v.IdEncuesta
@@ -1029,7 +1029,7 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                     FechaPublicacion = Fecha(r, 14),
                     Nombre = Txt(r, 15),
                     Descripcion = Txt(r, 16),
-                    TotalRespuestas = r.GetInt32(17),
+                    TotalRespuestas = r.GetInt32(18),
                     Publicacion = new PublicacionConfig
                     {
                         FechaInicio = Fecha(r, 4),
@@ -1038,7 +1038,8 @@ namespace Solution_Radar.DataAccess.CapturasDinamicas
                         Anonima = r.GetBoolean(7),
                         RequiereAutenticacion = r.GetBoolean(8),
                         MensajeInicial = Txt(r, 9),
-                        MensajeFinal = Txt(r, 10)
+                        MensajeFinal = Txt(r, 10),
+                        FuncionAlGuardar = Txt(r, 17)
                     }
                 };
 

@@ -557,7 +557,7 @@
     function htmlCalendario(p) {
         var html = htmlSwitch('PermitirCalendario', '<i class="bi bi-calendar-plus me-1"></i>Permitir enviar al calendario de Outlook', p.PermitirCalendario, true);
         if (!p.PermitirCalendario) {
-            return '<div class="cd-campo">' + html + '<div class="small text-cd-muted mt-1">Al enviar, quien responde puede descargar la fecha como cita para Outlook (.ics).</div></div>';
+            return '<div class="cd-campo">' + html + '<div class="small text-cd-muted mt-1">Al guardar, quien responde puede descargar la fecha como cita para Outlook (.ics).</div></div>';
         }
         var duraciones = [[15, '15 minutos'], [30, '30 minutos'], [60, '1 hora'], [90, '1 hora 30 min'], [120, '2 horas'], [240, '4 horas']];
         var opciones = '';
@@ -1108,6 +1108,8 @@
         $('#cdCfgAutenticado').prop('checked', !!pub.RequiereAutenticacion);
         $('#cdCfgMensajeInicial').val(pub.MensajeInicial || '');
         $('#cdCfgMensajeFinal').val(pub.MensajeFinal || '');
+        $('#cdCfgFuncionAlGuardar').val(pub.FuncionAlGuardar || '')
+            .toggleClass('is-invalid', !funcionValida(pub.FuncionAlGuardar));
         $('#cdCfgDescripcion').val(e.Descripcion || '');
         $('#cdCfgPoblacion').val(e.PoblacionObjetivo || '');
         $('[data-cd-respuestas]').removeClass('activo');
@@ -1258,7 +1260,16 @@
                 errores.push({ tab: 'configuracion', mensaje: 'La fecha de cierre debe ser posterior a la de inicio.' });
             }
         }
+        if (!funcionValida(pub.FuncionAlGuardar)) {
+            errores.push({ tab: 'configuracion', mensaje: 'La función al guardar debe ser solo un nombre, como MiModulo.alGuardar.' });
+        }
         return errores;
+    }
+
+    /** Nombre de función al guardar: vacío o nombres separados por puntos (sin paréntesis); misma regla que el servidor. */
+    function funcionValida(nombre) {
+        var f = $.trim(nombre || '').replace(/^window\./, '');
+        return !f || (f.length <= 200 && /^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$/.test(f));
     }
 
     function paquete() {
@@ -1275,6 +1286,11 @@
 
     function guardar() {
         if (S.ocupado) { return; }
+        if (!funcionValida(S.encuesta.Publicacion.FuncionAlGuardar)) {
+            mostrarTab('configuracion');
+            ui.toast('La función al guardar debe ser solo un nombre, como MiModulo.alGuardar.', 'error');
+            return;
+        }
         bloquear(true);
         CD.api.guardarBorrador(paquete())
             .done(function (e, msg) {
@@ -1738,6 +1754,11 @@
         });
         $d.on('input.cdEditor', '#cdCfgMensajeInicial', function () { S.encuesta.Publicacion.MensajeInicial = this.value; marcarSucio(); });
         $d.on('input.cdEditor', '#cdCfgMensajeFinal', function () { S.encuesta.Publicacion.MensajeFinal = this.value; marcarSucio(); });
+        $d.on('input.cdEditor', '#cdCfgFuncionAlGuardar', function () {
+            S.encuesta.Publicacion.FuncionAlGuardar = $.trim(this.value) || null;
+            $(this).toggleClass('is-invalid', !funcionValida(this.value));
+            marcarSucio();
+        });
         $d.on('input.cdEditor', '#cdCfgDescripcion', function () { S.encuesta.Descripcion = this.value; marcarSucio(); });
         $d.on('input.cdEditor', '#cdCfgPoblacion', function () { S.encuesta.PoblacionObjetivo = util.entero(this.value) || 0; marcarSucio(); });
         $d.on('click.cdEditor', '[data-cd-respuestas]', function () {

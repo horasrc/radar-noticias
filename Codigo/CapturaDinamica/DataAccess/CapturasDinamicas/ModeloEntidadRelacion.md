@@ -54,6 +54,7 @@ erDiagram
         bit RequiereAutenticacion
         nvarchar MensajeInicial
         nvarchar MensajeFinal
+        varchar FuncionAlGuardar
         int PoblacionObjetivo
     }
     tp_segmentacion {

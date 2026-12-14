@@ -166,6 +166,7 @@ BEGIN
         RequiereAutenticacion BIT           NOT NULL CONSTRAINT DF_cd_version_aut DEFAULT(1),
         MensajeInicial        NVARCHAR(500) NULL,
         MensajeFinal          NVARCHAR(500) NULL,
+        FuncionAlGuardar      VARCHAR(200)  NULL,     -- función JavaScript que se ejecuta al guardar una respuesta (ej. MiModulo.alGuardar)
         PoblacionObjetivo     INT           NOT NULL CONSTRAINT DF_cd_version_pob DEFAULT(0),
         FechaAlta             DATETIME      NOT NULL CONSTRAINT DF_cd_version_alta DEFAULT(GETDATE()),
         NumEmpleadoAlta       VARCHAR(20)   NULL,
@@ -175,6 +176,11 @@ BEGIN
         CONSTRAINT UQ_cd_version_numero UNIQUE (IdEncuesta, NumeroVersion)
     );
     PRINT 'Creada capturadinamica_tp_encuestaversion';
+END
+ELSE IF COL_LENGTH(N'portal.capturadinamica_tp_encuestaversion', N'FuncionAlGuardar') IS NULL
+BEGIN
+    ALTER TABLE portal.capturadinamica_tp_encuestaversion ADD FuncionAlGuardar VARCHAR(200) NULL;
+    PRINT 'Agregada columna FuncionAlGuardar a capturadinamica_tp_encuestaversion';
 END
 GO
 

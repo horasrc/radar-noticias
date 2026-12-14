@@ -35,6 +35,15 @@
                             Respuestas: respuestas
                         }).done(function (idRespuesta, mensajeFinal) {
                             r.mostrarFinal(mensajeFinal || (encuesta.Publicacion || {}).MensajeFinal);
+                            // Función configurada en el constructor (Configuración → Función al guardar), si existe
+                            ejecutarFuncionAlGuardar((encuesta.Publicacion || {}).FuncionAlGuardar, {
+                                IdEncuesta: encuesta.IdEncuesta,
+                                IdVersion: encuesta.IdVersion,
+                                IdRespuesta: idRespuesta,
+                                NombreEncuesta: encuesta.Nombre,
+                                Respuestas: respuestas,
+                                Usuario: CD.usuario()
+                            });
                             // Aviso para la pantalla que contiene la captura (ej. el tablero de RADAR la refresca)
                             $(document).trigger('cd:respuesta-guardada', [{ IdEncuesta: encuesta.IdEncuesta, IdRespuesta: idRespuesta }]);
                         }).fail(function (msg) {
@@ -54,6 +63,33 @@
             .fail(function (msg) {
                 mensaje($c, 'bi-exclamation-triangle', msg);
             });
+    }
+
+    /**
+     * Busca la función por su nombre (ej. "MiModulo.alGuardar" -> window.MiModulo.alGuardar) y, si existe,
+     * la ejecuta con los datos de la respuesta guardada. No usa eval: solo recorre propiedades de window.
+     * Si no existe o falla, la respuesta ya quedó guardada: solo se avisa en la consola.
+     */
+    function ejecutarFuncionAlGuardar(nombre, datos) {
+        nombre = $.trim(nombre || '').replace(/^window\./, '');
+        if (!nombre) { return; }
+        var partes = nombre.split('.');
+        var dueno = window;
+        var fn = window;
+        for (var i = 0; i < partes.length; i++) {
+            if (fn === null || fn === undefined) { break; }
+            dueno = fn;
+            fn = fn[partes[i]];
+        }
+        if (typeof fn !== 'function') {
+            if (window.console) { console.warn('Captura dinámica: la función al guardar "' + nombre + '" no existe en esta página.'); }
+            return;
+        }
+        try {
+            fn.call(dueno, datos);
+        } catch (err) {
+            if (window.console) { console.error('Captura dinámica: error en la función al guardar "' + nombre + '".', err); }
+        }
     }
 
     function mensaje($c, icono, texto) {

@@ -56,7 +56,17 @@
                     </div>
                     <div class="col-12">
                         <label class="cd-label" for="cdCfgMensajeFinal">Mensaje final</label>
-                        <textarea class="form-control" id="cdCfgMensajeFinal" rows="2" maxlength="500" placeholder="Se muestra al enviar las respuestas"></textarea>
+                        <textarea class="form-control" id="cdCfgMensajeFinal" rows="2" maxlength="500" placeholder="Se muestra al guardar las respuestas"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="cd-label" for="cdCfgFuncionAlGuardar"><i class="bi bi-code-slash me-1"></i>Función al guardar (opcional)</label>
+                        <input type="text" class="form-control font-monospace" id="cdCfgFuncionAlGuardar" maxlength="200" spellcheck="false" autocomplete="off" placeholder="Ej. MiModulo.alGuardar" />
+                        <div class="small text-cd-muted mt-1" id="cdCfgFuncionAyuda">
+                            Nombre de una función JavaScript de la página donde se contesta la encuesta. Al guardar una respuesta,
+                            si la función existe se ejecuta con <code>{ IdEncuesta, IdVersion, IdRespuesta, NombreEncuesta, Respuestas, Usuario }</code>;
+                            si no existe, no pasa nada. Solo el nombre, sin paréntesis.
+                        </div>
+                        <div class="invalid-feedback">Escribe solo el nombre, como MiModulo.alGuardar (letras, números, _ y $ separados por puntos).</div>
                     </div>
                 </div>
             </div>

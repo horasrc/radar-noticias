@@ -79,9 +79,9 @@
 
         if (!this.op.soloPreguntas && !this.op.soloLectura && preguntas.length > 0) {
             html.push('<div class="cd-finaliza-aviso cd-oculto"><i class="bi bi-flag me-1"></i>' +
-                'Según tus respuestas la encuesta termina aquí. Puedes enviarla.</div>');
+                'Según tus respuestas la encuesta termina aquí. Ya puedes guardarla.</div>');
             html.push('<div class="text-end mb-4"><button type="button" class="btn btn-cd-rojo px-4 cd-enviar">' +
-                '<i class="bi bi-send me-1"></i>Enviar respuestas</button></div>');
+                '<i class="bi bi-save me-1"></i>Guardar</button></div>');
         }
 
         this.$c.html('<div class="cd-form' + (this.op.soloLectura ? ' cd-solo-lectura' : '') + '">' + html.join('') + '</div>');
@@ -383,13 +383,13 @@
                 'Se cargó la última captura de <strong>' + util.esc(e.valor) + '</strong>: ' + util.fecha(e.fecha) +
                 (e.usuario ? ' · ' + util.esc(e.usuario) : '') +
                 (e.total > 1 ? ' · ' + e.total + ' capturas en total' : '') +
-                '.<br>Revisa y envía para guardarla como una <strong>nueva captura</strong> (la anterior queda en el historial).' +
+                '.<br>Revisa y guarda para registrarla como una <strong>nueva captura</strong> (la anterior queda en el historial).' +
                 '<div class="mt-2"><button type="button" class="btn btn-sm btn-cd-borde" data-cd-limpiar-llave="1">' +
                 '<i class="bi bi-eraser me-1"></i>Empezar en blanco</button></div></div>';
         }
         if (e.tipo === 'limpia') {
             return '<div class="cd-llave-aviso nueva mt-2"><i class="bi bi-eraser me-1"></i>Captura en blanco para <strong>' +
-                util.esc(e.valor) + '</strong>. Al enviar se guardará como una nueva captura.</div>';
+                util.esc(e.valor) + '</strong>. Al guardar se registrará como una nueva captura.</div>';
         }
         if (e.tipo === 'nueva') {
             return '<div class="cd-llave-aviso nueva mt-2"><i class="bi bi-plus-circle me-1"></i>No hay capturas con <strong>' +
@@ -588,7 +588,7 @@
             html += '<div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="cdCal_' + this.nombreGrupo(p) + '"' +
                 ' data-cd-q="' + clave + '" data-cd-calendario="1"' + (marcado ? ' checked' : '') + '>' +
                 '<label class="form-check-label" for="cdCal_' + this.nombreGrupo(p) + '"><i class="bi bi-calendar-plus me-1"></i>' +
-                'Agregar a mi calendario de Outlook al enviar</label></div>';
+                'Agregar a mi calendario de Outlook al guardar</label></div>';
         }
         return html;
     };
@@ -1328,7 +1328,7 @@
 
     Renderer.prototype.setEnviando = function (enviando) {
         jQuery('.cd-enviar', this.$c).prop('disabled', enviando)
-            .html(enviando ? '<span class="spinner-border spinner-border-sm me-1"></span>Enviando...' : '<i class="bi bi-send me-1"></i>Enviar respuestas');
+            .html(enviando ? '<span class="spinner-border spinner-border-sm me-1"></span>Guardando...' : '<i class="bi bi-save me-1"></i>Guardar');
     };
 
     /**

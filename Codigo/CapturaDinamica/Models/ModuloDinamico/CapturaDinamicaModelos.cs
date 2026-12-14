@@ -130,6 +130,26 @@ namespace Solution_Radar.Models.ModuloDinamico
         public bool RequiereAutenticacion { get; set; }
         public string MensajeInicial { get; set; }
         public string MensajeFinal { get; set; }
+
+        /// <summary>
+        /// Función JavaScript que se ejecuta al guardar una respuesta, si existe en la página
+        /// (ej. "MiModulo.alGuardar"). Vacío = ninguna. Solo nombres: letras, números, _ y $ separados por puntos.
+        /// </summary>
+        public string FuncionAlGuardar { get; set; }
+
+        /// <summary>Normaliza FuncionAlGuardar: null si está vacía; devuelve un mensaje si el nombre no es válido.</summary>
+        public string ValidarFuncionAlGuardar()
+        {
+            var f = (FuncionAlGuardar ?? "").Trim();
+            if (f.StartsWith("window.")) { f = f.Substring(7); }
+            FuncionAlGuardar = f.Length == 0 ? null : f;
+            if (FuncionAlGuardar == null) { return null; }
+            if (f.Length > 200 || !System.Text.RegularExpressions.Regex.IsMatch(f, @"^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$"))
+            {
+                return "La función al guardar debe ser un nombre como MiModulo.alGuardar (sin paréntesis ni espacios).";
+            }
+            return null;
+        }
     }
 
     /// <summary>Regla de segmentación: quién puede responder.</summary>

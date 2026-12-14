@@ -220,7 +220,10 @@ namespace Solution_Radar.Controllers
         {
             return Ejecutar(delegate
             {
-                return _repositorio.GuardarBorrador(Deserializar<EncuestaEditor>(datos), LeerUsuario(usuario));
+                var e = Deserializar<EncuestaEditor>(datos);
+                string error = ValidarEncuesta(e);
+                if (error != null) { return ResultadoOperacion.Error(error); }
+                return _repositorio.GuardarBorrador(e, LeerUsuario(usuario));
             });
         }
 
@@ -230,7 +233,10 @@ namespace Solution_Radar.Controllers
         {
             return Ejecutar(delegate
             {
-                return _repositorio.Publicar(Deserializar<EncuestaEditor>(datos), LeerUsuario(usuario));
+                var e = Deserializar<EncuestaEditor>(datos);
+                string error = ValidarEncuesta(e);
+                if (error != null) { return ResultadoOperacion.Error(error); }
+                return _repositorio.Publicar(e, LeerUsuario(usuario));
             });
         }
 
@@ -526,6 +532,13 @@ namespace Solution_Radar.Controllers
             js.MaxJsonLength = int.MaxValue;
             Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache);
             return Content(js.Serialize(resultado), "application/json");
+        }
+
+        /// <summary>Validaciones de la encuesta antes de guardarla o publicarla (null = sin errores).</summary>
+        private static string ValidarEncuesta(EncuestaEditor e)
+        {
+            if (e == null || e.Publicacion == null) { return null; }
+            return e.Publicacion.ValidarFuncionAlGuardar();
         }
 
         private static T Deserializar<T>(string json)
