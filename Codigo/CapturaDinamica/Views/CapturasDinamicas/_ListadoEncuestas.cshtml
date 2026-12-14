@@ -50,6 +50,7 @@
                     <div class="cd-filtros d-flex flex-wrap gap-1 mb-2" role="tablist">
                         <button type="button" class="btn btn-sm activo" data-cd-sql="detalle">Detalle: una fila por valor contestado</button>
                         <button type="button" class="btn btn-sm" data-cd-sql="persona">Una fila por persona y pregunta</button>
+                        <button type="button" class="btn btn-sm" data-cd-sql="ultima">Última respuesta por persona</button>
                         <button type="button" class="btn btn-sm" data-cd-sql="resumen">Resumen por opción</button>
                     </div>
                     <div class="small text-cd-muted mb-2" id="cdConsultaSqlAyuda"></div>
@@ -89,7 +90,7 @@
 
 <script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.core.js")?v=1.6.1"></script>
 <script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.api.js")?v=1.6.1"></script>
-<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.listado.js")?v=1.6.1"></script>
+<script src="@Url.Content("~/Scripts/CapturasDinamicas/cd.listado.js")?v=1.6.2"></script>
 <script>
     CD.config.urls.listarEncuestas = '@Url.Action("ListarEncuestas", "CapturasDinamicas")';
     CD.config.urls.crearEncuesta = '@Url.Action("CrearEncuesta", "CapturasDinamicas")';

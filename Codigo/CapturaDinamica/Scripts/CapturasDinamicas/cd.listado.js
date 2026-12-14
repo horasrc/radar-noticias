@@ -181,6 +181,31 @@
                     ' ORDER BY r.FechaRespuesta, r.IdRespuesta, p.Orden;';
             }
         },
+        ultima: {
+            ayuda: 'La última respuesta de cada persona (o solo de @numEmpleado), una fila por pregunta: lo mismo que muestra la pantalla UltimaRespuesta/{id}. Con campo llave es la última captura de la persona, de cualquier valor de la llave.',
+            cuerpo: function () {
+                return 'DECLARE @numEmpleado VARCHAR(20) = NULL;      -- NULL = la última de cada persona; o \'99999999\' para una sola\n\n' +
+                    'WITH ultima AS (\n' +
+                    '    SELECT r.IdRespuesta,\n' +
+                    '           ROW_NUMBER() OVER (PARTITION BY r.NumEmpleado ORDER BY r.FechaRespuesta DESC, r.IdRespuesta DESC) AS n\n' +
+                    '      FROM portal.capturadinamica_tp_respuestaencuesta r\n' +
+                    '      JOIN portal.capturadinamica_tp_encuestaversion v ON v.IdVersion = r.IdVersion\n' +
+                    '     WHERE v.IdEncuesta = @idEncuesta\n' +
+                    '       AND (@numEmpleado IS NULL OR r.NumEmpleado = @numEmpleado)\n' +
+                    ')\n' +
+                    'SELECT r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
+                    '       v.NumeroVersion AS Version, p.Orden, p.Clave AS ClavePregunta, p.Texto AS Pregunta,\n' +
+                    '       STRING_AGG(' + SQL_VALOR + ', N\' | \')\n' +
+                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS Respuesta,\n' +
+                    '       STRING_AGG(NULLIF(CONCAT_WS(N\'·\', fila.IdInterno, o.IdInterno, det.IdInterno), N\'\'), N\' | \')\n' +
+                    '         WITHIN GROUP (ORDER BY fila.Orden, o.Orden) AS IdInterno      -- Id interno de las opciones elegidas\n' +
+                    SQL_FROM +
+                    '   AND r.IdRespuesta IN (SELECT u.IdRespuesta FROM ultima u WHERE u.n = 1)\n' +
+                    ' GROUP BY r.IdRespuesta, r.NumEmpleado, r.NombreEmpleado, r.Puesto, r.Cencos, r.FechaRespuesta,\n' +
+                    '          v.NumeroVersion, p.Orden, p.Clave, p.Texto\n' +
+                    ' ORDER BY r.NumEmpleado, p.Orden;';
+            }
+        },
         resumen: {
             ayuda: 'Cuántas personas eligieron cada opción de las preguntas con opciones (no incluye texto libre, números ni fechas).',
             cuerpo: function () {

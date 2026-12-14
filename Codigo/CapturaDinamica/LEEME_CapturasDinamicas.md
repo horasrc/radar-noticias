@@ -232,8 +232,10 @@ Reglas importantes:
 - El buscador encuentra por nombre o por Id exacto.
 - La columna **Vigencia** muestra las fechas o "Sin vigencia".
 - Botón **base de datos** (cilindro): modal con la consulta SQL de las respuestas, ya armada con el Id de la
-  encuesta, en tres formas: **detalle** (una fila por valor contestado), **una fila por persona y pregunta**
-  (`STRING_AGG`, SQL Server 2017+) y **resumen por opción**. Incluye textos de pregunta, opción, fila de matriz,
+  encuesta, en cuatro formas: **detalle** (una fila por valor contestado), **una fila por persona y pregunta**
+  (`STRING_AGG`, SQL Server 2017+), **última respuesta por persona** (igual que la anterior, pero solo la
+  respuesta más reciente de cada persona, o de una con `@numEmpleado`; es lo que muestra `UltimaRespuesta/{id}`)
+  y **resumen por opción**. Incluye textos de pregunta, opción, fila de matriz,
   sub-opción e Id interno. Las preguntas se leen de la versión que contestó cada persona. **Copiar consulta**
   usa el portapapeles; sin HTTPS deja el texto seleccionado para Ctrl+C. Se genera en `cd.listado.js`.
 
@@ -280,6 +282,9 @@ Reglas importantes:
 - Por AJAX: `cdCargar('@Url.Action("UltimaRespuestaParcial", "CapturasDinamicas")/4')`.
 - Usa los mismos endpoints (`ListarMisRespuestas` + `ObtenerMiRespuesta`) y `CD.MisRespuestas.ultima({ idEncuesta })`
   de `cd.misrespuestas.js`; no requiere cambios en las tablas.
+- La misma información en SQL (para usarla en otros lados): listado del administrador → botón **base de datos**
+  → **Última respuesta por persona**. Toma la más reciente por `FechaRespuesta` y, si empatan, el `IdRespuesta`
+  mayor (misma regla que la pantalla).
 
 ### Grid y datos sensibles (configuración posterior a crear la encuesta)
 Se configura en una **pantalla aparte** (botón con ícono de tabla en el listado → `ConfiguracionGrid/{id}`),
