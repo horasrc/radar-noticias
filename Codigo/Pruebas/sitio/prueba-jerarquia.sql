@@ -1,5 +1,5 @@
 ﻿--=============================================================================
--- RADAR · Pruebas del script 17 (jerarquía de las estructuras) — SOLO AMBIENTE DE PRUEBA
+-- RADAR · Pruebas de los scripts 17, 18 y 19 (jerarquía, su uso y población congelada) — SOLO AMBIENTE DE PRUEBA
 --
 -- ¡Borra toda la jerarquía publicada antes de empezar! Usa la plantilla del 10 y una
 -- estructura temporal "PRUEBA_JERARQUIA" (se borra al final). Al terminar deja publicadas
@@ -379,4 +379,152 @@ DELETE FROM @per; INSERT INTO @per EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro =
 SELECT @ok = CASE WHEN (SELECT origen_equipo FROM @per) = 'JERARQUIA' THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' regenerado el cierre: otra vez con jerarquía');
 GO
 DROP PROCEDURE PORTAL.RADAR_SP_FUENTE_ESTRUCTURA_PRUEBA_FALLA;
+GO
+
+--------------------------------------------------------------------------------
+-- 10. Fase 3 (script 19): población congelada de ejecuciones de noticias y encuestas
+--------------------------------------------------------------------------------
+SET NOCOUNT ON;
+DECLARE @u VARCHAR(50) = 'prueba_poblacion', @ok VARCHAR(5), @n INT, @n2 INT, @err INT, @c BIGINT,
+        @eA BIGINT, @eB BIGINT, @eE BIGINT, @eN BIGINT, @eM BIGINT, @x BIGINT,
+        @mes INT = YEAR(GETDATE()) * 100 + MONTH(GETDATE());
+DECLARE @eSuc BIGINT = (SELECT id_estructura FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE clave_estructura = 'SUCURSALES'),
+        @eStaff BIGINT = (SELECT id_estructura FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE clave_estructura = 'STAFF'),
+        @pobAnt INT = (SELECT PoblacionObjetivo FROM portal.capturadinamica_tp_encuestaversion WHERE IdVersion = 6);
+DECLARE @av TABLE (id_ejecucion BIGINT, id_version BIGINT, total_usuarios INT, contestaron INT, pendientes INT,
+                   porcentaje DECIMAL(5, 1), fuera_poblacion INT);
+DECLARE @eqT TABLE (registro INT, nombre NVARCHAR(200), clave_puesto INT, nombre_puesto NVARCHAR(150), clave_promotor VARCHAR(20), sucursal NVARCHAR(150));
+DECLARE @r TABLE (cve_mes INT, id_nodo BIGINT, clave_nodo VARCHAR(60), nom_nodo NVARCHAR(200), tipo_nodo CHAR(1),
+                  num_empleado BIGINT, es_titular BIT, nivel INT, distancia INT, clave_unidad VARCHAR(60), nom_unidad NVARCHAR(200));
+DECLARE @ctl TABLE (cve_mes INT, id_estructura BIGINT, resultado NVARCHAR(400));
+
+PRINT '--- 10. Población congelada (script 19)';
+-- Limpia ejecuciones de corridas anteriores de esta prueba
+UPDATE PORTAL.RADAR_TB_EJECUCION_NOTICIA SET estado = 'CANCELADA' WHERE usr_crea = @u;
+WHILE EXISTS (SELECT 1 FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE usr_crea = @u)
+BEGIN
+    SET @x = (SELECT MIN(id_ejecucion) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE usr_crea = @u);
+    EXEC PORTAL.RADAR_SP_EJECUCION_DEPURAR @idEjecucion = @x, @devolver = 0;
+END;
+
+-- Toda la estructura, encuesta "Ventas cantadas" (versión 6)
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 6, @idEstructura = @eSuc, @usuario = @u,
+     @nombre = N'Ventas cantadas · toda la estructura', @idEjecucion = @eA OUTPUT, @devolver = 0;
+SELECT @n = total_usuarios FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE id_ejecucion = @eA;
+SELECT @n2 = PoblacionObjetivo FROM portal.capturadinamica_tp_encuestaversion WHERE IdVersion = 6;
+SELECT @ok = CASE WHEN @n = 10 AND @n2 = 10 AND (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eA)) = 10
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' toda Sucursales: 10 personas y PoblacionObjetivo de la encuesta = 10 (', @n, ', ', @n2, ')');
+INSERT INTO @av EXEC PORTAL.RADAR_SP_EJECUCION_AVANCE @idEjecucion = @eA, @resultados = 1;
+SELECT @ok = CASE WHEN contestaron = 4 AND pendientes = 6 AND porcentaje = 40.0 AND fuera_poblacion = 0 THEN 'OK   ' ELSE 'FALLO' END FROM @av;
+PRINT CONCAT(@ok, ' avance: 4 de 10 contestaron (40 %)');
+
+-- Equipo del gerente = Mi equipo
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idVersion = 900, @idEstructura = @eSuc, @registroRaiz = 99999999,
+     @soloOperativos = 1, @usuario = @u, @idEjecucion = @eE OUTPUT, @devolver = 0;
+INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 2;
+SELECT @n = (SELECT COUNT(*) FROM (SELECT registro FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eE) EXCEPT SELECT registro FROM @eqT) d)
+          + (SELECT COUNT(*) FROM (SELECT registro FROM @eqT EXCEPT SELECT registro FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eE)) d);
+SELECT @ok = CASE WHEN @n = 0 AND (SELECT COUNT(*) FROM @eqT) = 3 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' dependientes operativos de Gerente Plaza = su Mi equipo (3, ', @n, ' diferencias)');
+
+-- Dependientes del subdirector = consulta de la jerarquía
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @registroRaiz = 33333555, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0;
+INSERT INTO @r EXEC PORTAL.RADAR_SP_CONSULTA_JERARQUIA_CIERRE @idEstructura = @eSuc, @numEmpleado = 33333555, @modo = 'DEPENDIENTES';
+SELECT @n = (SELECT COUNT(*) FROM (SELECT registro FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x) EXCEPT SELECT CAST(num_empleado AS INT) AS registro FROM @r) d)
+          + (SELECT COUNT(*) FROM (SELECT CAST(num_empleado AS INT) AS registro FROM @r EXCEPT SELECT registro FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x)) d);
+SELECT @ok = CASE WHEN @n = 0 AND (SELECT COUNT(*) FROM @r) = 5 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' dependientes de Rigoberto = consulta DEPENDIENTES (5, ', @n, ' diferencias)');
+SELECT @ok = CASE WHEN (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x) WHERE profundidad = 2) = 5 THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' profundidad = niveles debajo de su subdirección (2)');
+
+-- Raíz por nodo, profundidad máxima y puesto
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @claveNodoRaiz = 'U:S2', @profundidadMax = 1, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0;
+SET @n = (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x));
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @claveNodoRaiz = 'U:S2', @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0;
+SET @n2 = (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x));
+SELECT @ok = CASE WHEN @n = 1 AND @n2 = 6 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' nodo U:S2: 1 persona a un nivel, 6 en total (', @n, ', ', @n2, ')');
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @clavePuesto = 500559, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0;
+SELECT @ok = CASE WHEN (SELECT STRING_AGG(registro, ',') FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x)) = '55555556' THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' filtro por puesto 500559: solo Pedro Ramírez');
+
+-- La población no cambia si la jerarquía cambia después
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_CREAR @idEstructura = @eSuc, @usuario = @u, @manual = 1, @idCarga = @c OUTPUT, @devolver = 0;
+INSERT INTO PORTAL.RADAR_STG_JERARQUIA_ESTRUCTURA (id_carga, clave_nodo, clave_nodo_padre, nom_nodo, tipo_nodo, nivel, num_empleado, es_titular)
+SELECT @c, clave_nodo, CASE clave_nodo WHEN 'P:55555558' THEN 'U:U7' ELSE clave_nodo_padre END, nom_nodo, tipo_nodo, nivel, num_empleado, es_titular
+  FROM PORTAL.RADAR_TC_JERARQUIA_ESTRUCTURA WHERE id_estructura = @eSuc AND cve_mes = @mes AND activo = 1;
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_VALIDAR @idCarga = @c, @usuario = @u, @devolver = 0;
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_PUBLICAR @idCarga = @c, @usuario = @u, @devolver = 0;
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @registroRaiz = 99999999, @soloOperativos = 1, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0;
+SELECT @ok = CASE WHEN EXISTS (SELECT 1 FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eE) WHERE registro = 55555558)
+                   AND (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eE)) = 3
+                   AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x) WHERE registro = 55555558)
+                   AND (SELECT COUNT(*) FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@x)) = 2
+             THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' Leticia se movió a Tlalpan: la ejecución congelada la conserva, una nueva ya no');
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @idEstructura = @eSuc, @usuario = @u, @devolver = 0;   -- regresa a la plantilla
+
+SET @err = 0;
+BEGIN TRY UPDATE PORTAL.RADAR_TD_EJECUCION_USUARIO SET nombre = N'x' WHERE id_ejecucion = @eE; END TRY
+BEGIN CATCH SET @err = ERROR_NUMBER(); IF XACT_STATE() <> 0 ROLLBACK; END CATCH;
+SET @n = @err; SET @err = 0;
+BEGIN TRY DELETE FROM PORTAL.RADAR_TD_EJECUCION_USUARIO WHERE id_ejecucion = @eE; END TRY
+BEGIN CATCH SET @err = ERROR_NUMBER(); IF XACT_STATE() <> 0 ROLLBACK; END CATCH;
+SELECT @ok = CASE WHEN @n = 50208 AND @err = 50208 AND (SELECT COUNT(*) FROM PORTAL.RADAR_TD_EJECUCION_USUARIO WHERE id_ejecucion = @eE) = 3
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' la población no se puede modificar ni borrar (', @n, ', ', @err, ')');
+
+-- Errores
+SET @n = (SELECT COUNT(*) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA);
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @registroRaiz = 55555558, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @err = 50206 AND (SELECT COUNT(*) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA) = @n THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' población vacía (ejecutiva sin dependientes): 50206 y no queda ejecución (', @err, ')');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eStaff, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @err = 50206 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' Staff: su única persona tiene el puesto inactivo, población vacía (', @err, ')');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @claveNodoRaiz = 'U:X99', @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SET @n = @err;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 999999, @idEstructura = @eSuc, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SET @n2 = @err;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'OTRO', @idEstructura = @eSuc, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @n = 50204 AND @n2 = 50205 AND @err = 50200 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' raíz inexistente, versión de encuesta inexistente y tipo inválido (', @n, ', ', @n2, ', ', @err, ')');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @cveMes = 190001, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @err = 50201 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' mes sin jerarquía publicada: 50201 (', @err, ')');
+UPDATE PORTAL.RADAR_TC_JERARQUIA_ESTRUCTURA SET fec_act = fec_act WHERE id_estructura = @eSuc AND cve_mes = @mes AND clave_nodo = 'R';
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+INSERT INTO @ctl EXEC PORTAL.RADAR_SP_CONTROLA_ACTUALIZACION_CIERRE;
+SELECT @ok = CASE WHEN @err = 50202 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' cierre SUCIA: no congela (', @err, ')');
+WAITFOR DELAY '00:00:00.010';
+UPDATE PORTAL.RADAR_TC_EMPLEADO_PLANTILLA SET fec_act = SYSDATETIME() WHERE registro = 55555557 AND id_estructura = @eSuc AND activo = 1;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'NOTICIA', @idEstructura = @eSuc, @usuario = @u, @idEjecucion = @x OUTPUT, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @idEstructura = @eSuc, @usuario = @u, @devolver = 0;
+SELECT @ok = CASE WHEN @err = 50203 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' plantilla más nueva que la jerarquía: pide regenerarla (', @err, ')');
+
+-- PoblacionObjetivo con dos ejecuciones de la misma encuesta, cancelar y depurar
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 6, @idEstructura = @eSuc, @registroRaiz = 77777777, @usuario = @u, @idEjecucion = @eB OUTPUT, @devolver = 0;
+SET @n = (SELECT PoblacionObjetivo FROM portal.capturadinamica_tp_encuestaversion WHERE IdVersion = 6);
+EXEC PORTAL.RADAR_SP_EJECUCION_CANCELAR @idEjecucion = @eA, @usuario = @u, @motivo = N'prueba';
+SET @n2 = (SELECT PoblacionObjetivo FROM portal.capturadinamica_tp_encuestaversion WHERE IdVersion = 6);
+SELECT @ok = CASE WHEN @n = 10 AND @n2 = 1 AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_FN_EJECUCION_POBLACION(@eA))
+                   AND (SELECT COUNT(*) FROM PORTAL.RADAR_TD_EJECUCION_USUARIO WHERE id_ejecucion = @eA) = 10
+             THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' cancelar: ya no da población, la lista queda y PoblacionObjetivo baja a la otra ejecución (', @n, ' → ', @n2, ')');
+DELETE FROM @av; INSERT INTO @av EXEC PORTAL.RADAR_SP_EJECUCION_AVANCE @idEjecucion = @eB, @resultados = 1;
+SELECT @ok = CASE WHEN total_usuarios = 1 AND contestaron = 0 AND fuera_poblacion = 4 THEN 'OK   ' ELSE 'FALLO' END FROM @av;
+PRINT CONCAT(@ok, ' avance del equipo de Laura: Mario falta, 4 respuestas son de fuera de la población');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_AVANCE @idEjecucion = @eE, @resultados = 1; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SET @n = @err;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_CANCELAR @idEjecucion = @eA, @usuario = @u; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @n = 50207 AND @err = 50207 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' avance de una noticia y doble cancelación: 50207 (', @n, ', ', @err, ')');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_EJECUCION_DEPURAR @idEjecucion = @eB, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+EXEC PORTAL.RADAR_SP_EJECUCION_DEPURAR @idEjecucion = @eA, @devolver = 0;
+SELECT @ok = CASE WHEN @err = 50209 AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE id_ejecucion = @eA)
+                   AND NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_TD_EJECUCION_USUARIO WHERE id_ejecucion = @eA)
+                   AND EXISTS (SELECT 1 FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE id_ejecucion = @eB)
+                   AND CAST(SESSION_CONTEXT(N'RADAR_EJECUCION_DEPURA') AS INT) IS NULL
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' depurar: una congelada no se borra (', @err, '); la cancelada sí, con su población');
+
+-- Deja todo como estaba: sin ejecuciones de esta prueba y la PoblacionObjetivo original
+UPDATE PORTAL.RADAR_TB_EJECUCION_NOTICIA SET estado = 'CANCELADA' WHERE usr_crea = @u;
+WHILE EXISTS (SELECT 1 FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE usr_crea = @u)
+BEGIN
+    SET @x = (SELECT MIN(id_ejecucion) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA WHERE usr_crea = @u);
+    EXEC PORTAL.RADAR_SP_EJECUCION_DEPURAR @idEjecucion = @x, @devolver = 0;
+END;
+UPDATE portal.capturadinamica_tp_encuestaversion SET PoblacionObjetivo = @pobAnt WHERE IdVersion = 6;
+SELECT @ok = CASE WHEN PORTAL.RADAR_FN_JERARQUIA_VIGENTE(@eSuc) = @mes THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' al terminar, la jerarquía de Sucursales vuelve a estar vigente');
 GO

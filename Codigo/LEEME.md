@@ -32,7 +32,8 @@ Codigo/
     16_RADAR_home_consulta.sql        /radar/home: secciones CONSULTA (lista de una consulta de RADAR_TC_CONSULTA, noticias GRID_DINAMICO) y ENCUESTA (captura del renglón) + SP RADAR_SP_HOME_CONSULTA
     17_RADAR_jerarquia_estructura.sql jerarquía de las estructuras (Requisitos_Estructura, fase 1): padre-hijo mensual, tabla de cierre, cargas y consulta de superiores/dependientes
     18_RADAR_jerarquia_uso.sql        fase 2: "Mi equipo" (RADAR_SP_HOME_PERSONA) y la emulación "solo su línea" leen la jerarquía, con respaldo en la plantilla
-    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12 y 16-18); se arma con armar_produccion.ps1, no editar a mano
+    19_RADAR_poblacion_congelada.sql  fase 3: población congelada de cada ejecución de noticia o encuesta (y avance de encuestas)
+    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12 y 16-19); se arma con armar_produccion.ps1, no editar a mano
     armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
     App_Start/RadarEditorBundles.cs
@@ -326,13 +327,13 @@ oportunidades del portal lean `alcance` (hoy se guarda y se regresa en `RADAR_SP
 `RADAR_SP_CARGA_APLICAR`. Si las bajas pasan del 10 % el ETL recibe el error 50045 y la carga queda
 "Validada" para que un administrador la revise y confirme en P6.
 
-## Jerarquía de las estructuras (Requisitos_Estructura · scripts 17 y 18)
+## Jerarquía de las estructuras (Requisitos_Estructura · scripts 17, 18 y 19)
 
 Guarda quién cuelga de quién en cada estructura, con cualquier número de niveles, y todas las relaciones
 antecesor → descendiente ya calculadas (tabla de cierre), para responder "mis dependientes" y "mis
 superiores" con un solo `WHERE`. Fase 1 (17): las tablas, las cargas y la consulta. Fase 2 (18): "Mi equipo"
-de los tableros y la emulación "solo su línea" la usan (ver **Uso en el portal**, abajo). Pendiente, fase 3:
-población congelada de noticias.
+de los tableros y la emulación "solo su línea" la usan (ver **Uso en el portal**, abajo). Fase 3 (19):
+población congelada de cada ejecución de noticia o encuesta (ver **Población congelada**, abajo).
 
 | Tabla | Qué guarda |
 |---|---|
@@ -403,6 +404,32 @@ después `11` y `18`).
   `EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @usuario = 'etl';`. Mientras no corra, manda la plantilla.
 - Con la jerarquía generada desde la plantilla el resultado es **el mismo** que antes (las pruebas lo
   comparan persona por persona); cambia cuando la jerarquía viene de otra fuente o se corrige con una carga.
+
+**Población congelada (script 19).** Cada ejecución de una noticia o encuesta guarda a quién iba dirigida,
+resuelto con la jerarquía del mes; si la jerarquía cambia después, la lista de esa ejecución no cambia.
+Solo SQL, sin pantalla.
+
+| Objeto | Qué hace |
+|---|---|
+| `RADAR_TB_EJECUCION_NOTICIA` | cada ejecución: `tipo_ejecucion` (`NOTICIA` / `ENCUESTA`), `id_version`, mes y estructura usados, raíz, filtros, estado (`CONGELADA` / `CANCELADA`) y `total_usuarios` |
+| `RADAR_TD_EJECUCION_USUARIO` | la población: registro, nombre, puesto, cencos, nodo y unidad de origen, `es_titular` y `profundidad` (niveles debajo de la raíz). Un trigger impide cambiarla o borrarla (50208) |
+| `RADAR_SP_EJECUCION_CONGELAR` | resuelve y guarda la población en una transacción. Raíz: `@registroRaiz` (sus dependientes, como en Mi equipo), `@claveNodoRaiz` (`'U:S2'`, `'R'`…, él incluido) o nada (toda la estructura). Filtros: `@profundidadMax`, `@soloOperativos`, `@clavePuesto`. No entra quien tiene un puesto inactivo |
+| `RADAR_FN_EJECUCION_POBLACION` | la población de una ejecución `CONGELADA`, para que el proceso que genera las noticias haga `INSERT … SELECT` |
+| `RADAR_SP_EJECUCION_AVANCE` | encuestas: total, contestaron, pendientes, % y respuestas de gente fuera de la población; luego quién contestó y quién falta |
+| `RADAR_SP_EJECUCION_DETALLE` / `_CANCELAR` / `_DEPURAR` | ver una ejecución; cancelarla (la lista queda como evidencia); borrar canceladas o meses viejos |
+
+En una ejecución `ENCUESTA`, `id_version` es el `IdVersion` de Captura Dinámica, y al congelar o cancelar
+`PoblacionObjetivo` de esa versión queda en las personas distintas de sus ejecuciones congeladas (si ya no le
+queda ninguna, no se toca). En `NOTICIA`, `id_version` es libre (el patrón o proceso que la genera). Congelar
+exige la jerarquía publicada del mes con su cierre LISTA (50201, 50202); en el mes actual, si la plantilla
+cambió después de la última jerarquía pide correr `RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR` (50203). Errores 50200–50209.
+
+```sql
+DECLARE @id BIGINT;
+EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 6, @idEstructura = 1,
+     @registroRaiz = 99999999, @soloOperativos = 1, @usuario = 'admin', @idEjecucion = @id OUTPUT;
+EXEC PORTAL.RADAR_SP_EJECUCION_AVANCE @idEjecucion = @id;
+```
 
 ## P7 · Administrador de noticias (Requisitos_Final\Req_Administrador_Noticias.txt)
 
@@ -832,12 +859,15 @@ Después, `.\iniciar-sitio.ps1`.
 - **SQL:** `09_RADAR_pruebas_editor.sql` (36) y `10_RADAR_pruebas_plantilla.sql` (54: cargas con errores,
   RN-24, perfil en 4 estructuras, cartera del BDM, 10 casos de permisos incluido "solo su línea" y
   persona fuera de plantilla, RN-21, Probar = real, bitácora, RN-23, RN-25, RN-26, ETL = CSV, variantes
-  por estructura + puesto y noticias por estructura). `Pruebas/sitio/prueba-jerarquia.sql` (43, scripts 17 y 18:
+  por estructura + puesto y noticias por estructura). `Pruebas/sitio/prueba-jerarquia.sql` (63, scripts 17, 18 y 19:
   plantilla → árbol, dependientes = equipo de `RADAR_SP_HOME_PERSONA` en cada persona, SIN_CAMBIOS, árbol de
   8 niveles, carga inválida con ciclo, altas / cambios / transferencias / bajas, historia mensual, mes anterior
   rechazado con rollback, trigger SUCIA, validación vieja y generadores fuera del contrato o con falla; fase 2:
   Mi equipo y emulación iguales con y sin jerarquía para cada persona, una persona movida solo en la jerarquía
-  cambia de equipo y de "línea", y los respaldos: plantilla más nueva, `usa_jerarquia = 0` y cierre SUCIA).
+  cambia de equipo y de "línea", y los respaldos: plantilla más nueva, `usa_jerarquia = 0` y cierre SUCIA; fase 3:
+  población de toda la estructura, de un gerente (= su Mi equipo), de un subdirector (= consulta
+  DEPENDIENTES), por nodo, profundidad y puesto, avance de la encuesta, la población no cambia al mover a
+  alguien después, no se puede modificar, errores 50200–50209, PoblacionObjetivo, cancelar y depurar).
 - **Editor sin servidor:** `Pruebas/editor/probar-editor.ps1` (59 comprobaciones con mouse y teclado
   simulados en Edge, más capturas en `%TEMP%\radar-editor-pruebas`). Si cambias el marcado de
   `Editor.cshtml`, conserva las marcas `<!-- RE:INICIO -->` y `<!-- RE:FIN -->`.

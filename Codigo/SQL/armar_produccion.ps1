@@ -1,6 +1,6 @@
 ﻿# ==========================================================================
 # RADAR · Arma RADAR_produccion.sql: un solo script con todo lo de RADAR que va
-# a producción, en el orden correcto (00-08, 11, 12 y 16-18).
+# a producción, en el orden correcto (00-08, 11, 12 y 16-19).
 #
 # No incluye: 09 y 10 (pruebas), 13 (configuración: se llena a mano), 14
 # (ejemplos, solo para un portal de prueba) ni 15 (SP de consulta opcional).
@@ -14,7 +14,7 @@ $scripts = '00_RADAR_catalogos_iconos_colores', '01_RADAR_editor_tablas', '02_RA
            '03_RADAR_plantilla_tablas', '04_RADAR_editor_sp', '05_RADAR_plantilla_sp',
            '06_RADAR_noticias_estructura', '07_RADAR_admin_noticias', '08_RADAR_publicacion_roles',
            '11_RADAR_estructuras_puestos', '12_RADAR_home_tablero', '16_RADAR_home_consulta',
-           '17_RADAR_jerarquia_estructura', '18_RADAR_jerarquia_uso'
+           '17_RADAR_jerarquia_estructura', '18_RADAR_jerarquia_uso', '19_RADAR_poblacion_congelada'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $sb = New-Object System.Text.StringBuilder
 
