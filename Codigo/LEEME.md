@@ -30,7 +30,8 @@ Codigo/
     14_RADAR_home_ejemplos.sql        /radar/home en un portal de PRUEBA: encuestas con capturas, tableros y noticias de ejemplo (revisa con @aplicar = 0)
     15_RADAR_sp_administrador_portal.sql  SP RADAR_SP_GET_ADMINISTRADOR_PORTAL: página, vistas, secciones y grupos de noticias que ve un usuario, con cuántas noticias tiene en cada grupo
     16_RADAR_home_consulta.sql        /radar/home: secciones CONSULTA (lista de una consulta de RADAR_TC_CONSULTA, noticias GRID_DINAMICO) y ENCUESTA (captura del renglón) + SP RADAR_SP_HOME_CONSULTA
-    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11 y 12); se arma con armar_produccion.ps1, no editar a mano
+    17_RADAR_jerarquia_estructura.sql jerarquía de las estructuras (Requisitos_Estructura, fase 1): padre-hijo mensual, tabla de cierre, cargas y consulta de superiores/dependientes
+    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12, 16 y 17); se arma con armar_produccion.ps1, no editar a mano
     armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
     App_Start/RadarEditorBundles.cs
@@ -323,6 +324,66 @@ oportunidades del portal lean `alcance` (hoy se guarda y se regresa en `RADAR_SP
 `RADAR_STG_EMPLEADO_PLANTILLA` con ese `id_carga` (todo como texto) → `RADAR_SP_CARGA_VALIDAR` →
 `RADAR_SP_CARGA_APLICAR`. Si las bajas pasan del 10 % el ETL recibe el error 50045 y la carga queda
 "Validada" para que un administrador la revise y confirme en P6.
+
+## Jerarquía de las estructuras (Requisitos_Estructura, fase 1 · script 17)
+
+Guarda quién cuelga de quién en cada estructura, con cualquier número de niveles, y todas las relaciones
+antecesor → descendiente ya calculadas (tabla de cierre), para responder "mis dependientes" y "mis
+superiores" con un solo `WHERE`. Es solo SQL: en esta fase **nada del portal la usa todavía** (fase 2:
+"Mi equipo" de los tableros y la emulación "solo su línea"; fase 3: población congelada de noticias).
+
+| Tabla | Qué guarda |
+|---|---|
+| `RADAR_TB_CARGA_ESTRUCTURA` | cada carga: estructura, mes (`cve_mes` AAAAMM), origen, estado y altas / cambios / transferencias / bajas / errores |
+| `RADAR_STG_JERARQUIA_ESTRUCTURA` | los nodos recibidos, con el error o la acción de cada uno |
+| `RADAR_TC_JERARQUIA_ESTRUCTURA` | padre-hijo publicado, **por mes**; los nodos que se van quedan con `activo = 0` |
+| `RADAR_TC_JERARQUIA_CIERRE` | antecesor → descendiente con `distancia` (solo nodos activos; cada nodo consigo mismo con 0) |
+| `RADAR_TB_CIERRE_CONTROL` | por mes y estructura: `SUCIA` (el padre-hijo cambió) o `LISTA` |
+| `RADAR_TC_ESTRUCTURA.fuente_jerarquia` | SP que genera los nodos de esa estructura (NULL = desde la plantilla) |
+
+Se reutiliza nuestra `RADAR_TC_ESTRUCTURA` (el diseño original crea otra con el mismo nombre) y no se crea
+`RADAR_TC_USUARIO`: las personas salen de `RADAR_TC_EMPLEADO_PLANTILLA`.
+
+**Flujo** (`RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR` hace los tres pasos; `@idEstructura` NULL = todas):
+
+1. `RADAR_SP_CARGA_ESTRUCTURA_CREAR` abre la carga (RECIBIDA) y corre el generador. Con `@manual = 1` no
+   corre nada: quien llama inserta los nodos en la tabla de paso con ese `id_carga`.
+2. `RADAR_SP_CARGA_ESTRUCTURA_VALIDAR`: errores por nodo (sin clave / nombre / tipo, persona sin
+   `num_empleado`, clave o persona repetida, padre que no viene, más de una raíz, ciclos o nodos que no
+   cuelgan de la raíz) → **INVALIDA**. Sin errores compara contra el último mes publicado: sin diferencias
+   → **SIN_CAMBIOS** (no se reconstruye nada); con diferencias → **VALIDADA**.
+3. `RADAR_SP_CARGA_ESTRUCTURA_PUBLICAR`, en una sola transacción: si el mes es nuevo copia el anterior
+   (historia), aplica altas, cambios, transferencias (conservan su `id_nodo`) y bajas lógicas; el trigger
+   `RADAR_TR_JERARQUIA_INVALIDA_CIERRE` deja el cierre SUCIA y `RADAR_SP_GENERA_JERARQUIA_CIERRE` lo
+   regenera → LISTA y la carga **PUBLICADA**. Si algo falla se deshace todo y la carga queda en ERROR. No
+   se publica un mes anterior al último publicado (50184) ni una validación vieja (50190: vuelve a validar).
+
+**Generador desde la plantilla** (`RADAR_SP_FUENTE_ESTRUCTURA_PLANTILLA`): raíz `R` = la estructura,
+unidades `U:D<divisional>`, `U:S<subdirección>`, `U:U<sucursal>` y personas `P:<registro>`. Con alcance
+(script 11) `DIVISIONAL`, `SUBDIRECCION` o `SUCURSAL` la persona es **titular** de esa unidad; con
+`ESTRUCTURA`, de la raíz; con `PROPIO` cuelga de su unidad más baja. Así sus dependientes operativos
+(`es_titular = 0`) son exactamente el equipo que hoy calcula `RADAR_SP_HOME_PERSONA` (lo comprueban las pruebas).
+
+**Agregar otra fuente** (Premier, ONE…) sin tocar el validador ni el publicador: crear
+`PORTAL.RADAR_SP_FUENTE_ESTRUCTURA_<NOMBRE> @idCarga BIGINT` que inserte en la tabla de paso
+`clave_nodo`, `clave_nodo_padre`, `nom_nodo`, `tipo_nodo` (R raíz · U unidad · P persona), `nivel`,
+`num_empleado` y `es_titular`, y registrarlo en `RADAR_TC_ESTRUCTURA.fuente_jerarquia`. Solo se aceptan SP
+de `PORTAL` con ese prefijo.
+
+**Consultar:**
+
+```sql
+-- Dependientes (o superiores) de una persona; @cveMes NULL = mes actual (usa el último publicado <= ese mes)
+EXEC PORTAL.RADAR_SP_CONSULTA_JERARQUIA_CIERRE @idEstructura = 1, @numEmpleado = 99999999, @modo = 'DEPENDIENTES';
+EXEC PORTAL.RADAR_SP_CONSULTA_JERARQUIA_CIERRE @idEstructura = 1, @numEmpleado = 55555558, @modo = 'SUPERIORES';
+-- Job mensual o diario: todas las estructuras activas, solo se reconstruyen las que cambiaron
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @usuario = 'job';
+-- Qué cambió en una carga (errores, altas, cambios, transferencias y bajas)
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_DETALLE @idCarga = 12;
+```
+
+La consulta rechaza un cierre SUCIA (50188). Si se corrige un nodo a mano en `RADAR_TC_JERARQUIA_ESTRUCTURA`,
+el trigger lo deja SUCIA hasta ejecutar `RADAR_SP_CONTROLA_ACTUALIZACION_CIERRE`. Errores 50180–50191.
 
 ## P7 · Administrador de noticias (Requisitos_Final\Req_Administrador_Noticias.txt)
 
@@ -752,7 +813,10 @@ Después, `.\iniciar-sitio.ps1`.
 - **SQL:** `09_RADAR_pruebas_editor.sql` (36) y `10_RADAR_pruebas_plantilla.sql` (54: cargas con errores,
   RN-24, perfil en 4 estructuras, cartera del BDM, 10 casos de permisos incluido "solo su línea" y
   persona fuera de plantilla, RN-21, Probar = real, bitácora, RN-23, RN-25, RN-26, ETL = CSV, variantes
-  por estructura + puesto y noticias por estructura).
+  por estructura + puesto y noticias por estructura). `Pruebas/sitio/prueba-jerarquia.sql` (33, script 17:
+  plantilla → árbol, dependientes = equipo de `RADAR_SP_HOME_PERSONA` en cada persona, SIN_CAMBIOS, árbol de
+  8 niveles, carga inválida con ciclo, altas / cambios / transferencias / bajas, historia mensual, mes anterior
+  rechazado con rollback, trigger SUCIA, validación vieja y generadores fuera del contrato o con falla).
 - **Editor sin servidor:** `Pruebas/editor/probar-editor.ps1` (59 comprobaciones con mouse y teclado
   simulados en Edge, más capturas en `%TEMP%\radar-editor-pruebas`). Si cambias el marcado de
   `Editor.cshtml`, conserva las marcas `<!-- RE:INICIO -->` y `<!-- RE:FIN -->`.
