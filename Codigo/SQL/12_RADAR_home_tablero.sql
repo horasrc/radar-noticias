@@ -214,6 +214,7 @@ GO
 --   dentro del alcance del puesto de la persona (script 11): ESTRUCTURA, DIVISIONAL,
 --   SUBDIRECCION o SUCURSAL. Con alcance PROPIO no tiene equipo.
 --   Resultados: 1) persona (0 o 1 fila)  2) equipo
+--   El 18 lo vuelve a crear para que use la jerarquía (script 17): si vuelves a ejecutar este, ejecuta el 18.
 --=============================================================================
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_HOME_PERSONA]
     @registro     INT,

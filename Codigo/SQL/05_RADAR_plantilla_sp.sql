@@ -97,6 +97,8 @@ GO
 --   Una fila por persona-estructura-regla que lo permite.
 --   "Solo su línea": misma divisional / subdirección / sucursal según el nivel
 --   del puesto con el que la regla lo incluye (Nacional = cualquiera).
+--   El 18 vuelve a crear esta función y RADAR_FN_EMULACION_REGLAS para que "solo su línea" use la
+--   jerarquía (script 17): si vuelves a ejecutar este, ejecuta después el 11 y el 18.
 --=============================================================================
 CREATE OR ALTER FUNCTION [PORTAL].[RADAR_FN_EMULACION_PERMITIDOS] (@registroReal INT, @registroObjetivo INT)
 RETURNS TABLE

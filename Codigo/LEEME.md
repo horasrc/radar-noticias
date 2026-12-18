@@ -31,7 +31,8 @@ Codigo/
     15_RADAR_sp_administrador_portal.sql  SP RADAR_SP_GET_ADMINISTRADOR_PORTAL: página, vistas, secciones y grupos de noticias que ve un usuario, con cuántas noticias tiene en cada grupo
     16_RADAR_home_consulta.sql        /radar/home: secciones CONSULTA (lista de una consulta de RADAR_TC_CONSULTA, noticias GRID_DINAMICO) y ENCUESTA (captura del renglón) + SP RADAR_SP_HOME_CONSULTA
     17_RADAR_jerarquia_estructura.sql jerarquía de las estructuras (Requisitos_Estructura, fase 1): padre-hijo mensual, tabla de cierre, cargas y consulta de superiores/dependientes
-    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12, 16 y 17); se arma con armar_produccion.ps1, no editar a mano
+    18_RADAR_jerarquia_uso.sql        fase 2: "Mi equipo" (RADAR_SP_HOME_PERSONA) y la emulación "solo su línea" leen la jerarquía, con respaldo en la plantilla
+    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12 y 16-18); se arma con armar_produccion.ps1, no editar a mano
     armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
     App_Start/RadarEditorBundles.cs
@@ -325,12 +326,13 @@ oportunidades del portal lean `alcance` (hoy se guarda y se regresa en `RADAR_SP
 `RADAR_SP_CARGA_APLICAR`. Si las bajas pasan del 10 % el ETL recibe el error 50045 y la carga queda
 "Validada" para que un administrador la revise y confirme en P6.
 
-## Jerarquía de las estructuras (Requisitos_Estructura, fase 1 · script 17)
+## Jerarquía de las estructuras (Requisitos_Estructura · scripts 17 y 18)
 
 Guarda quién cuelga de quién en cada estructura, con cualquier número de niveles, y todas las relaciones
 antecesor → descendiente ya calculadas (tabla de cierre), para responder "mis dependientes" y "mis
-superiores" con un solo `WHERE`. Es solo SQL: en esta fase **nada del portal la usa todavía** (fase 2:
-"Mi equipo" de los tableros y la emulación "solo su línea"; fase 3: población congelada de noticias).
+superiores" con un solo `WHERE`. Fase 1 (17): las tablas, las cargas y la consulta. Fase 2 (18): "Mi equipo"
+de los tableros y la emulación "solo su línea" la usan (ver **Uso en el portal**, abajo). Pendiente, fase 3:
+población congelada de noticias.
 
 | Tabla | Qué guarda |
 |---|---|
@@ -384,6 +386,23 @@ EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_DETALLE @idCarga = 12;
 
 La consulta rechaza un cierre SUCIA (50188). Si se corrige un nodo a mano en `RADAR_TC_JERARQUIA_ESTRUCTURA`,
 el trigger lo deja SUCIA hasta ejecutar `RADAR_SP_CONTROLA_ACTUALIZACION_CIERRE`. Errores 50180–50191.
+
+**Uso en el portal (script 18).** Sin cambios en C# ni en JS: se vuelven a crear `RADAR_SP_HOME_PERSONA`,
+`RADAR_FN_EMULACION_REGLAS` y `RADAR_FN_EMULACION_PERMITIDOS` (si vuelves a ejecutar `05` o `12`, ejecuta
+después `11` y `18`).
+
+- **Mi equipo** (tableros de `/radar/home`): los dependientes operativos (`es_titular = 0`) de la persona en su
+  estructura, a cualquier profundidad. La primera fila del SP trae `origen_equipo` = `JERARQUIA` o `PLANTILLA`.
+- **Emulación "solo su línea"**: si el objetivo está en la misma estructura de la fila que habilita la regla,
+  puede emularlo quien tenga al objetivo colgando de su unidad (gerente → su sucursal, subdirector → su
+  subdirección…). Nacional sigue siendo "cualquiera"; un objetivo en otra estructura sigue con las claves.
+- **Respaldo** (`RADAR_FN_JERARQUIA_VIGENTE`): se usa la regla de antes (claves de la plantilla) si la estructura
+  tiene `usa_jerarquia = 0` (interruptor nuevo en `RADAR_TC_ESTRUCTURA`), no hay mes publicado, el cierre está
+  SUCIA o, en las que se generan desde la plantilla, la plantilla cambió después de la última carga de
+  jerarquía. Por eso, **al final del ETL de plantilla** (y después de aplicar una carga en P6) corre
+  `EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @usuario = 'etl';`. Mientras no corra, manda la plantilla.
+- Con la jerarquía generada desde la plantilla el resultado es **el mismo** que antes (las pruebas lo
+  comparan persona por persona); cambia cuando la jerarquía viene de otra fuente o se corrige con una carga.
 
 ## P7 · Administrador de noticias (Requisitos_Final\Req_Administrador_Noticias.txt)
 
@@ -813,10 +832,12 @@ Después, `.\iniciar-sitio.ps1`.
 - **SQL:** `09_RADAR_pruebas_editor.sql` (36) y `10_RADAR_pruebas_plantilla.sql` (54: cargas con errores,
   RN-24, perfil en 4 estructuras, cartera del BDM, 10 casos de permisos incluido "solo su línea" y
   persona fuera de plantilla, RN-21, Probar = real, bitácora, RN-23, RN-25, RN-26, ETL = CSV, variantes
-  por estructura + puesto y noticias por estructura). `Pruebas/sitio/prueba-jerarquia.sql` (33, script 17:
+  por estructura + puesto y noticias por estructura). `Pruebas/sitio/prueba-jerarquia.sql` (43, scripts 17 y 18:
   plantilla → árbol, dependientes = equipo de `RADAR_SP_HOME_PERSONA` en cada persona, SIN_CAMBIOS, árbol de
   8 niveles, carga inválida con ciclo, altas / cambios / transferencias / bajas, historia mensual, mes anterior
-  rechazado con rollback, trigger SUCIA, validación vieja y generadores fuera del contrato o con falla).
+  rechazado con rollback, trigger SUCIA, validación vieja y generadores fuera del contrato o con falla; fase 2:
+  Mi equipo y emulación iguales con y sin jerarquía para cada persona, una persona movida solo en la jerarquía
+  cambia de equipo y de "línea", y los respaldos: plantilla más nueva, `usa_jerarquia = 0` y cierre SUCIA).
 - **Editor sin servidor:** `Pruebas/editor/probar-editor.ps1` (59 comprobaciones con mouse y teclado
   simulados en Edge, más capturas en `%TEMP%\radar-editor-pruebas`). Si cambias el marcado de
   `Editor.cshtml`, conserva las marcas `<!-- RE:INICIO -->` y `<!-- RE:FIN -->`.

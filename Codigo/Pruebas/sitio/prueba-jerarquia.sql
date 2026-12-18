@@ -297,6 +297,86 @@ EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @usuario = 'semilla-jerarquia', @
 SELECT @n = COUNT(*), @n2 = SUM(CASE WHEN estado = 'PUBLICADA' THEN 1 ELSE 0 END) FROM PORTAL.RADAR_TB_CARGA_ESTRUCTURA;
 SELECT @ok = CASE WHEN @n = @n2 AND @n = (SELECT COUNT(*) FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE activo = 1) THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok,
              ' quedan publicadas ', @n2, ' estructuras del mes ', @mes, ' desde la plantilla');
+
+--------------------------------------------------------------------------------
+PRINT '--- 9. Fase 2 (script 18): Mi equipo y "solo su línea" con la jerarquía';
+DECLARE @eqA TABLE (yo INT, registro INT, nombre NVARCHAR(200), clave_puesto INT, nombre_puesto NVARCHAR(150), clave_promotor VARCHAR(20), sucursal NVARCHAR(150));
+DECLARE @eqB TABLE (yo INT, registro INT, nombre NVARCHAR(200), clave_puesto INT, nombre_puesto NVARCHAR(150), clave_promotor VARCHAR(20), sucursal NVARCHAR(150));
+DECLARE @eqT TABLE (registro INT, nombre NVARCHAR(200), clave_puesto INT, nombre_puesto NVARCHAR(150), clave_promotor VARCHAR(20), sucursal NVARCHAR(150));
+DECLARE @emA TABLE (yo INT, registro INT, id_estructura BIGINT, id_permiso BIGINT);
+DECLARE @emB TABLE (yo INT, registro INT, id_estructura BIGINT, id_permiso BIGINT);
+DECLARE @per TABLE (registro INT, nombre NVARCHAR(200), clave_puesto INT, nombre_puesto NVARCHAR(150), id_estructura BIGINT,
+                    nombre_estructura NVARCHAR(150), clave_divisional VARCHAR(20), clave_subdireccion VARCHAR(20), clave_sucursal VARCHAR(20),
+                    sucursal NVARCHAR(150), subdireccion NVARCHAR(150), divisional NVARCHAR(150), alcance VARCHAR(20), origen_equipo VARCHAR(10));
+DECLARE @quienes TABLE (registro INT);
+INSERT INTO @quienes SELECT DISTINCT registro FROM PORTAL.RADAR_TC_EMPLEADO_PLANTILLA WHERE activo = 1;
+
+-- Mismo resultado con y sin jerarquía (la jerarquía sale de la plantilla)
+DECLARE @modo INT = 0;
+WHILE @modo <= 1
+BEGIN
+    UPDATE PORTAL.RADAR_TC_ESTRUCTURA SET usa_jerarquia = @modo;
+    DECLARE cq CURSOR LOCAL FAST_FORWARD FOR SELECT registro FROM @quienes;
+    OPEN cq; FETCH NEXT FROM cq INTO @reg;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        DELETE FROM @eqT;
+        INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = @reg, @resultados = 2;
+        IF @modo = 0 INSERT INTO @eqA SELECT @reg, * FROM @eqT; ELSE INSERT INTO @eqB SELECT @reg, * FROM @eqT;
+        IF @modo = 0 INSERT INTO @emA SELECT @reg, * FROM PORTAL.RADAR_FN_EMULACION_PERMITIDOS(@reg, NULL);
+        ELSE INSERT INTO @emB SELECT @reg, * FROM PORTAL.RADAR_FN_EMULACION_PERMITIDOS(@reg, NULL);
+        FETCH NEXT FROM cq INTO @reg;
+    END;
+    CLOSE cq; DEALLOCATE cq;
+    SET @modo = @modo + 1;
+END;
+SELECT @n = (SELECT COUNT(*) FROM (SELECT * FROM @eqA EXCEPT SELECT * FROM @eqB) x) + (SELECT COUNT(*) FROM (SELECT * FROM @eqB EXCEPT SELECT * FROM @eqA) x),
+       @n2 = (SELECT COUNT(*) FROM @eqA);
+SELECT @ok = CASE WHEN @n = 0 AND @n2 > 0 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' Mi equipo igual con y sin jerarquía (', @n2, ' integrantes en total, ', @n, ' diferencias)');
+SELECT @n = (SELECT COUNT(*) FROM (SELECT * FROM @emA EXCEPT SELECT * FROM @emB) x) + (SELECT COUNT(*) FROM (SELECT * FROM @emB EXCEPT SELECT * FROM @emA) x),
+       @n2 = (SELECT COUNT(*) FROM @emA);
+SELECT @ok = CASE WHEN @n = 0 AND @n2 > 0 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' a quién puede emular cada persona, igual con y sin jerarquía (', @n2, ' permisos, ', @n, ' diferencias)');
+
+INSERT INTO @per EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 1;
+SELECT @ok = CASE WHEN (SELECT origen_equipo FROM @per) = 'JERARQUIA' THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' con jerarquía publicada el equipo sale de ella');
+
+-- La jerarquía manda: Leticia (55555558) se mueve a Tlalpan solo en la jerarquía
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_CREAR @idEstructura = @eSuc, @usuario = @u, @manual = 1, @idCarga = @c OUTPUT, @devolver = 0;
+INSERT INTO PORTAL.RADAR_STG_JERARQUIA_ESTRUCTURA (id_carga, clave_nodo, clave_nodo_padre, nom_nodo, tipo_nodo, nivel, num_empleado, es_titular)
+SELECT @c, clave_nodo, CASE clave_nodo WHEN 'P:55555558' THEN 'U:U7' ELSE clave_nodo_padre END, nom_nodo, tipo_nodo, nivel, num_empleado, es_titular
+  FROM PORTAL.RADAR_TC_JERARQUIA_ESTRUCTURA WHERE id_estructura = @eSuc AND cve_mes = @mes AND activo = 1;
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_VALIDAR @idCarga = @c, @usuario = @u, @devolver = 0;
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_PUBLICAR @idCarga = @c, @usuario = @u, @devolver = 0;
+DELETE FROM @eqT; INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 66666666, @resultados = 2;
+SET @n = (SELECT COUNT(*) FROM @eqT WHERE registro = 55555558);
+DELETE FROM @eqT; INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 2;
+SET @n2 = (SELECT COUNT(*) FROM @eqT WHERE registro = 55555558);
+SELECT @ok = CASE WHEN @n = 1 AND @n2 = 0 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' movida en la jerarquía: ahora es del equipo de Tlalpan y no del de Nuevo León');
+SELECT @ok = CASE WHEN NOT EXISTS (SELECT 1 FROM PORTAL.RADAR_FN_EMULACION_PERMITIDOS(33333555, 55555558) WHERE id_estructura = @eSuc)
+                   AND EXISTS (SELECT 1 FROM PORTAL.RADAR_FN_EMULACION_PERMITIDOS(77777777, 55555558) WHERE id_estructura = @eSuc)
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' "solo su línea": ya la emula el subdirector de Coyoacán, no el de Centro Histórico');
+
+-- Respaldos: la plantilla cambió después, interruptor apagado, cierre SUCIA
+WAITFOR DELAY '00:00:00.010';
+UPDATE PORTAL.RADAR_TC_EMPLEADO_PLANTILLA SET fec_act = SYSDATETIME() WHERE registro = 55555557 AND id_estructura = @eSuc AND activo = 1;
+DELETE FROM @eqT; INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 2;
+SELECT @ok = CASE WHEN PORTAL.RADAR_FN_JERARQUIA_VIGENTE(@eSuc) IS NULL AND EXISTS (SELECT 1 FROM @eqT WHERE registro = 55555558)
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' la plantilla cambió después de la jerarquía: manda la plantilla');
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @idEstructura = @eSuc, @usuario = @u, @devolver = 0;
+SELECT TOP 1 @msg = CONCAT(estado, ' ', total_transferencias) FROM PORTAL.RADAR_TB_CARGA_ESTRUCTURA WHERE id_estructura = @eSuc ORDER BY id_carga DESC;
+DELETE FROM @eqT; INSERT INTO @eqT EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 2;
+SELECT @ok = CASE WHEN @msg = 'PUBLICADA 1' AND PORTAL.RADAR_FN_JERARQUIA_VIGENTE(@eSuc) = @mes AND EXISTS (SELECT 1 FROM @eqT WHERE registro = 55555558)
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' al regenerar desde la plantilla vuelve a Nuevo León y la jerarquía se usa otra vez (', @msg, ')');
+UPDATE PORTAL.RADAR_TC_ESTRUCTURA SET usa_jerarquia = 0 WHERE id_estructura = @eSuc;
+DELETE FROM @per; INSERT INTO @per EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 1;
+SELECT @ok = CASE WHEN (SELECT origen_equipo FROM @per) = 'PLANTILLA' THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' usa_jerarquia = 0: se usa la plantilla');
+UPDATE PORTAL.RADAR_TC_ESTRUCTURA SET usa_jerarquia = 1 WHERE id_estructura = @eSuc;
+UPDATE PORTAL.RADAR_TC_JERARQUIA_ESTRUCTURA SET fec_act = fec_act WHERE id_estructura = @eSuc AND cve_mes = @mes AND clave_nodo = 'R';
+DELETE FROM @per; INSERT INTO @per EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 1;
+SELECT @ok = CASE WHEN (SELECT origen_equipo FROM @per) = 'PLANTILLA' THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' cierre SUCIA: se usa la plantilla (sin error para la persona)');
+INSERT INTO @ctl EXEC PORTAL.RADAR_SP_CONTROLA_ACTUALIZACION_CIERRE;
+DELETE FROM @per; INSERT INTO @per EXEC PORTAL.RADAR_SP_HOME_PERSONA @registro = 99999999, @resultados = 1;
+SELECT @ok = CASE WHEN (SELECT origen_equipo FROM @per) = 'JERARQUIA' THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' regenerado el cierre: otra vez con jerarquía');
 GO
 DROP PROCEDURE PORTAL.RADAR_SP_FUENTE_ESTRUCTURA_PRUEBA_FALLA;
 GO
