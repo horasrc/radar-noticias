@@ -1,0 +1,204 @@
+﻿@*
+    Jerarquía de las estructuras (fase 4, scripts 17-20): estado de cada estructura, árbol publicado
+    (superiores, dependientes y "mover a"), historial de cargas y poblaciones congeladas con su avance.
+    Requiere en el _Layout: Bootstrap 5.2.3, Bootstrap Icons y jQuery 3.7.1.
+*@
+@{
+    ViewBag.Title = "Jerarquía de las estructuras";
+}
+@Styles.Render("~/Content/radar-editor")
+
+<div id="raJerarquia" class="re-pagina ra-shell container-fluid py-3" data-url-base="@Url.Content("~/Jerarquia/")">
+    @Html.AntiForgeryToken()
+    @Html.Partial("~/Views/Diseno/_RadarAdminNav.cshtml")
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="me-auto">
+            <h1 class="h4 mb-0">Jerarquía de las estructuras</h1>
+            <div class="small text-secondary">Quién depende de quién cada mes. La usan <strong>Mi equipo</strong>, la emulación <strong>Solo su línea</strong> y las poblaciones de noticias y encuestas.</div>
+        </div>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Estructuras")"><i class="bi bi-diagram-3 me-1"></i>Estructuras y puestos</a>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#raJerTabEstado" type="button" role="tab" id="raJerBtnEstado">Estado</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#raJerTabArbol" type="button" role="tab" id="raJerBtnArbol">Árbol</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#raJerTabCargas" type="button" role="tab" id="raJerBtnCargas">Cargas</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#raJerTabPob" type="button" role="tab" id="raJerBtnPob">Poblaciones</button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        @* ---------------- Estado ---------------- *@
+        <div class="tab-pane fade show active" id="raJerTabEstado" role="tabpanel" aria-labelledby="raJerBtnEstado">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <div class="small text-secondary me-auto">Al final del ETL de plantilla se genera sola; usa <strong>Generar</strong> si cambiaste la plantilla y quieres verla ya.</div>
+                <button type="button" class="btn btn-sm btn-radar" id="raJerGenerarTodas"><i class="bi bi-arrow-repeat me-1"></i>Generar todas</button>
+            </div>
+            <div class="ra-tarjeta p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Estructura</th><th>Situación</th><th>Mes</th><th class="text-center">Personas</th><th>Última carga</th><th>Usar en el portal</th><th></th></tr></thead>
+                        <tbody id="raJerResumen"><tr><td colspan="7" class="text-secondary"><span class="spinner-border spinner-border-sm me-2"></span>Cargando…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="small text-secondary mt-2">
+                Si la estructura no está <strong>En uso</strong>, Mi equipo y Solo su línea usan la regla de la plantilla (claves de divisional, subdirección y sucursal) y nadie ve un error.
+            </div>
+        </div>
+
+        @* ---------------- Árbol ---------------- *@
+        <div class="tab-pane fade" id="raJerTabArbol" role="tabpanel" aria-labelledby="raJerBtnArbol">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <select class="form-select form-select-sm" id="raJerArbolEst" style="max-width:240px" aria-label="Estructura"></select>
+                <input type="search" class="form-control form-control-sm" id="raJerArbolBuscar" style="max-width:260px" placeholder="Buscar persona, registro o unidad…" aria-label="Buscar en el árbol">
+                <span class="small text-secondary" id="raJerArbolInfo"></span>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="ra-tarjeta ra-jer-arbol" id="raJerArbol"><span class="text-secondary">Elige una estructura.</span></div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="ra-tarjeta" id="raJerNodo"><span class="text-secondary">Da clic en una persona o unidad para ver sus superiores y dependientes, o para moverla.</span></div>
+                </div>
+            </div>
+        </div>
+
+        @* ---------------- Cargas ---------------- *@
+        <div class="tab-pane fade" id="raJerTabCargas" role="tabpanel" aria-labelledby="raJerBtnCargas">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <select class="form-select form-select-sm" id="raJerCargasEst" style="max-width:240px" aria-label="Estructura"></select>
+            </div>
+            <div class="ra-tarjeta p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>#</th><th>Estructura</th><th>Mes</th><th>Origen</th><th>Estado</th><th class="text-center" title="Altas · cambios · transferencias · bajas · errores">Movimientos</th><th>Fecha</th><th>Usuario</th><th></th></tr></thead>
+                        <tbody id="raJerCargas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @* ---------------- Poblaciones ---------------- *@
+        <div class="tab-pane fade" id="raJerTabPob" role="tabpanel" aria-labelledby="raJerBtnPob">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <div class="small text-secondary me-auto">Congela a quién va dirigida una noticia o encuesta: si después alguien cambia de lugar, la lista no cambia.</div>
+                <div class="form-check small mb-0">
+                    <input class="form-check-input" type="checkbox" id="raJerPobCanceladas">
+                    <label class="form-check-label" for="raJerPobCanceladas">Ver canceladas</label>
+                </div>
+                <button type="button" class="btn btn-sm btn-radar" id="raJerPobNueva"><i class="bi bi-plus-lg me-1"></i>Nueva población</button>
+            </div>
+            <div class="ra-tarjeta p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>#</th><th>Nombre</th><th>Para</th><th>Estructura</th><th>Dirigida a</th><th class="text-center">Personas</th><th>Estado</th><th>Congelada</th><th></th></tr></thead>
+                        <tbody id="raJerPob"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Modal genérico: detalle de carga, cambio por revisar, población y avance *@
+    <div class="modal fade" id="raJerModal" tabindex="-1" aria-labelledby="raJerModalTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="raJerModalTitulo"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="raJerModalCuerpo"></div>
+                <div class="modal-footer" id="raJerModalPie">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Nueva población *@
+    <div class="modal fade" id="raJerPobModal" tabindex="-1" aria-labelledby="raJerPobModalTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="raJerPobModalTitulo">Nueva población</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <label class="form-label" for="raJerPobTipo">Para</label>
+                            <select class="form-select" id="raJerPobTipo">
+                                <option value="ENCUESTA">Una encuesta</option>
+                                <option value="NOTICIA">Una noticia</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-8" id="raJerPobEncuestaCaja">
+                            <label class="form-label" for="raJerPobEncuesta">Encuesta</label>
+                            <select class="form-select" id="raJerPobEncuesta"></select>
+                        </div>
+                        <div class="col-sm-8 d-none" id="raJerPobVersionCaja">
+                            <label class="form-label" for="raJerPobVersion">Identificador de lo que genera la noticia <span class="text-secondary">(opcional)</span></label>
+                            <input type="number" class="form-control" id="raJerPobVersion" min="1" step="1" placeholder="Patrón o proceso">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="raJerPobNombre">Nombre</label>
+                            <input type="text" class="form-control" id="raJerPobNombre" maxlength="150" placeholder="Ventas cantadas · equipo de Nuevo León">
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label" for="raJerPobEst">Estructura</label>
+                            <select class="form-select" id="raJerPobEst"></select>
+                        </div>
+                        <div class="col-sm-7">
+                            <label class="form-label" for="raJerPobModo">Dirigida a</label>
+                            <select class="form-select" id="raJerPobModo">
+                                <option value="TODA">Toda la estructura</option>
+                                <option value="PERSONA">Los que dependen de una persona</option>
+                                <option value="NODO">Una unidad completa</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-none" id="raJerPobRaizCaja">
+                            <label class="form-label" for="raJerPobRaiz" id="raJerPobRaizEtiqueta">Persona</label>
+                            <select class="form-select" id="raJerPobRaiz"></select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="raJerPobProf">Niveles hacia abajo <span class="text-secondary">(vacío = todos)</span></label>
+                            <input type="number" class="form-control" id="raJerPobProf" min="0" step="1">
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="raJerPobPuesto">Clave de puesto <span class="text-secondary">(opcional)</span></label>
+                            <input type="number" class="form-control" id="raJerPobPuesto" min="1" step="1">
+                        </div>
+                        <div class="col-sm-4 d-flex align-items-end pb-2">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="raJerPobOper">
+                                <label class="form-check-label" for="raJerPobOper" title="Sin gerentes, subdirectores ni divisionales">Solo operativos</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger small mt-3 mb-0 d-none" id="raJerPobError"></div>
+                    <div class="mt-3 d-none" id="raJerPobPrevia"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-outline-secondary" id="raJerPobSimular"><i class="bi bi-eye me-1"></i>Vista previa</button>
+                    <button type="button" class="btn btn-radar" id="raJerPobCongelar"><i class="bi bi-snow me-1"></i>Congelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diseno/_RadarEditorComunes.cshtml")
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/radar-jerarquia")
+}

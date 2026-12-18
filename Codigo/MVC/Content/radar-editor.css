@@ -727,3 +727,15 @@ body.re-eligiendo-destino .re-bloque { cursor: crosshair; outline: 2px dashed #7
 .ra-form-angosto { max-width: 640px; padding: 1.25rem 1.1rem; }
 .ra-form-medio { max-width: 760px; padding: 1.25rem 1.1rem; }
 .re-pagina .breadcrumb-item a { text-decoration: underline; }
+
+/* Jerarquía de las estructuras (fase 4): árbol, nodo seleccionado e indicadores del avance */
+.ra-jer-arbol { max-height: 70vh; overflow: auto; }
+.ra-jer-arbol ul { list-style: none; margin: 0; padding-left: 1.15rem; border-left: 1px dashed #d4d4d8; }
+.ra-jer-arbol ul.ra-jer-raiz { padding-left: 0; border-left: 0; }
+.ra-jer-fila { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; padding: .2rem .35rem; border-radius: .35rem; cursor: pointer; }
+.ra-jer-fila:hover { background: #f4f4f5; }
+.ra-jer-fila.ra-jer-sel { background: #fbeaec; box-shadow: inset 3px 0 0 var(--radar-accion, #8a1538); }
+.ra-jer-caret { display: inline-flex; width: 1rem; justify-content: center; color: #71717a; font-size: .75rem; }
+.ra-jer-dato { color: #6b7280; font-size: .8rem; margin-left: .35rem; }
+.ra-jer-kpi { min-width: 8rem; padding: .5rem .75rem; border: 1px solid #e4e4e7; border-radius: .5rem; }
+.ra-jer-kpi-v { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }

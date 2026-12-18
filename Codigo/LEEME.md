@@ -33,7 +33,8 @@ Codigo/
     17_RADAR_jerarquia_estructura.sql jerarquía de las estructuras (Requisitos_Estructura, fase 1): padre-hijo mensual, tabla de cierre, cargas y consulta de superiores/dependientes
     18_RADAR_jerarquia_uso.sql        fase 2: "Mi equipo" (RADAR_SP_HOME_PERSONA) y la emulación "solo su línea" leen la jerarquía, con respaldo en la plantilla
     19_RADAR_poblacion_congelada.sql  fase 3: población congelada de cada ejecución de noticia o encuesta (y avance de encuestas)
-    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12 y 16-19); se arma con armar_produccion.ps1, no editar a mano
+    20_RADAR_jerarquia_admin.sql      fase 4: SP de la pantalla Jerarquía (estado, árbol, mover a mano, cargas y poblaciones)
+    RADAR_produccion.sql              TODO lo de producción en un solo script (00-08, 11, 12 y 16-20); se arma con armar_produccion.ps1, no editar a mano
     armar_produccion.ps1              vuelve a armar RADAR_produccion.sql cuando cambie alguno de esos scripts
   MVC/
     App_Start/RadarEditorBundles.cs
@@ -61,6 +62,7 @@ Codigo/
       09-vista-previa.js              modal P4
       10-permisos.js                  P5
       11-cargas.js                    P6
+      22-jerarquia.js                 Jerarquía (fase 4)
       paginas.js                      P1
     Scripts/radar-portal/radar-menu.js     menús, acordeón, panel y modal con data-ra-toggle (va en todos los bundles; ver Decisiones)
     Scripts/radar-portal/radar-portal.js   encabezado del portal (independiente del editor)
@@ -71,6 +73,7 @@ Codigo/
     Views/Diseno/                     Index, Editor, VistaPrevia y parciales (_RadarAdminNav, _RadarPagina…)
     Views/Permisos/Index.cshtml       P5
     Views/Cargas/Index.cshtml         P6
+    Views/Jerarquia/Index.cshtml     Jerarquía (JerarquiaController, Data/JerarquiaRepositorio.cs, Models/Jerarquia/)
     Views/Shared/_RadarEncabezadoUsuario.cshtml   encabezado del portal
   CapturaDinamica/                    módulo de encuestas Captura Dinámica (copia de ModuloCapturaDinamico, commit da427c4)
     Controllers/ Models/ DataAccess/ Views/ CSS/ Scripts/   se copian al portal tal cual (namespace Solution_Radar)
@@ -204,6 +207,7 @@ solo las que su rol permite:
 | Publicación de contenido (P8) | `~/Publicacion` | Administrador, Staff y Gestor (solo el administrador publica) |
 | Permisos de emulación (P5) | `~/Permisos` | Administrador RADAR |
 | Estructuras y puestos | `~/Estructuras` | Administrador RADAR |
+| Jerarquía | `~/Jerarquia` | Administrador RADAR |
 | Carga de plantilla (P6) | `~/Cargas` | Administrador RADAR |
 | Roles y accesos (P8) | `~/Roles` | Administrador RADAR |
 
@@ -327,13 +331,14 @@ oportunidades del portal lean `alcance` (hoy se guarda y se regresa en `RADAR_SP
 `RADAR_SP_CARGA_APLICAR`. Si las bajas pasan del 10 % el ETL recibe el error 50045 y la carga queda
 "Validada" para que un administrador la revise y confirme en P6.
 
-## Jerarquía de las estructuras (Requisitos_Estructura · scripts 17, 18 y 19)
+## Jerarquía de las estructuras (Requisitos_Estructura · scripts 17 a 20)
 
 Guarda quién cuelga de quién en cada estructura, con cualquier número de niveles, y todas las relaciones
 antecesor → descendiente ya calculadas (tabla de cierre), para responder "mis dependientes" y "mis
 superiores" con un solo `WHERE`. Fase 1 (17): las tablas, las cargas y la consulta. Fase 2 (18): "Mi equipo"
 de los tableros y la emulación "solo su línea" la usan (ver **Uso en el portal**, abajo). Fase 3 (19):
-población congelada de cada ejecución de noticia o encuesta (ver **Población congelada**, abajo).
+población congelada de cada ejecución de noticia o encuesta (ver **Población congelada**, abajo). Fase 4 (20):
+la pantalla `/Jerarquia` para administrarlo todo (ver **Pantalla Jerarquía**, abajo).
 
 | Tabla | Qué guarda |
 |---|---|
@@ -407,7 +412,7 @@ después `11` y `18`).
 
 **Población congelada (script 19).** Cada ejecución de una noticia o encuesta guarda a quién iba dirigida,
 resuelto con la jerarquía del mes; si la jerarquía cambia después, la lista de esa ejecución no cambia.
-Solo SQL, sin pantalla.
+Se administra en la pestaña Poblaciones de la pantalla Jerarquía o directo en SQL.
 
 | Objeto | Qué hace |
 |---|---|
@@ -430,6 +435,33 @@ EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 6, @idE
      @registroRaiz = 99999999, @soloOperativos = 1, @usuario = 'admin', @idEjecucion = @id OUTPUT;
 EXEC PORTAL.RADAR_SP_EJECUCION_AVANCE @idEjecucion = @id;
 ```
+
+**Pantalla Jerarquía (script 20).** `/Jerarquia`, solo Administrador RADAR (menú lateral, debajo de
+Estructuras y puestos). Archivos: `Controllers\JerarquiaController.cs`, `Data\JerarquiaRepositorio.cs`,
+`Models\Jerarquia\`, `Views\Jerarquia\Index.cshtml`, `Scripts\radar-editor\22-jerarquia.js` (bundle
+`~/bundles/radar-jerarquia`). Cuatro pestañas:
+
+- **Estado**: por estructura, su situación (`En uso`, `Sin jerarquía`, `Pendiente de regenerar` = cierre SUCIA,
+  `Plantilla más nueva`, `Apagada`), mes, personas y última carga; el interruptor `usa_jerarquia`; **Generar**
+  (una o todas, `RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR`) y **Regenerar** el cierre.
+- **Árbol**: el árbol del mes plegable y con búsqueda; al elegir a una persona, sus superiores y dependientes.
+  **Mover a** cambia de padre a una persona o unidad: crea una carga manual con el árbol publicado y ese cambio,
+  la valida y muestra las diferencias; nada cambia hasta **Publicar**. En una estructura que se genera desde la
+  plantilla, la siguiente generación (al final del ETL) deshace el cambio: lo que deba durar va en la plantilla.
+- **Cargas**: historial de cargas de jerarquía con su detalle (altas, cambios, transferencias, bajas, errores).
+- **Poblaciones**: las ejecuciones congeladas; **Nueva población** (encuesta o noticia, a toda la estructura, a
+  los dependientes de una persona o a una unidad, con niveles, solo operativos o puesto) con **Vista previa**
+  (`@simular = 1` de `RADAR_SP_EJECUCION_CONGELAR`: la lista sin guardar nada) antes de **Congelar**; **Avance**
+  de las encuestas y **Cancelar**.
+
+| SP (script 20) | Qué hace |
+|---|---|
+| `RADAR_SP_JERARQUIA_ADM_RESUMEN` | una fila por estructura con su situación, mes vigente, conteos y última carga |
+| `RADAR_SP_JERARQUIA_ADM_ARBOL` | encabezado del mes y los nodos con padre, puesto y personas debajo |
+| `RADAR_SP_JERARQUIA_ADM_MOVER` | carga manual con un nodo bajo otro padre, ya validada (errores 50210–50213); se publica con `RADAR_SP_CARGA_ESTRUCTURA_PUBLICAR` |
+| `RADAR_SP_JERARQUIA_ADM_USA` | prende o apaga `usa_jerarquia` (50214) |
+| `RADAR_SP_JERARQUIA_ADM_CARGAS` | las últimas cargas, de una estructura o de todas |
+| `RADAR_SP_EJECUCION_ADM_LISTA` / `_ENCUESTAS` | lista de ejecuciones con nombres legibles; versiones de encuesta para elegir |
 
 ## P7 · Administrador de noticias (Requisitos_Final\Req_Administrador_Noticias.txt)
 

@@ -1,5 +1,5 @@
 ﻿--=============================================================================
--- RADAR · Pruebas de los scripts 17, 18 y 19 (jerarquía, su uso y población congelada) — SOLO AMBIENTE DE PRUEBA
+-- RADAR · Pruebas de los scripts 17 a 20 (jerarquía, su uso, población congelada y pantalla de administración) — SOLO AMBIENTE DE PRUEBA
 --
 -- ¡Borra toda la jerarquía publicada antes de empezar! Usa la plantilla del 10 y una
 -- estructura temporal "PRUEBA_JERARQUIA" (se borra al final). Al terminar deja publicadas
@@ -527,4 +527,59 @@ BEGIN
 END;
 UPDATE portal.capturadinamica_tp_encuestaversion SET PoblacionObjetivo = @pobAnt WHERE IdVersion = 6;
 SELECT @ok = CASE WHEN PORTAL.RADAR_FN_JERARQUIA_VIGENTE(@eSuc) = @mes THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' al terminar, la jerarquía de Sucursales vuelve a estar vigente');
+GO
+
+--------------------------------------------------------------------------------
+PRINT '--- 11. Pantalla de administración (script 20): mover a mano, vista previa e interruptor';
+DECLARE @u VARCHAR(50) = 'prueba_jerarquia', @ok VARCHAR(5), @err INT, @n INT, @n2 INT, @c BIGINT, @estado VARCHAR(15),
+        @mes INT = YEAR(GETDATE()) * 100 + MONTH(GETDATE());
+DECLARE @eSuc BIGINT = (SELECT id_estructura FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE clave_estructura = 'SUCURSALES');
+DECLARE @sim TABLE (registro BIGINT, nombre NVARCHAR(200), clave_puesto BIGINT, clave_unidad VARCHAR(60), nom_unidad NVARCHAR(200),
+                    es_titular BIT, profundidad INT);
+DECLARE @r TABLE (cve_mes INT, id_nodo BIGINT, clave_nodo VARCHAR(60), nom_nodo NVARCHAR(200), tipo_nodo CHAR(1),
+                  num_empleado BIGINT, es_titular BIT, nivel INT, distancia INT, clave_unidad VARCHAR(60), nom_unidad NVARCHAR(200));
+
+-- Vista previa: la misma lista que congelaría, sin crear la ejecución
+SET @n = (SELECT COUNT(*) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA);
+INSERT INTO @sim EXEC PORTAL.RADAR_SP_EJECUCION_CONGELAR @tipo = 'ENCUESTA', @idVersion = 6, @idEstructura = @eSuc,
+     @registroRaiz = 99999999, @soloOperativos = 1, @usuario = @u, @simular = 1;
+SELECT @ok = CASE WHEN (SELECT COUNT(*) FROM @sim) = 3 AND (SELECT COUNT(*) FROM PORTAL.RADAR_TB_EJECUCION_NOTICIA) = @n
+                   AND EXISTS (SELECT 1 FROM @sim WHERE registro = 55555558)
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' vista previa: 3 personas del Gerente Plaza y no se crea ejecución');
+
+-- Mover: deja una carga VALIDADA con una transferencia; no cambia nada hasta publicar
+EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_MOVER @idEstructura = @eSuc, @claveNodo = 'P:55555558', @claveNuevoPadre = 'U:U7',
+     @usuario = @u, @idCarga = @c OUTPUT, @devolver = 0;
+SELECT @estado = estado, @n = total_transferencias, @n2 = total_altas + total_cambios + total_bajas + total_errores
+  FROM PORTAL.RADAR_TB_CARGA_ESTRUCTURA WHERE id_carga = @c;
+SELECT @ok = CASE WHEN @estado = 'VALIDADA' AND @n = 1 AND @n2 = 0
+                   AND (SELECT clave_nodo_padre FROM PORTAL.RADAR_TC_JERARQUIA_ESTRUCTURA
+                         WHERE id_estructura = @eSuc AND cve_mes = @mes AND clave_nodo = 'P:55555558') = 'U:U3'
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' mover: carga ', @estado, ' con 1 transferencia; lo publicado sigue igual');
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_PUBLICAR @idCarga = @c, @usuario = @u, @devolver = 0;
+INSERT INTO @r EXEC PORTAL.RADAR_SP_CONSULTA_JERARQUIA_CIERRE @idEstructura = @eSuc, @numEmpleado = 55555558, @modo = 'SUPERIORES';
+SELECT @ok = CASE WHEN (SELECT TOP 1 clave_unidad FROM @r ORDER BY distancia) = 'U:U7' THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' publicado: Leticia ya cuelga de Tlalpan');
+EXEC PORTAL.RADAR_SP_CARGA_ESTRUCTURA_EJECUTAR @idEstructura = @eSuc, @usuario = @u, @devolver = 0;   -- regresa a la plantilla
+
+-- Errores de mover
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_MOVER @idEstructura = @eSuc, @claveNodo = 'R', @claveNuevoPadre = 'U:U7', @usuario = @u, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SET @n = @err;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_MOVER @idEstructura = @eSuc, @claveNodo = 'P:55555558', @claveNuevoPadre = 'P:99999999', @usuario = @u, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SET @n2 = @err;
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_MOVER @idEstructura = @eSuc, @claveNodo = 'U:S2', @claveNuevoPadre = 'U:U3', @usuario = @u, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @n = 50211 AND @n2 = 50212 AND @err = 50213 THEN 'OK   ' ELSE 'FALLO' END;
+PRINT CONCAT(@ok, ' no se mueve la raíz, no se cuelga de una persona ni de un descendiente (', @n, ', ', @n2, ', ', @err, ')');
+SET @err = 0; BEGIN TRY EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_MOVER @idEstructura = @eSuc, @claveNodo = 'P:55555558', @claveNuevoPadre = 'U:U3', @usuario = @u, @devolver = 0; END TRY BEGIN CATCH SET @err = ERROR_NUMBER(); END CATCH;
+SELECT @ok = CASE WHEN @err = 50213 THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' mover a donde ya cuelga: 50213 (', @err, ')');
+
+-- Interruptor: apagado, Mi equipo usa la plantilla; encendido, la jerarquía
+EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_USA @idEstructura = @eSuc, @usa = 0, @usuario = @u;
+SET @n = (SELECT CAST(usa_jerarquia AS INT) FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE id_estructura = @eSuc);
+EXEC PORTAL.RADAR_SP_JERARQUIA_ADM_USA @idEstructura = @eSuc, @usa = 1, @usuario = @u;
+SELECT @ok = CASE WHEN @n = 0 AND (SELECT usa_jerarquia FROM PORTAL.RADAR_TC_ESTRUCTURA WHERE id_estructura = @eSuc) = 1
+                   AND PORTAL.RADAR_FN_JERARQUIA_VIGENTE(@eSuc) = @mes
+             THEN 'OK   ' ELSE 'FALLO' END; PRINT CONCAT(@ok, ' interruptor: se apaga y se vuelve a encender');
+
+-- Las cargas manuales de esta prueba quedan en el historial (como cualquier cambio publicado)
 GO

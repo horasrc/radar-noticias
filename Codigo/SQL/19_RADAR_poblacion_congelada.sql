@@ -130,6 +130,7 @@ GO
 --=============================================================================
 -- Congelar la población de una ejecución
 --   Resultados (@devolver = 1): 1) la ejecución
+--   @simular = 1: no guarda nada; regresa la población que quedaría (vacía si nadie cumple)
 --=============================================================================
 CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_EJECUCION_CONGELAR]
     @tipo            VARCHAR(10),
@@ -144,7 +145,8 @@ CREATE OR ALTER PROCEDURE [PORTAL].[RADAR_SP_EJECUCION_CONGELAR]
     @cveMes          INT           = NULL,
     @usuario         VARCHAR(50),
     @idEjecucion     BIGINT        = NULL OUTPUT,
-    @devolver        BIT           = 1
+    @devolver        BIT           = 1,
+    @simular         BIT           = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -226,6 +228,13 @@ BEGIN
            AND (@clavePuesto IS NULL OR e.clave_puesto = @clavePuesto)
            AND (e.registro IS NULL OR ep.id_estructura_puesto IS NOT NULL)) x
      WHERE x.rn = 1;
+
+    IF @simular = 1
+    BEGIN
+        SELECT registro, nombre, clave_puesto, clave_unidad, nom_unidad, es_titular, profundidad
+          FROM @pob ORDER BY profundidad, nom_unidad, nombre;
+        RETURN;
+    END;
 
     SET @total = (SELECT COUNT(*) FROM @pob);
     IF @total = 0

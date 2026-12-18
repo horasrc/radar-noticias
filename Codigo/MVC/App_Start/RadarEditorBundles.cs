@@ -60,6 +60,14 @@ namespace Radar
                 "~/Scripts/radar-editor/19-shell.js",
                 "~/Scripts/radar-editor/21-estructuras.js"));
 
+            // Jerarquía de las estructuras (fase 4, scripts 17-20)
+            bundles.Add(new ScriptBundle("~/bundles/radar-jerarquia").Include(
+                "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
+                "~/Scripts/radar-editor/01-nucleo.js",
+                "~/Scripts/radar-editor/02-api.js",
+                "~/Scripts/radar-editor/19-shell.js",
+                "~/Scripts/radar-editor/22-jerarquia.js"));
+
             bundles.Add(new ScriptBundle("~/bundles/radar-paginas").Include(
                 "~/Scripts/radar-portal/radar-menu.js",       // menús sin el data-API de Bootstrap (el portal lo carga dos veces)
                 "~/Scripts/radar-editor/01-nucleo.js",

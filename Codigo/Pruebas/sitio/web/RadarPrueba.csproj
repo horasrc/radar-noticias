@@ -113,6 +113,9 @@
     <Content Include="..\..\..\MVC\Views\Estructuras\*.cshtml">
       <Link>Views\Estructuras\%(Filename)%(Extension)</Link>
     </Content>
+    <Content Include="..\..\..\MVC\Views\Jerarquia\*.cshtml">
+      <Link>Views\Jerarquia\%(Filename)%(Extension)</Link>
+    </Content>
     <Content Include="..\..\..\MVC\Views\Cargas\*.cshtml">
       <Link>Views\Cargas\%(Filename)%(Extension)</Link>
     </Content>
